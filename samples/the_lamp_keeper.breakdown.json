@@ -1,0 +1,604 @@
+{
+  "title": "The Lamp Keeper",
+  "logline": "A young Harbor Authority man brings a notice to a remote lighthouse, where its longtime keeper is tending a failed light by hand. He stays to repair the mechanism before dawn.",
+  "characters": [
+    {
+      "id": "char_tobin",
+      "name": "TOBIN",
+      "description": "20s, wearing a city coat and shoes unsuited to the headland. He carries a leather satchel and initially leans into the gale. Later he works on the mechanism and leaves with grease-blackened hands.",
+      "first_scene": "sc_001"
+    },
+    {
+      "id": "char_mara",
+      "name": "MARA",
+      "description": "60s, wearing an oilskin jacket, with a grey braid. The lighthouse keeper, keeping a brass oil lamp burning and forty-one years of nightly records.",
+      "first_scene": "sc_001"
+    }
+  ],
+  "locations": [
+    {
+      "id": "loc_saltmarsh_headland",
+      "name": "SALTMARSH HEADLAND",
+      "int_ext": "EXT",
+      "description": "A windswept coastal headland with a narrow chalk path climbing through flattened grass to a squat stone lighthouse. Grey surf breaks over black rocks below, and gulls hang in the wind.",
+      "set_notes": "Build the climbing chalk path, wind-flattened grass, black rocks and surf, and a rusted iron gate with a gatepost gap. The lighthouse exterior has flaking white paint, a dark lantern and an upper gallery rail. Support a gale at dusk, rain during the night, and pale-gold dawn light on wet grass with a flat slate sea. The tower-top lens must be visible turning at dawn."
+    },
+    {
+      "id": "loc_lighthouse_lantern_room",
+      "name": "LIGHTHOUSE - LANTERN ROOM",
+      "int_ext": "INT",
+      "description": "A round room of glass and brass at the top of the tower, reached by a spiral stair. Rain ticks on the panes at night while a small iron stove glows orange.",
+      "set_notes": "Circular glazed lantern room with brass fittings and a spiral stair arrival. Center a beehive-like prism lens taller than a person, dulled with salt, with accessible gearwork beneath. Include a workbench with space for the oil lamp and open logbook, the heavy wrench, and a small glowing iron stove topped by a steaming kettle. Night lighting combines rain-dark glass, the orange stove and the portable oil lamp."
+    }
+  ],
+  "props": [
+    {
+      "id": "prop_satchel",
+      "name": "Leather satchel",
+      "description": "Tobin's leather satchel, clamped under one arm on the climb and later set down in the lantern room.",
+      "scenes": [
+        "sc_001",
+        "sc_002"
+      ]
+    },
+    {
+      "id": "prop_notice",
+      "name": "Folded harbor notice",
+      "description": "A folded notice stamped with a red harbor seal. Tobin presents it, later refolds it small and tucks it into the gatepost.",
+      "scenes": [
+        "sc_001",
+        "sc_002",
+        "sc_003"
+      ]
+    },
+    {
+      "id": "prop_oil_lamp",
+      "name": "Brass oil lamp",
+      "description": "Mara's burning brass oil lamp, carried by hand and used to illuminate the gearwork. She blows it out at dawn.",
+      "scenes": [
+        "sc_001",
+        "sc_002",
+        "sc_003"
+      ]
+    },
+    {
+      "id": "prop_gate",
+      "name": "Rusted iron gate",
+      "description": "A rusted gate on the lighthouse path that shrieks open when Tobin shoves it.",
+      "scenes": [
+        "sc_001",
+        "sc_003"
+      ]
+    },
+    {
+      "id": "prop_logbook",
+      "name": "Logbook",
+      "description": "An open logbook on the workbench, its pages dense with ink and forty-one years of nightly entries.",
+      "scenes": [
+        "sc_002"
+      ]
+    },
+    {
+      "id": "prop_kettle",
+      "name": "Kettle",
+      "description": "A kettle steaming on top of the small iron stove.",
+      "scenes": [
+        "sc_002"
+      ]
+    },
+    {
+      "id": "prop_stove",
+      "name": "Small iron stove",
+      "description": "A small iron stove glowing orange in the lantern room.",
+      "scenes": [
+        "sc_002"
+      ]
+    },
+    {
+      "id": "prop_wrench",
+      "name": "Heavy wrench",
+      "description": "A heavy wrench taken from the workbench for work on the seized mechanism.",
+      "scenes": [
+        "sc_002"
+      ]
+    },
+    {
+      "id": "prop_lens",
+      "name": "Great lighthouse lens",
+      "description": "A beehive of prisms taller than a person, dull with salt. Its mechanism is seized until the repair, after which the lens turns slowly and steadily at dawn.",
+      "scenes": [
+        "sc_002",
+        "sc_003"
+      ]
+    },
+    {
+      "id": "prop_gearwork",
+      "name": "Lens gearwork",
+      "description": "The seized mechanism beneath the great lens, illuminated at close range by Mara's oil lamp.",
+      "scenes": [
+        "sc_002"
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "sc_001",
+      "number": 1,
+      "slugline": "EXT. SALTMARSH HEADLAND - DUSK",
+      "location_id": "loc_saltmarsh_headland",
+      "time_of_day": "DUSK",
+      "summary": "Tobin climbs the gale-swept chalk path to the dark lighthouse and checks his sealed notice at the gate. Mara watches from the gallery with a burning oil lamp, silently goes inside when he calls up, and Tobin forces the shrieking gate open.",
+      "character_ids": [
+        "char_tobin",
+        "char_mara"
+      ],
+      "prop_ids": [
+        "prop_satchel",
+        "prop_notice",
+        "prop_oil_lamp",
+        "prop_gate"
+      ],
+      "script_line_start": 8,
+      "script_line_end": 22
+    },
+    {
+      "id": "sc_002",
+      "number": 2,
+      "slugline": "INT. LIGHTHOUSE - LANTERN ROOM - NIGHT",
+      "location_id": "loc_lighthouse_lantern_room",
+      "time_of_day": "NIGHT",
+      "summary": "In the rainy lantern room, Tobin presents the notice and learns that Mara has spent forty-one years logging every night and has carried the lamp around the gallery since the lens mechanism seized. After seeing a ship's light offshore, he takes off his coat, picks up a wrench and asks to be shown the seizure; Mara lights the gearwork with her lamp.",
+      "character_ids": [
+        "char_tobin",
+        "char_mara"
+      ],
+      "prop_ids": [
+        "prop_satchel",
+        "prop_notice",
+        "prop_oil_lamp",
+        "prop_logbook",
+        "prop_kettle",
+        "prop_stove",
+        "prop_wrench",
+        "prop_lens",
+        "prop_gearwork"
+      ],
+      "script_line_start": 24,
+      "script_line_end": 59
+    },
+    {
+      "id": "sc_003",
+      "number": 3,
+      "slugline": "EXT. SALTMARSH HEADLAND - DAWN",
+      "location_id": "loc_saltmarsh_headland",
+      "time_of_day": "DAWN",
+      "summary": "After the storm, the repaired lens turns steadily in the pale morning. Tobin leaves with grease-blackened hands, folds the sealed notice small and tucks it into the gatepost before walking down the path. On the gallery, Mara blows out the oil lamp and its thread of smoke disappears.",
+      "character_ids": [
+        "char_tobin",
+        "char_mara"
+      ],
+      "prop_ids": [
+        "prop_notice",
+        "prop_oil_lamp",
+        "prop_gate",
+        "prop_lens"
+      ],
+      "script_line_start": 61,
+      "script_line_end": 73
+    }
+  ],
+  "shots": [
+    {
+      "id": "sh_001_010",
+      "scene_id": "sc_001",
+      "number": 10,
+      "shot_size": "EWS",
+      "camera_angle": "High angle",
+      "camera_move": "Slow push in",
+      "lens_mm": 24.0,
+      "description": "Establish the chalk path, flattened grass, dark squat lighthouse, grey surf and black rocks, with gulls holding in the wind.",
+      "character_ids": [],
+      "duration_s": 6.0,
+      "script_line_start": 10,
+      "script_line_end": 10
+    },
+    {
+      "id": "sh_001_020",
+      "scene_id": "sc_001",
+      "number": 20,
+      "shot_size": "FS",
+      "camera_angle": "Eye level",
+      "camera_move": "Lateral track, then settle",
+      "lens_mm": 35.0,
+      "description": "Tobin leans into the gale with the satchel clamped under one arm, stops at the rusted gate and checks the folded notice with its red harbor seal.",
+      "character_ids": [
+        "char_tobin"
+      ],
+      "duration_s": 8.0,
+      "script_line_start": 12,
+      "script_line_end": 12
+    },
+    {
+      "id": "sh_001_030",
+      "scene_id": "sc_001",
+      "number": 30,
+      "shot_size": "MS",
+      "camera_angle": "Low angle",
+      "camera_move": "Tilt up",
+      "lens_mm": 50.0,
+      "description": "Reveal Mara high on the gallery rail, oilskin jacket and grey braid in the wind, watching Tobin with the brass oil lamp burning in her hand.",
+      "character_ids": [
+        "char_mara"
+      ],
+      "duration_s": 4.0,
+      "script_line_start": 14,
+      "script_line_end": 14
+    },
+    {
+      "id": "sh_001_040",
+      "scene_id": "sc_001",
+      "number": 40,
+      "shot_size": "OTS",
+      "camera_angle": "High angle",
+      "camera_move": "Static",
+      "lens_mm": 50.0,
+      "description": "From Mara's gallery position, look down toward Tobin at the gate as he shouts that he is from the Harbor Authority and has come about the light.",
+      "character_ids": [
+        "char_tobin",
+        "char_mara"
+      ],
+      "duration_s": 5.0,
+      "script_line_start": 16,
+      "script_line_end": 18
+    },
+    {
+      "id": "sh_001_050",
+      "scene_id": "sc_001",
+      "number": 50,
+      "shot_size": "MS",
+      "camera_angle": "Eye level",
+      "camera_move": "Short pan",
+      "lens_mm": 50.0,
+      "description": "Mara gives no answer. She turns and goes inside, the lamp's glow sliding away behind the glass.",
+      "character_ids": [
+        "char_mara"
+      ],
+      "duration_s": 5.0,
+      "script_line_start": 20,
+      "script_line_end": 20
+    },
+    {
+      "id": "sh_001_060",
+      "scene_id": "sc_001",
+      "number": 60,
+      "shot_size": "CU",
+      "camera_angle": "Low angle",
+      "camera_move": "Handheld push in",
+      "lens_mm": 40.0,
+      "description": "Tobin shoves the rusted gate; it shrieks open toward the lighthouse path.",
+      "character_ids": [
+        "char_tobin"
+      ],
+      "duration_s": 3.0,
+      "script_line_start": 22,
+      "script_line_end": 22
+    },
+    {
+      "id": "sh_002_010",
+      "scene_id": "sc_002",
+      "number": 10,
+      "shot_size": "WS",
+      "camera_angle": "Eye level",
+      "camera_move": "Slow arc",
+      "lens_mm": 24.0,
+      "description": "Establish the round glass-and-brass lantern room: the towering salt-dulled lens at center, rain on the panes, the orange stove and the steaming kettle.",
+      "character_ids": [],
+      "duration_s": 6.0,
+      "script_line_start": 26,
+      "script_line_end": 26
+    },
+    {
+      "id": "sh_002_020",
+      "scene_id": "sc_002",
+      "number": 20,
+      "shot_size": "MS",
+      "camera_angle": "Eye level",
+      "camera_move": "Track backward",
+      "lens_mm": 35.0,
+      "description": "Tobin climbs the last of the spiral stair, out of breath, and enters the lantern room.",
+      "character_ids": [
+        "char_tobin"
+      ],
+      "duration_s": 3.0,
+      "script_line_start": 28,
+      "script_line_end": 28
+    },
+    {
+      "id": "sh_002_030",
+      "scene_id": "sc_002",
+      "number": 30,
+      "shot_size": "CU",
+      "camera_angle": "High angle",
+      "camera_move": "Static",
+      "lens_mm": 50.0,
+      "description": "Mara sets the burning oil lamp on the workbench beside the open, ink-dense logbook.",
+      "character_ids": [
+        "char_mara"
+      ],
+      "duration_s": 4.0,
+      "script_line_start": 28,
+      "script_line_end": 28
+    },
+    {
+      "id": "sh_002_040",
+      "scene_id": "sc_002",
+      "number": 40,
+      "shot_size": "OTS",
+      "camera_angle": "Eye level",
+      "camera_move": "Static",
+      "lens_mm": 50.0,
+      "description": "Over Mara's shoulder, Tobin announces the Carrow Point electric beacon and the first, then holds out the notice. She does not take it.",
+      "character_ids": [
+        "char_tobin",
+        "char_mara"
+      ],
+      "duration_s": 7.0,
+      "script_line_start": 30,
+      "script_line_end": 33
+    },
+    {
+      "id": "sh_002_050",
+      "scene_id": "sc_002",
+      "number": 50,
+      "shot_size": "MCU",
+      "camera_angle": "Eye level",
+      "camera_move": "Static",
+      "lens_mm": 65.0,
+      "description": "Mara answers that she has written down every night for forty-one years.",
+      "character_ids": [
+        "char_mara"
+      ],
+      "duration_s": 3.0,
+      "script_line_start": 35,
+      "script_line_end": 36
+    },
+    {
+      "id": "sh_002_060",
+      "scene_id": "sc_002",
+      "number": 60,
+      "shot_size": "MS",
+      "camera_angle": "Eye level",
+      "camera_move": "Pan and tilt",
+      "lens_mm": 40.0,
+      "description": "Mara turns the logbook toward Tobin. He glances at its dense pages, then looks toward the dead lens.",
+      "character_ids": [
+        "char_tobin",
+        "char_mara"
+      ],
+      "duration_s": 5.0,
+      "script_line_start": 38,
+      "script_line_end": 38
+    },
+    {
+      "id": "sh_002_070",
+      "scene_id": "sc_002",
+      "number": 70,
+      "shot_size": "MCU",
+      "camera_angle": "Eye level",
+      "camera_move": "Static",
+      "lens_mm": 65.0,
+      "description": "Tobin looks at the lens and observes that it is not even lit.",
+      "character_ids": [
+        "char_tobin"
+      ],
+      "duration_s": 2.0,
+      "script_line_start": 40,
+      "script_line_end": 41
+    },
+    {
+      "id": "sh_002_080",
+      "scene_id": "sc_002",
+      "number": 80,
+      "shot_size": "MCU",
+      "camera_angle": "Eye level",
+      "camera_move": "Static",
+      "lens_mm": 65.0,
+      "description": "Mara explains that the mechanism seized on Tuesday and that she has been carrying the lamp around the gallery by hand.",
+      "character_ids": [
+        "char_mara"
+      ],
+      "duration_s": 6.0,
+      "script_line_start": 43,
+      "script_line_end": 44
+    },
+    {
+      "id": "sh_002_090",
+      "scene_id": "sc_002",
+      "number": 90,
+      "shot_size": "CU",
+      "camera_angle": "Eye level",
+      "camera_move": "Static",
+      "lens_mm": 75.0,
+      "description": "Tobin asks whether she has been doing it all night.",
+      "character_ids": [
+        "char_tobin"
+      ],
+      "duration_s": 1.5,
+      "script_line_start": 46,
+      "script_line_end": 47
+    },
+    {
+      "id": "sh_002_100",
+      "scene_id": "sc_002",
+      "number": 100,
+      "shot_size": "CU",
+      "camera_angle": "Eye level",
+      "camera_move": "Static",
+      "lens_mm": 75.0,
+      "description": "Mara replies that the boats do not know the difference.",
+      "character_ids": [
+        "char_mara"
+      ],
+      "duration_s": 2.5,
+      "script_line_start": 49,
+      "script_line_end": 50
+    },
+    {
+      "id": "sh_002_110",
+      "scene_id": "sc_002",
+      "number": 110,
+      "shot_size": "OTS",
+      "camera_angle": "Eye level",
+      "camera_move": "Rack focus",
+      "lens_mm": 50.0,
+      "description": "Tobin lowers the notice in the foreground. Focus shifts through the dark glass to a single ship's light rising and falling far offshore.",
+      "character_ids": [
+        "char_tobin"
+      ],
+      "duration_s": 5.0,
+      "script_line_start": 52,
+      "script_line_end": 52
+    },
+    {
+      "id": "sh_002_120",
+      "scene_id": "sc_002",
+      "number": 120,
+      "shot_size": "FS",
+      "camera_angle": "Eye level",
+      "camera_move": "Static",
+      "lens_mm": 35.0,
+      "description": "Tobin sets down his satchel, takes off his coat and picks the heavy wrench from the bench.",
+      "character_ids": [
+        "char_tobin"
+      ],
+      "duration_s": 5.0,
+      "script_line_start": 54,
+      "script_line_end": 54
+    },
+    {
+      "id": "sh_002_130",
+      "scene_id": "sc_002",
+      "number": 130,
+      "shot_size": "MCU",
+      "camera_angle": "Eye level",
+      "camera_move": "Static",
+      "lens_mm": 65.0,
+      "description": "Holding the wrench, Tobin asks Mara to show him where the mechanism seized.",
+      "character_ids": [
+        "char_tobin"
+      ],
+      "duration_s": 2.0,
+      "script_line_start": 56,
+      "script_line_end": 57
+    },
+    {
+      "id": "sh_002_140",
+      "scene_id": "sc_002",
+      "number": 140,
+      "shot_size": "MS",
+      "camera_angle": "Eye level",
+      "camera_move": "Dolly in",
+      "lens_mm": 40.0,
+      "description": "Mara studies Tobin, then lifts the oil lamp and holds it close to the gearwork beneath the lens, illuminating the seized mechanism.",
+      "character_ids": [
+        "char_tobin",
+        "char_mara"
+      ],
+      "duration_s": 6.0,
+      "script_line_start": 59,
+      "script_line_end": 59
+    },
+    {
+      "id": "sh_003_010",
+      "scene_id": "sc_003",
+      "number": 10,
+      "shot_size": "EWS",
+      "camera_angle": "High angle",
+      "camera_move": "Static",
+      "lens_mm": 24.0,
+      "description": "Dawn after the storm: pale-gold light lies on wet grass and the sea is flat as slate.",
+      "character_ids": [],
+      "duration_s": 5.0,
+      "script_line_start": 63,
+      "script_line_end": 63
+    },
+    {
+      "id": "sh_003_020",
+      "scene_id": "sc_003",
+      "number": 20,
+      "shot_size": "WS",
+      "camera_angle": "Low angle",
+      "camera_move": "Tilt up",
+      "lens_mm": 35.0,
+      "description": "At the top of the tower, the great lens turns slowly and steadily, throwing a pale beam into the morning.",
+      "character_ids": [],
+      "duration_s": 5.0,
+      "script_line_start": 65,
+      "script_line_end": 65
+    },
+    {
+      "id": "sh_003_030",
+      "scene_id": "sc_003",
+      "number": 30,
+      "shot_size": "FS",
+      "camera_angle": "Eye level",
+      "camera_move": "Track backward",
+      "lens_mm": 35.0,
+      "description": "Tobin comes through the gate with his coat over one shoulder and his hands black with grease.",
+      "character_ids": [
+        "char_tobin"
+      ],
+      "duration_s": 4.0,
+      "script_line_start": 67,
+      "script_line_end": 67
+    },
+    {
+      "id": "sh_003_040",
+      "scene_id": "sc_003",
+      "number": 40,
+      "shot_size": "INSERT",
+      "camera_angle": "High angle",
+      "camera_move": "Static",
+      "lens_mm": 75.0,
+      "description": "In Tobin's grease-marked hands, he takes the notice from his pocket, looks at the red seal and folds it once more, small.",
+      "character_ids": [
+        "char_tobin"
+      ],
+      "duration_s": 4.0,
+      "script_line_start": 67,
+      "script_line_end": 67
+    },
+    {
+      "id": "sh_003_050",
+      "scene_id": "sc_003",
+      "number": 50,
+      "shot_size": "WS",
+      "camera_angle": "Eye level",
+      "camera_move": "Pan to follow",
+      "lens_mm": 35.0,
+      "description": "Tobin tucks the folded notice into a gap in the gatepost and walks away down the chalk path.",
+      "character_ids": [
+        "char_tobin"
+      ],
+      "duration_s": 7.0,
+      "script_line_start": 69,
+      "script_line_end": 69
+    },
+    {
+      "id": "sh_003_060",
+      "scene_id": "sc_003",
+      "number": 60,
+      "shot_size": "CU",
+      "camera_angle": "Eye level",
+      "camera_move": "Tilt up as image fades",
+      "lens_mm": 75.0,
+      "description": "On the gallery, Mara blows out the oil lamp. A thread of smoke lifts and disappears; the image fades out.",
+      "character_ids": [
+        "char_mara"
+      ],
+      "duration_s": 7.0,
+      "script_line_start": 71,
+      "script_line_end": 73
+    }
+  ]
+}

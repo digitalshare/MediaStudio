@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediaStudio - Script breakdown</title>
+<style>
+  :root {
+    --bg: #0f1114;
+    --panel: #16191e;
+    --panel-2: #1c2026;
+    --line: #272c34;
+    --text: #e3e6ea;
+    --muted: #8b94a1;
+    --faint: #5c6470;
+    --accent: #e8b455;
+    --accent-bg: rgba(232, 180, 85, 0.13);
+    --scene-bg: rgba(110, 160, 220, 0.10);
+    --blue: #7fb0e6;
+    --danger: #ef8a80;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.5 var(--sans); display: flex; flex-direction: column;
+  }
+  header {
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel);
+  }
+  .brand { font-weight: 650; letter-spacing: 0.02em; white-space: nowrap; }
+  .brand span { color: var(--muted); font-weight: 400; }
+  .titles { flex: 1 1 260px; min-width: 0; }
+  .titles h1 { margin: 0; font-size: 15px; font-weight: 600; }
+  .titles p { margin: 0; color: var(--muted); font-size: 12.5px; }
+  .pickers { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pick {
+    display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+    padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px;
+    background: var(--panel-2); font-size: 12.5px; max-width: 260px;
+  }
+  .pick:hover, .pick:focus-within { border-color: var(--faint); }
+  .pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .pick b { font-weight: 600; }
+  .pick .fname { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #status { padding: 6px 16px; font-size: 12.5px; color: var(--muted); border-bottom: 1px solid var(--line); }
+  #status.error { color: var(--danger); }
+  #status:empty { display: none; }
+
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  section { min-height: 0; display: flex; flex-direction: column; }
+  #script-pane { border-right: 1px solid var(--line); }
+  .pane-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 0 16px; height: 40px; flex: none;
+    border-bottom: 1px solid var(--line); background: var(--panel);
+    font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .pane-head .sel { text-transform: none; letter-spacing: 0; color: var(--accent); }
+  .scroll { flex: 1; overflow: auto; min-height: 0; }
+  .empty { padding: 32px 16px; color: var(--muted); }
+
+  /* Script */
+  #script { font: 13px/1.55 var(--mono); padding: 8px 0 40vh; }
+  .ln { display: flex; border-left: 3px solid transparent; }
+  .ln .n {
+    flex: none; width: 4.5ch; padding-right: 1ch; text-align: right;
+    color: var(--faint); user-select: none;
+  }
+  .ln .t { flex: 1; white-space: pre-wrap; overflow-wrap: anywhere; padding-right: 16px; min-height: 1.55em; }
+  .ln.slug .t { color: var(--blue); font-weight: 600; }
+  .ln.in-scene { background: var(--scene-bg); }
+  .ln.hl { background: var(--accent-bg); border-left-color: var(--accent); }
+  .ln.hl .n { color: var(--accent); }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 2px; padding: 0 8px; height: 40px; flex: none; align-items: flex-end;
+          border-bottom: 1px solid var(--line); background: var(--panel); overflow-x: auto; }
+  .tabs button {
+    appearance: none; background: none; border: 0; border-bottom: 2px solid transparent;
+    color: var(--muted); font: inherit; padding: 9px 12px 8px; cursor: pointer; white-space: nowrap;
+  }
+  .tabs button:hover { color: var(--text); }
+  .tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+  .tabs .count { color: var(--faint); margin-left: 4px; font-size: 12px; }
+  .tabpanel { padding: 12px 16px 40vh; }
+  .tabpanel[hidden] { display: none; }
+
+  /* Scenes and shots */
+  .scene { margin-bottom: 18px; }
+  .scene-head {
+    display: block; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer;
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
+  }
+  .scene-head:hover { border-color: var(--faint); }
+  .scene-head.active { border-color: var(--blue); }
+  .scene-head .slug { font-weight: 600; color: var(--blue); }
+  .scene-head .sum { color: var(--muted); margin-top: 2px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip {
+    font-size: 11.5px; padding: 1px 7px; border-radius: 999px;
+    border: 1px solid var(--line); color: var(--muted); white-space: nowrap;
+  }
+  .chip.k { color: var(--text); background: var(--panel); }
+  .shots { margin: 6px 0 0 12px; border-left: 1px solid var(--line); }
+  .shot {
+    display: grid; grid-template-columns: 52px 1fr; gap: 10px; width: 100%; text-align: left;
+    font: inherit; color: inherit; background: none; cursor: pointer;
+    border: 0; border-left: 3px solid transparent; margin-left: -2px; padding: 8px 10px;
+  }
+  .shot:hover { background: var(--panel); }
+  .shot.active { background: var(--accent-bg); border-left-color: var(--accent); }
+  .shot .size {
+    align-self: start; text-align: center; font: 600 12px var(--mono); color: var(--accent);
+    border: 1px solid var(--line); border-radius: 5px; padding: 4px 0; background: var(--panel-2);
+  }
+  .shot .desc { margin-bottom: 4px; }
+  .shot .tech { color: var(--muted); font-size: 12.5px; }
+  .shot .tech span + span::before { content: "\00b7"; margin: 0 6px; color: var(--faint); }
+
+  /* Cards */
+  .card { border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); padding: 12px; margin-bottom: 10px; }
+  .card h3 { margin: 0 0 2px; font-size: 14px; }
+  .card .id { font: 11.5px var(--mono); color: var(--faint); }
+  .card p { margin: 8px 0 0; }
+  .card .label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-top: 10px; }
+  .card .scene-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .link {
+    font: 11.5px var(--mono); color: var(--blue); background: none; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px;
+  }
+  .link:hover { border-color: var(--blue); }
+
+  button:focus-visible, .pick:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  @media (max-width: 860px) {
+    body { height: auto; }
+    main { display: block; }
+    #script-pane { border-right: 0; border-bottom: 1px solid var(--line); }
+    #script-pane .scroll { max-height: 45vh; }
+    #script, .tabpanel { padding-bottom: 24px; }
+    #script-pane { position: sticky; top: 0; z-index: 2; background: var(--bg); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">MediaStudio <span>/ Script breakdown</span></div>
+  <div class="titles">
+    <h1 id="title">No breakdown loaded</h1>
+    <p id="logline"></p>
+  </div>
+  <div class="pickers">
+    <label class="pick"><b>Script</b><span class="fname" id="script-name">choose file</span>
+      <input type="file" id="script-file" accept=".fountain,.txt,.spmd,text/plain"></label>
+    <label class="pick"><b>Breakdown</b><span class="fname" id="breakdown-name">choose file</span>
+      <input type="file" id="breakdown-file" accept=".json,application/json"></label>
+  </div>
+</header>
+<div id="status" role="status"></div>
+
+<main>
+  <section id="script-pane" aria-label="Script">
+    <div class="pane-head"><span>Script</span><span class="sel" id="selection"></span></div>
+    <div class="scroll" id="script-scroll">
+      <div id="script"><div class="empty">Load a screenplay (.fountain or .txt) to see it here.</div></div>
+    </div>
+  </section>
+
+  <section aria-label="Breakdown">
+    <div class="tabs" role="tablist" id="tabs">
+      <button role="tab" data-tab="shots" aria-selected="true">Scenes &amp; shots<span class="count" id="count-shots"></span></button>
+      <button role="tab" data-tab="characters" aria-selected="false">Characters<span class="count" id="count-characters"></span></button>
+      <button role="tab" data-tab="locations" aria-selected="false">Locations<span class="count" id="count-locations"></span></button>
+      <button role="tab" data-tab="props" aria-selected="false">Props<span class="count" id="count-props"></span></button>
+    </div>
+    <div class="scroll">
+      <div class="tabpanel" id="panel-shots" role="tabpanel"><div class="empty">Load a breakdown JSON to see scenes and shots.</div></div>
+      <div class="tabpanel" id="panel-characters" role="tabpanel" hidden></div>
+      <div class="tabpanel" id="panel-locations" role="tabpanel" hidden></div>
+      <div class="tabpanel" id="panel-props" role="tabpanel" hidden></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const SAMPLE_SCRIPT = "../samples/the_lamp_keeper.fountain";
+  const SAMPLE_BREAKDOWN = "../samples/the_lamp_keeper.breakdown.json";
+  const SLUG_RE = /^\s*(\.(?!\.)|(INT\.?\s*\/\s*EXT|EXT\.?\s*\/\s*INT|I\s*\/\s*E|INT|EXT|EST)(\.\s*|\s+))\S/i;
+
+  const $ = (id) => document.getElementById(id);
+  const state = { lines: [], breakdown: null, pinned: null };
+
+  // el("div", {class: "x"}, child, "text", ...): all data goes in as text nodes, never as HTML.
+  function el(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k === "class") node.className = v; else node.setAttribute(k, v);
+    }
+    for (const c of children.flat()) {
+      if (c === null || c === undefined || c === "") continue;
+      node.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    }
+    return node;
+  }
+
+  function setStatus(message, isError) {
+    const s = $("status");
+    s.textContent = message || "";
+    s.classList.toggle("error", Boolean(isError));
+  }
+
+  /* ---------- script ---------- */
+
+  function renderScript() {
+    const root = $("script");
+    root.replaceChildren();
+    if (!state.lines.length) {
+      root.append(el("div", { class: "empty" }, "Load a screenplay (.fountain or .txt) to see it here."));
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    state.lines.forEach((text, i) => {
+      const prevBlank = i === 0 || !state.lines[i - 1].trim();
+      const isSlug = prevBlank && SLUG_RE.test(text);
+      frag.append(el("div", { class: "ln" + (isSlug ? " slug" : ""), id: "L" + (i + 1) },
+        el("span", { class: "n" }, i + 1), el("span", { class: "t" }, text)));
+    });
+    root.append(frag);
+    applyHighlight(state.pinned, false);
+  }
+
+  function clearHighlight() {
+    for (const n of document.querySelectorAll(".ln.hl, .ln.in-scene")) n.classList.remove("hl", "in-scene");
+  }
+
+  // target: {kind: "shot"|"scene", id, start, end, label}
+  function applyHighlight(target, scroll) {
+    clearHighlight();
+    $("selection").textContent = "";
+    if (!target) return;
+    const cls = target.kind === "scene" ? "in-scene" : "hl";
+    let first = null;
+    for (let n = target.start; n <= target.end; n++) {
+      const line = $("L" + n);
+      if (!line) continue;
+      line.classList.add(cls);
+      first = first || line;
+    }
+    const range = target.start === target.end ? "line " + target.start : "lines " + target.start + "-" + target.end;
+    $("selection").textContent = target.label + " · " + range;
+    if (scroll && first) first.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+
+  function markActive() {
+    for (const n of document.querySelectorAll(".shot.active, .scene-head.active")) n.classList.remove("active");
+    if (!state.pinned) return;
+    const node = document.querySelector('[data-target="' + state.pinned.kind + ":" + state.pinned.id + '"]');
+    if (node) node.classList.add("active");
+  }
+
+  function pin(target, scroll) {
+    const same = state.pinned && state.pinned.kind === target.kind && state.pinned.id === target.id;
+    state.pinned = same ? null : target;
+    markActive();
+    applyHighlight(state.pinned, scroll !== false);
+  }
+
+  function wire(node, target) {
+    node.dataset.target = target.kind + ":" + target.id;
+    node.addEventListener("click", () => pin(target));
+    node.addEventListener("mouseenter", () => applyHighlight(target, false));
+    node.addEventListener("mouseleave", () => applyHighlight(state.pinned, false));
+    node.addEventListener("focus", () => applyHighlight(target, false));
+    node.addEventListener("blur", () => applyHighlight(state.pinned, false));
+  }
+
+  /* ---------- breakdown ---------- */
+
+  const fmtSeconds = (s) => (Number.isFinite(s) ? (Math.round(s * 10) / 10) + "s" : "");
+
+  function sceneTarget(scene) {
+    return { kind: "scene", id: scene.id, start: scene.script_line_start, end: scene.script_line_end,
+             label: "Scene " + scene.number };
+  }
+
+  function showScene(sceneId) {
+    const scene = (state.breakdown.scenes || []).find((s) => s.id === sceneId);
+    if (!scene) return;
+    selectTab("shots");
+    state.pinned = null;
+    pin(sceneTarget(scene));
+    const head = document.querySelector('[data-target="scene:' + sceneId + '"]');
+    if (head) head.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+
+  function sceneLinks(ids) {
+    const byId = new Map((state.breakdown.scenes || []).map((s) => [s.id, s]));
+    return el("div", { class: "scene-links" }, (ids || []).map((id) => {
+      const b = el("button", { class: "link", type: "button",
+        title: byId.has(id) ? byId.get(id).slugline : "" }, id);
+      b.addEventListener("click", () => showScene(id));
+      return b;
+    }));
+  }
+
+  function renderBreakdown() {
+    const b = state.breakdown;
+    const panels = ["shots", "characters", "locations", "props"];
+    for (const p of panels) $("panel-" + p).replaceChildren();
+    if (!b) return;
+
+    const chars = new Map((b.characters || []).map((c) => [c.id, c]));
+    const locs = new Map((b.locations || []).map((l) => [l.id, l]));
+    const props = new Map((b.props || []).map((p) => [p.id, p]));
+    const name = (map, id) => (map.has(id) ? map.get(id).name : id);
+
+    $("title").textContent = b.title || "Untitled";
+    $("logline").textContent = b.logline || "";
+    document.title = (b.title || "Breakdown") + " - MediaStudio";
+
+    // Scenes and shots
+    const shotsByScene = new Map();
+    for (const shot of b.shots || []) {
+      if (!shotsByScene.has(shot.scene_id)) shotsByScene.set(shot.scene_id, []);
+      shotsByScene.get(shot.scene_id).push(shot);
+    }
+    const shotsPanel = $("panel-shots");
+    for (const scene of b.scenes || []) {
+      const shots = (shotsByScene.get(scene.id) || []).sort((x, y) => x.number - y.number);
+      const total = shots.reduce((sum, s) => sum + (Number(s.duration_s) || 0), 0);
+      const head = el("button", { class: "scene-head", type: "button" },
+        el("div", { class: "slug" }, scene.number + ". " + scene.slugline),
+        el("div", { class: "sum" }, scene.summary),
+        el("div", { class: "meta" },
+          el("span", { class: "chip k" }, name(locs, scene.location_id)),
+          el("span", { class: "chip k" }, scene.time_of_day),
+          el("span", { class: "chip" }, shots.length + (shots.length === 1 ? " shot" : " shots") + " · " + fmtSeconds(total)),
+          el("span", { class: "chip" }, "lines " + scene.script_line_start + "-" + scene.script_line_end),
+          (scene.character_ids || []).map((id) => el("span", { class: "chip" }, name(chars, id))),
+          (scene.prop_ids || []).map((id) => el("span", { class: "chip" }, name(props, id)))));
+      wire(head, sceneTarget(scene));
+
+      const list = el("div", { class: "shots" });
+      for (const shot of shots) {
+        const row = el("button", { class: "shot", type: "button" },
+          el("div", { class: "size" }, shot.shot_size),
+          el("div", {},
+            el("div", { class: "desc" }, shot.description),
+            el("div", { class: "tech" },
+              el("span", {}, scene.number + "/" + shot.number),
+              el("span", {}, shot.camera_angle),
+              el("span", {}, shot.camera_move),
+              shot.lens_mm ? el("span", {}, shot.lens_mm + "mm") : null,
+              el("span", {}, fmtSeconds(Number(shot.duration_s))),
+              (shot.character_ids || []).length
+                ? el("span", {}, shot.character_ids.map((id) => name(chars, id)).join(", ")) : null)));
+        wire(row, { kind: "shot", id: shot.id, start: shot.script_line_start, end: shot.script_line_end,
+                    label: "Shot " + scene.number + "/" + shot.number });
+        list.append(row);
+      }
+      shotsPanel.append(el("div", { class: "scene" }, head, list));
+    }
+    if (!shotsPanel.children.length) shotsPanel.append(el("div", { class: "empty" }, "This breakdown has no scenes."));
+
+    // Characters
+    for (const c of b.characters || []) {
+      const inScenes = (b.scenes || []).filter((s) => (s.character_ids || []).includes(c.id)).map((s) => s.id);
+      $("panel-characters").append(el("div", { class: "card" },
+        el("h3", {}, c.name), el("div", { class: "id" }, c.id),
+        el("p", {}, c.description),
+        el("span", { class: "label" }, "Scenes (first: " + c.first_scene + ")"), sceneLinks(inScenes)));
+    }
+    // Locations
+    for (const l of b.locations || []) {
+      const inScenes = (b.scenes || []).filter((s) => s.location_id === l.id).map((s) => s.id);
+      $("panel-locations").append(el("div", { class: "card" },
+        el("h3", {}, l.int_ext + ". " + l.name), el("div", { class: "id" }, l.id),
+        el("p", {}, l.description),
+        el("span", { class: "label" }, "Set notes"), el("p", {}, l.set_notes),
+        el("span", { class: "label" }, "Scenes"), sceneLinks(inScenes)));
+    }
+    // Props
+    for (const p of b.props || []) {
+      $("panel-props").append(el("div", { class: "card" },
+        el("h3", {}, p.name), el("div", { class: "id" }, p.id),
+        el("p", {}, p.description),
+        el("span", { class: "label" }, "Scenes"), sceneLinks(p.scenes)));
+    }
+
+    $("count-shots").textContent = (b.scenes || []).length + " / " + (b.shots || []).length;
+    $("count-characters").textContent = (b.characters || []).length;
+    $("count-locations").textContent = (b.locations || []).length;
+    $("count-props").textContent = (b.props || []).length;
+  }
+
+  /* ---------- tabs ---------- */
+
+  function selectTab(name) {
+    for (const btn of $("tabs").querySelectorAll("button")) {
+      const on = btn.dataset.tab === name;
+      btn.setAttribute("aria-selected", String(on));
+      $("panel-" + btn.dataset.tab).hidden = !on;
+    }
+  }
+  $("tabs").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-tab]");
+    if (btn) selectTab(btn.dataset.tab);
+  });
+
+  /* ---------- loading ---------- */
+
+  function setScript(text, label) {
+    state.lines = text.replace(/\r\n?/g, "\n").replace(/\n$/, "").split("\n");
+    $("script-name").textContent = label;
+    renderScript();
+    checkFit();
+  }
+
+  function setBreakdown(text, label) {
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch (err) {
+      setStatus(label + " is not valid JSON: " + err.message, true);
+      return;
+    }
+    if (!data || typeof data !== "object" || !Array.isArray(data.scenes) || !Array.isArray(data.shots)) {
+      setStatus(label + " is not a breakdown: it needs \"scenes\" and \"shots\" arrays.", true);
+      return;
+    }
+    state.breakdown = data;
+    state.pinned = null;
+    $("breakdown-name").textContent = label;
+    renderBreakdown();
+    applyHighlight(null, false);
+    checkFit();
+  }
+
+  // Warn when the breakdown points past the end of the loaded script (wrong file pair).
+  function checkFit() {
+    if (!state.breakdown || !state.lines.length) { setStatus(""); return; }
+    const ends = [...state.breakdown.scenes, ...state.breakdown.shots].map((x) => x.script_line_end || 0);
+    const max = Math.max(0, ...ends);
+    if (max > state.lines.length) {
+      setStatus("This breakdown refers to line " + max + " but the script has " + state.lines.length +
+        " lines. The two files may not belong together.", true);
+    } else {
+      setStatus("");
+    }
+  }
+
+  function onFile(inputId, handler) {
+    $(inputId).addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      handler(await file.text(), file.name);
+    });
+  }
+  onFile("script-file", setScript);
+  onFile("breakdown-file", setBreakdown);
+
+  async function loadSample() {
+    if (!location.protocol.startsWith("http")) {
+      setStatus("Opened from disk: use the file pickers, or serve the repo root with " +
+        "\"python -m http.server\" and open /web/ to load the sample.");
+      return;
+    }
+    try {
+      const [script, breakdown] = await Promise.all([fetch(SAMPLE_SCRIPT), fetch(SAMPLE_BREAKDOWN)]);
+      if (!script.ok || !breakdown.ok) throw new Error("HTTP " + script.status + " / " + breakdown.status);
+      setScript(await script.text(), "the_lamp_keeper.fountain");
+      setBreakdown(await breakdown.text(), "the_lamp_keeper.breakdown.json");
+    } catch (err) {
+      setStatus("Sample not loaded (" + err.message + "). Use the file pickers to load a script and a breakdown.");
+    }
+  }
+  loadSample();
+})();
+</script>
+</body>
+</html>
