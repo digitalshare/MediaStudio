@@ -1,0 +1,4092 @@
+{
+ "location_id": "loc_saltmarsh_headland",
+ "name": "SALTMARSH HEADLAND",
+ "interior": false,
+ "summary": "A squat lighthouse stands at the origin above a climbing chalk path from the south. The headland falls away to a slate sea and black surf rocks on the west. The set includes wind-flattened wet grass, a rusted gate with a notice gap in the east gatepost, a railed upper gallery, a dark glazed lantern, and a prism lens with a subtle dawn beam. Mara's oil lamp is the dusk practical; duplicate notice dressing covers the in-hand and final gatepost states.",
+ "terrain": {
+  "size": [
+   150.0,
+   150.0
+  ],
+  "color": [
+   0.14,
+   0.18,
+   0.075
+  ],
+  "color_variation": [
+   0.22,
+   0.23,
+   0.11
+  ],
+  "roughness_m": 0.25,
+  "rise_toward_deg": 0.0,
+  "rise_m": 8.0,
+  "hills": [
+   {
+    "center": [
+     0.0,
+     5.0
+    ],
+    "radius": 32.0,
+    "height": 3.0
+   }
+  ],
+  "coasts": [
+   {
+    "side": "west",
+    "distance": 48.0,
+    "drop": 14.0,
+    "rock_color": [
+     0.035,
+     0.038,
+     0.04
+    ]
+   }
+  ],
+  "paths": [
+   {
+    "name": "Climbing chalk path",
+    "points": [
+     [
+      2.0,
+      -68.0
+     ],
+     [
+      4.0,
+      -52.0
+     ],
+     [
+      -1.0,
+      -38.0
+     ],
+     [
+      1.0,
+      -25.0
+     ],
+     [
+      0.0,
+      -12.0
+     ],
+     [
+      0.0,
+      -3.4
+     ]
+    ],
+    "width": 1.7,
+    "color": [
+     0.62,
+     0.6,
+     0.5
+    ]
+   }
+  ]
+ },
+ "water": {
+  "level": -10.0,
+  "color": [
+   0.075,
+   0.105,
+   0.125
+  ]
+ },
+ "elements": [
+  {
+   "shape": "cylinder",
+   "size": [
+    7.0,
+    7.0,
+    0.35
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.16,
+     0.17,
+     0.16
+    ],
+    "roughness": 0.95,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "tower_plinth",
+   "name": "Stone lighthouse plinth",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    6.4,
+    6.4,
+    8.2
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.2,
+     0.205,
+     0.19
+    ],
+    "roughness": 0.95,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "tower_stone",
+   "name": "Squat stone tower",
+   "position": [
+    0.0,
+    0.0,
+    0.35
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    6.46,
+    6.46,
+    6.75
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.05,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.74,
+     0.74,
+     0.68
+    ],
+    "roughness": 0.86,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "tower_paint_shell",
+   "name": "Flaking white paint shell",
+   "position": [
+    0.0,
+    0.0,
+    0.85
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    6.55,
+    6.55,
+    0.28
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.25,
+     0.245,
+     0.22
+    ],
+    "roughness": 0.95,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "tower_base_band",
+   "name": "Weathered stone base band",
+   "position": [
+    0.0,
+    0.0,
+    0.35
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    6.75,
+    6.75,
+    0.5
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.17,
+     0.18,
+     0.17
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "tower_top_band",
+   "name": "Gallery corbel band",
+   "position": [
+    0.0,
+    0.0,
+    8.3
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.8,
+    0.05,
+    0.55
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.19,
+     0.2,
+     0.18
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "paint_flake_01",
+   "name": "Exposed stone patch",
+   "position": [
+    -0.9,
+    -3.24,
+    2.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.45,
+    0.05,
+    0.8
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.18,
+     0.19,
+     0.17
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "paint_flake_02",
+   "name": "Exposed stone patch",
+   "position": [
+    1.1,
+    -3.23,
+    3.4
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    1.0,
+    0.05,
+    0.35
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.21,
+     0.21,
+     0.19
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "paint_flake_03",
+   "name": "Exposed stone patch",
+   "position": [
+    -0.3,
+    -3.25,
+    5.4
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.05,
+    0.9,
+    0.6
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.17,
+     0.18,
+     0.16
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "paint_flake_04",
+   "name": "Exposed stone patch",
+   "position": [
+    3.24,
+    0.7,
+    1.6
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.05,
+    0.55,
+    0.9
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.2,
+     0.2,
+     0.18
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "paint_flake_05",
+   "name": "Exposed stone patch",
+   "position": [
+    3.23,
+    -1.0,
+    4.3
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.05,
+    0.8,
+    0.45
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.18,
+     0.19,
+     0.17
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "paint_flake_06",
+   "name": "Exposed stone patch",
+   "position": [
+    -3.24,
+    0.5,
+    6.2
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.7,
+    0.05,
+    0.45
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.2,
+     0.2,
+     0.18
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "paint_flake_07",
+   "name": "Exposed stone patch",
+   "position": [
+    0.6,
+    -3.24,
+    7.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.05,
+    0.65,
+    0.5
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.17,
+     0.18,
+     0.16
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "paint_flake_08",
+   "name": "Exposed stone patch",
+   "position": [
+    3.2,
+    -1.5,
+    6.4
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    1.25,
+    0.12,
+    2.35
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.025,
+     0.03,
+     0.03
+    ],
+    "roughness": 0.8,
+    "metallic": 0.25,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "tower_door",
+   "name": "Dark lighthouse door",
+   "position": [
+    0.0,
+    -3.24,
+    0.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.14,
+    0.16,
+    2.5
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.25,
+     0.24,
+     0.21
+    ],
+    "roughness": 0.95,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "door_frame_left",
+   "name": "Door stone jamb",
+   "position": [
+    -0.72,
+    -3.29,
+    0.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.14,
+    0.16,
+    2.5
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.25,
+     0.24,
+     0.21
+    ],
+    "roughness": 0.95,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "door_frame_right",
+   "name": "Door stone jamb",
+   "position": [
+    0.72,
+    -3.29,
+    0.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    1.58,
+    0.16,
+    0.16
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.25,
+     0.24,
+     0.21
+    ],
+    "roughness": 0.95,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "door_lintel",
+   "name": "Door stone lintel",
+   "position": [
+    0.0,
+    -3.29,
+    2.36
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "sphere",
+   "size": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.28,
+     0.2,
+     0.08
+    ],
+    "roughness": 0.45,
+    "metallic": 0.7,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "door_knob",
+   "name": "Tarnished brass door knob",
+   "position": [
+    0.43,
+    -3.35,
+    0.95
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.55,
+    0.08,
+    0.85
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.018,
+     0.025,
+     0.028
+    ],
+    "roughness": 0.2,
+    "metallic": 0.2,
+    "emission": 0.0,
+    "glass": true
+   },
+   "kind": "part",
+   "id": "tower_window_south",
+   "name": "Narrow dark tower window",
+   "position": [
+    0.0,
+    -3.27,
+    4.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    7.2,
+    7.2,
+    0.35
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.16,
+     0.17,
+     0.16
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gallery_floor",
+   "name": "Upper gallery stone floor",
+   "position": [
+    0.0,
+    0.0,
+    8.8
+   ],
+   "prop_id": null
+  },
+  {
+   "kind": "ring",
+   "id": "gallery_posts",
+   "name": "Upper gallery rail posts",
+   "center": [
+    0.0,
+    0.0,
+    9.15
+   ],
+   "radius": 3.43,
+   "count": 16,
+   "item": {
+    "shape": "box",
+    "size": [
+     0.055,
+     0.055,
+     1.05
+    ],
+    "top_scale": 1.0,
+    "hollow": 0.0,
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": {
+     "color": [
+      0.025,
+      0.03,
+      0.032
+     ],
+     "roughness": 0.65,
+     "metallic": 0.65,
+     "emission": 0.0,
+     "glass": false
+    }
+   }
+  },
+  {
+   "kind": "ring",
+   "id": "gallery_top_rail",
+   "name": "Upper gallery iron rail",
+   "center": [
+    0.0,
+    0.0,
+    10.12
+   ],
+   "radius": 3.43,
+   "count": 32,
+   "item": {
+    "shape": "box",
+    "size": [
+     0.08,
+     0.72,
+     0.06
+    ],
+    "top_scale": 1.0,
+    "hollow": 0.0,
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": {
+     "color": [
+      0.022,
+      0.027,
+      0.03
+     ],
+     "roughness": 0.6,
+     "metallic": 0.7,
+     "emission": 0.0,
+     "glass": false
+    }
+   }
+  },
+  {
+   "kind": "ring",
+   "id": "gallery_mid_rail",
+   "name": "Gallery mid rail",
+   "center": [
+    0.0,
+    0.0,
+    9.68
+   ],
+   "radius": 3.43,
+   "count": 32,
+   "item": {
+    "shape": "box",
+    "size": [
+     0.05,
+     0.7,
+     0.045
+    ],
+    "top_scale": 1.0,
+    "hollow": 0.0,
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": {
+     "color": [
+      0.025,
+      0.03,
+      0.032
+     ],
+     "roughness": 0.7,
+     "metallic": 0.65,
+     "emission": 0.0,
+     "glass": false
+    }
+   }
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    4.9,
+    4.9,
+    0.25
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.055,
+     0.06,
+     0.058
+    ],
+    "roughness": 0.8,
+    "metallic": 0.35,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "lantern_floor",
+   "name": "Lantern room floor",
+   "position": [
+    0.0,
+    0.0,
+    9.15
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    4.6,
+    4.6,
+    2.5
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.04,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.035,
+     0.05,
+     0.055
+    ],
+    "roughness": 0.16,
+    "metallic": 0.2,
+    "emission": 0.0,
+    "glass": true
+   },
+   "kind": "part",
+   "id": "lantern_glass",
+   "name": "Dark lantern glazing",
+   "position": [
+    0.0,
+    0.0,
+    9.4
+   ],
+   "prop_id": null
+  },
+  {
+   "kind": "ring",
+   "id": "lantern_mullions",
+   "name": "Lantern vertical glazing bars",
+   "center": [
+    0.0,
+    0.0,
+    9.4
+   ],
+   "radius": 2.31,
+   "count": 8,
+   "item": {
+    "shape": "box",
+    "size": [
+     0.07,
+     0.07,
+     2.5
+    ],
+    "top_scale": 1.0,
+    "hollow": 0.0,
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": {
+     "color": [
+      0.022,
+      0.027,
+      0.03
+     ],
+     "roughness": 0.55,
+     "metallic": 0.7,
+     "emission": 0.0,
+     "glass": false
+    }
+   }
+  },
+  {
+   "kind": "ring",
+   "id": "lantern_top_astragal",
+   "name": "Lantern top glazing ring",
+   "center": [
+    0.0,
+    0.0,
+    11.78
+   ],
+   "radius": 2.31,
+   "count": 16,
+   "item": {
+    "shape": "box",
+    "size": [
+     0.06,
+     0.95,
+     0.05
+    ],
+    "top_scale": 1.0,
+    "hollow": 0.0,
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": {
+     "color": [
+      0.022,
+      0.027,
+      0.03
+     ],
+     "roughness": 0.55,
+     "metallic": 0.7,
+     "emission": 0.0,
+     "glass": false
+    }
+   }
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    5.25,
+    5.25,
+    0.25
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.025,
+     0.03,
+     0.032
+    ],
+    "roughness": 0.6,
+    "metallic": 0.65,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "lantern_roof",
+   "name": "Dark lantern roof",
+   "position": [
+    0.0,
+    0.0,
+    11.9
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    3.0,
+    3.0,
+    0.8
+   ],
+   "top_scale": 0.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.025,
+     0.03,
+     0.032
+    ],
+    "roughness": 0.65,
+    "metallic": 0.6,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "lantern_cap",
+   "name": "Ventilated lantern cap",
+   "position": [
+    0.0,
+    0.0,
+    12.15
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    0.15,
+    0.15,
+    0.45
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.035,
+     0.04,
+     0.04
+    ],
+    "roughness": 0.55,
+    "metallic": 0.7,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "lantern_finial",
+   "name": "Lantern roof finial",
+   "position": [
+    0.0,
+    0.0,
+    12.95
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    1.0,
+    0.05,
+    2.0
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.025,
+     0.038,
+     0.04
+    ],
+    "roughness": 0.2,
+    "metallic": 0.25,
+    "emission": 0.0,
+    "glass": true
+   },
+   "kind": "part",
+   "id": "lantern_door_panel",
+   "name": "Gallery door glazed panel",
+   "position": [
+    0.0,
+    -2.34,
+    9.4
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.07,
+    0.1,
+    2.05
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.025,
+     0.03,
+     0.032
+    ],
+    "roughness": 0.65,
+    "metallic": 0.65,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "lantern_door_left",
+   "name": "Gallery door frame",
+   "position": [
+    -0.55,
+    -2.36,
+    9.4
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.07,
+    0.1,
+    2.05
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.025,
+     0.03,
+     0.032
+    ],
+    "roughness": 0.65,
+    "metallic": 0.65,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "lantern_door_right",
+   "name": "Gallery door frame",
+   "position": [
+    0.55,
+    -2.36,
+    9.4
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    1.17,
+    0.1,
+    0.07
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.025,
+     0.03,
+     0.032
+    ],
+    "roughness": 0.65,
+    "metallic": 0.65,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "lantern_door_lintel",
+   "name": "Gallery door lintel",
+   "position": [
+    0.0,
+    -2.36,
+    11.4
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    1.5,
+    1.5,
+    0.25
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.06,
+     0.06,
+     0.05
+    ],
+    "roughness": 0.5,
+    "metallic": 0.75,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "lens_base_drum",
+   "name": "Lens turning mechanism drum",
+   "position": [
+    0.0,
+    0.0,
+    9.4
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    1.35,
+    1.35,
+    0.35
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.42,
+     0.52,
+     0.5
+    ],
+    "roughness": 0.28,
+    "metallic": 0.2,
+    "emission": 0.0,
+    "glass": true
+   },
+   "kind": "part",
+   "id": "lens_lower",
+   "name": "Salt-dulled lower prism band",
+   "position": [
+    0.0,
+    0.0,
+    9.65
+   ],
+   "prop_id": "prop_lens"
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    1.7,
+    1.7,
+    0.4
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.46,
+     0.56,
+     0.53
+    ],
+    "roughness": 0.25,
+    "metallic": 0.2,
+    "emission": 0.0,
+    "glass": true
+   },
+   "kind": "part",
+   "id": "lens_lower_middle",
+   "name": "Lower beehive prism band",
+   "position": [
+    0.0,
+    0.0,
+    10.0
+   ],
+   "prop_id": "prop_lens"
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    1.9,
+    1.9,
+    0.7
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.5,
+     0.6,
+     0.56
+    ],
+    "roughness": 0.2,
+    "metallic": 0.18,
+    "emission": 0.5,
+    "glass": true
+   },
+   "kind": "part",
+   "id": "lens_core",
+   "name": "Great turning beehive lens",
+   "position": [
+    0.0,
+    0.0,
+    10.4
+   ],
+   "prop_id": "prop_lens"
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    1.7,
+    1.7,
+    0.35
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.46,
+     0.56,
+     0.53
+    ],
+    "roughness": 0.25,
+    "metallic": 0.2,
+    "emission": 0.0,
+    "glass": true
+   },
+   "kind": "part",
+   "id": "lens_upper_middle",
+   "name": "Upper beehive prism band",
+   "position": [
+    0.0,
+    0.0,
+    11.1
+   ],
+   "prop_id": "prop_lens"
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    1.35,
+    1.35,
+    0.3
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.42,
+     0.52,
+     0.5
+    ],
+    "roughness": 0.28,
+    "metallic": 0.2,
+    "emission": 0.0,
+    "glass": true
+   },
+   "kind": "part",
+   "id": "lens_upper",
+   "name": "Salt-dulled upper prism band",
+   "position": [
+    0.0,
+    0.0,
+    11.45
+   ],
+   "prop_id": "prop_lens"
+  },
+  {
+   "kind": "ring",
+   "id": "lens_prism_bars",
+   "name": "Fine vertical lens prisms",
+   "center": [
+    0.0,
+    0.0,
+    10.4
+   ],
+   "radius": 0.97,
+   "count": 12,
+   "item": {
+    "shape": "box",
+    "size": [
+     0.035,
+     0.05,
+     0.7
+    ],
+    "top_scale": 1.0,
+    "hollow": 0.0,
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": {
+     "color": [
+      0.58,
+      0.67,
+      0.62
+     ],
+     "roughness": 0.18,
+     "metallic": 0.0,
+     "emission": 0.3,
+     "glass": true
+    }
+   }
+  },
+  {
+   "kind": "ring",
+   "id": "lens_mechanism_bolts",
+   "name": "Lens mechanism bolts",
+   "center": [
+    0.0,
+    0.0,
+    9.4
+   ],
+   "radius": 0.65,
+   "count": 8,
+   "item": {
+    "shape": "box",
+    "size": [
+     0.08,
+     0.08,
+     0.25
+    ],
+    "top_scale": 1.0,
+    "hollow": 0.0,
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": {
+     "color": [
+      0.04,
+      0.04,
+      0.035
+     ],
+     "roughness": 0.5,
+     "metallic": 0.8,
+     "emission": 0.0,
+     "glass": false
+    }
+   }
+  },
+  {
+   "shape": "box",
+   "size": [
+    18.0,
+    1.6,
+    0.1
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.72,
+     0.68,
+     0.48
+    ],
+    "roughness": 0.1,
+    "metallic": 0.0,
+    "emission": 1.2,
+    "glass": true
+   },
+   "kind": "part",
+   "id": "lens_dawn_beam",
+   "name": "Pale dawn beam from turning lens",
+   "position": [
+    10.0,
+    0.0,
+    10.58
+   ],
+   "prop_id": "prop_lens"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.85,
+    0.85,
+    1.9
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.19,
+     0.2,
+     0.18
+    ],
+    "roughness": 0.95,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gatepost_west",
+   "name": "West stone gatepost",
+   "position": [
+    -1.35,
+    -12.0,
+    0.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    1.0,
+    1.0,
+    0.2
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.24,
+     0.24,
+     0.21
+    ],
+    "roughness": 0.95,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gatepost_west_cap",
+   "name": "West gatepost cap",
+   "position": [
+    -1.35,
+    -12.0,
+    1.9
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.8,
+    0.8,
+    1.15
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.19,
+     0.2,
+     0.18
+    ],
+    "roughness": 0.95,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gatepost_east_lower",
+   "name": "East gatepost below notice gap",
+   "position": [
+    1.35,
+    -12.0,
+    0.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.8,
+    0.8,
+    0.55
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.19,
+     0.2,
+     0.18
+    ],
+    "roughness": 0.95,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gatepost_east_upper",
+   "name": "East gatepost above notice gap",
+   "position": [
+    1.35,
+    -12.0,
+    1.35
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.95,
+    0.95,
+    0.2
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.24,
+     0.24,
+     0.21
+    ],
+    "roughness": 0.95,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gatepost_east_cap",
+   "name": "East gatepost cap",
+   "position": [
+    1.35,
+    -12.0,
+    1.9
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.42,
+    0.04,
+    0.18
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.008,
+     0.009,
+     0.008
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gatepost_notice_gap",
+   "name": "Dark gatepost notice gap",
+   "position": [
+    1.35,
+    -12.415,
+    1.16
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.2,
+    0.06,
+    0.12
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.7,
+     0.65,
+     0.5
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "notice_tucked",
+   "name": "Folded notice tucked in gatepost",
+   "position": [
+    1.35,
+    -12.45,
+    1.18
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.045,
+    0.02,
+    0.04
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.5,
+     0.018,
+     0.012
+    ],
+    "roughness": 0.75,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "notice_tucked_seal",
+   "name": "Red harbor seal on tucked notice",
+   "position": [
+    1.35,
+    -12.49,
+    1.24
+   ],
+   "prop_id": "prop_notice"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.18,
+    0.12,
+    0.025
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.72,
+     0.67,
+     0.52
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "notice_in_hand",
+   "name": "Folded notice in Tobin's hands",
+   "position": [
+    0.45,
+    -12.85,
+    1.22
+   ],
+   "prop_id": "prop_notice"
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    0.045,
+    0.045,
+    0.015
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.55,
+     0.015,
+     0.01
+    ],
+    "roughness": 0.7,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "notice_in_hand_seal",
+   "name": "Red harbor seal in hand",
+   "position": [
+    0.48,
+    -12.88,
+    1.245
+   ],
+   "prop_id": "prop_notice"
+  },
+  {
+   "shape": "box",
+   "size": [
+    2.1,
+    0.07,
+    0.07
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    65.0
+   ],
+   "material": {
+    "color": [
+     0.19,
+     0.065,
+     0.025
+    ],
+    "roughness": 0.88,
+    "metallic": 0.45,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gate_top_rail",
+   "name": "Rusted gate top rail",
+   "position": [
+    -0.606,
+    -11.048,
+    1.37
+   ],
+   "prop_id": "prop_gate"
+  },
+  {
+   "shape": "box",
+   "size": [
+    2.1,
+    0.07,
+    0.07
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    65.0
+   ],
+   "material": {
+    "color": [
+     0.19,
+     0.065,
+     0.025
+    ],
+    "roughness": 0.88,
+    "metallic": 0.45,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gate_bottom_rail",
+   "name": "Rusted gate bottom rail",
+   "position": [
+    -0.606,
+    -11.048,
+    0.43
+   ],
+   "prop_id": "prop_gate"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.055,
+    0.055,
+    1.15
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.17,
+     0.052,
+     0.02
+    ],
+    "roughness": 0.9,
+    "metallic": 0.5,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gate_bar_01",
+   "name": "Rusted gate bar",
+   "position": [
+    -1.05,
+    -12.0,
+    0.35
+   ],
+   "prop_id": "prop_gate"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.055,
+    0.055,
+    1.15
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.2,
+     0.07,
+     0.026
+    ],
+    "roughness": 0.86,
+    "metallic": 0.45,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gate_bar_02",
+   "name": "Rusted gate bar",
+   "position": [
+    -0.902,
+    -11.683,
+    0.35
+   ],
+   "prop_id": "prop_gate"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.055,
+    0.055,
+    1.15
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.17,
+     0.052,
+     0.02
+    ],
+    "roughness": 0.9,
+    "metallic": 0.5,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gate_bar_03",
+   "name": "Rusted gate bar",
+   "position": [
+    -0.754,
+    -11.366,
+    0.35
+   ],
+   "prop_id": "prop_gate"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.055,
+    0.055,
+    1.15
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.2,
+     0.07,
+     0.026
+    ],
+    "roughness": 0.86,
+    "metallic": 0.45,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gate_bar_04",
+   "name": "Rusted gate bar",
+   "position": [
+    -0.606,
+    -11.048,
+    0.35
+   ],
+   "prop_id": "prop_gate"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.055,
+    0.055,
+    1.15
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.17,
+     0.052,
+     0.02
+    ],
+    "roughness": 0.9,
+    "metallic": 0.5,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gate_bar_05",
+   "name": "Rusted gate bar",
+   "position": [
+    -0.458,
+    -10.731,
+    0.35
+   ],
+   "prop_id": "prop_gate"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.055,
+    0.055,
+    1.15
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.2,
+     0.07,
+     0.026
+    ],
+    "roughness": 0.86,
+    "metallic": 0.45,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gate_bar_06",
+   "name": "Rusted gate bar",
+   "position": [
+    -0.31,
+    -10.414,
+    0.35
+   ],
+   "prop_id": "prop_gate"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.055,
+    0.055,
+    1.15
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.17,
+     0.052,
+     0.02
+    ],
+    "roughness": 0.9,
+    "metallic": 0.5,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gate_bar_07",
+   "name": "Rusted gate bar",
+   "position": [
+    -0.163,
+    -10.097,
+    0.35
+   ],
+   "prop_id": "prop_gate"
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    0.16,
+    0.16,
+    0.2
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.12,
+     0.055,
+     0.025
+    ],
+    "roughness": 0.9,
+    "metallic": 0.6,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gate_hinge",
+   "name": "Rusted gate hinge pin",
+   "position": [
+    -1.05,
+    -12.0,
+    1.18
+   ],
+   "prop_id": "prop_gate"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.42,
+    0.2,
+    0.32
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    -12.0
+   ],
+   "material": {
+    "color": [
+     0.11,
+     0.055,
+     0.025
+    ],
+    "roughness": 0.82,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "satchel_body",
+   "name": "Tobin's leather satchel",
+   "position": [
+    0.7,
+    -13.15,
+    0.78
+   ],
+   "prop_id": "prop_satchel"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.44,
+    0.05,
+    0.2
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    -12.0
+   ],
+   "material": {
+    "color": [
+     0.075,
+     0.035,
+     0.016
+    ],
+    "roughness": 0.9,
+    "metallic": 0.05,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "satchel_flap",
+   "name": "Satchel buckled flap",
+   "position": [
+    0.7,
+    -13.26,
+    0.98
+   ],
+   "prop_id": "prop_satchel"
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    0.18,
+    0.18,
+    0.05
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.38,
+     0.25,
+     0.08
+    ],
+    "roughness": 0.35,
+    "metallic": 0.75,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "oil_lamp_base",
+   "name": "Brass oil lamp base",
+   "position": [
+    0.4,
+    -2.75,
+    9.72
+   ],
+   "prop_id": "prop_oil_lamp"
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    0.13,
+    0.13,
+    0.22
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     1.0,
+     0.48,
+     0.12
+    ],
+    "roughness": 0.18,
+    "metallic": 0.0,
+    "emission": 12.0,
+    "glass": true
+   },
+   "kind": "part",
+   "id": "oil_lamp_glass",
+   "name": "Burning oil lamp glass",
+   "position": [
+    0.4,
+    -2.75,
+    9.77
+   ],
+   "prop_id": "prop_oil_lamp"
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    0.2,
+    0.2,
+    0.04
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.34,
+     0.22,
+     0.07
+    ],
+    "roughness": 0.38,
+    "metallic": 0.75,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "oil_lamp_cap",
+   "name": "Oil lamp brass cap",
+   "position": [
+    0.4,
+    -2.75,
+    9.99
+   ],
+   "prop_id": "prop_oil_lamp"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.18,
+    0.04,
+    0.04
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.3,
+     0.19,
+     0.055
+    ],
+    "roughness": 0.4,
+    "metallic": 0.75,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "oil_lamp_handle",
+   "name": "Oil lamp carrying bail",
+   "position": [
+    0.4,
+    -2.75,
+    10.16
+   ],
+   "prop_id": "prop_oil_lamp"
+  },
+  {
+   "kind": "light",
+   "id": "oil_lamp_light",
+   "name": "Warm oil lamp flame",
+   "position": [
+    0.4,
+    -2.75,
+    9.9
+   ],
+   "color": [
+    1.0,
+    0.55,
+    0.18
+   ],
+   "power_w": 35.0,
+   "prop_id": "prop_oil_lamp"
+  },
+  {
+   "shape": "sphere",
+   "size": [
+    5.0,
+    4.0,
+    4.5
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.022,
+     0.025,
+     0.028
+    ],
+    "roughness": 0.7,
+    "metallic": 0.05,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "black_rock_01",
+   "name": "Black surf rock",
+   "position": [
+    -46.0,
+    -12.0,
+    -10.5
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "sphere",
+   "size": [
+    6.0,
+    4.5,
+    5.0
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.018,
+     0.022,
+     0.025
+    ],
+    "roughness": 0.68,
+    "metallic": 0.05,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "black_rock_02",
+   "name": "Black surf rock",
+   "position": [
+    -48.0,
+    0.0,
+    -11.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "sphere",
+   "size": [
+    4.0,
+    5.0,
+    6.0
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.025,
+     0.027,
+     0.03
+    ],
+    "roughness": 0.72,
+    "metallic": 0.04,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "black_rock_03",
+   "name": "Black surf rock",
+   "position": [
+    -45.0,
+    10.0,
+    -10.5
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "sphere",
+   "size": [
+    5.5,
+    3.5,
+    3.5
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.02,
+     0.023,
+     0.026
+    ],
+    "roughness": 0.7,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "black_rock_04",
+   "name": "Black surf rock",
+   "position": [
+    -50.0,
+    20.0,
+    -11.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "sphere",
+   "size": [
+    3.5,
+    3.0,
+    4.0
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.026,
+     0.028,
+     0.03
+    ],
+    "roughness": 0.72,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "black_rock_05",
+   "name": "Black surf rock",
+   "position": [
+    -43.0,
+    -22.0,
+    -10.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "sphere",
+   "size": [
+    3.0,
+    4.0,
+    3.0
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.018,
+     0.021,
+     0.024
+    ],
+    "roughness": 0.7,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "black_rock_06",
+   "name": "Black surf rock",
+   "position": [
+    -52.0,
+    -5.0,
+    -11.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "sphere",
+   "size": [
+    4.0,
+    3.0,
+    5.0
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.022,
+     0.025,
+     0.028
+    ],
+    "roughness": 0.68,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "black_rock_07",
+   "name": "Black surf rock",
+   "position": [
+    -47.0,
+    15.0,
+    -10.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "sphere",
+   "size": [
+    2.5,
+    3.0,
+    2.5
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.025,
+     0.027,
+     0.03
+    ],
+    "roughness": 0.75,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "black_rock_08",
+   "name": "Black surf rock",
+   "position": [
+    -40.0,
+    5.0,
+    -10.0
+   ],
+   "prop_id": null
+  },
+  {
+   "kind": "scatter",
+   "id": "coastal_rock_scatter",
+   "name": "Broken black rocks below headland",
+   "center": [
+    -47.0,
+    2.0
+   ],
+   "radius": 25.0,
+   "count": 30,
+   "size_min": 0.5,
+   "size_max": 2.2,
+   "material": {
+    "color": [
+     0.022,
+     0.025,
+     0.028
+    ],
+    "roughness": 0.75,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "seed": 17
+  },
+  {
+   "shape": "sphere",
+   "size": [
+    4.5,
+    1.2,
+    0.12
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.55,
+     0.6,
+     0.62
+    ],
+    "roughness": 0.35,
+    "metallic": 0.0,
+    "emission": 0.08,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "surf_fold_01",
+   "name": "Grey surf folding over rock",
+   "position": [
+    -44.0,
+    -10.0,
+    -9.93
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "sphere",
+   "size": [
+    5.5,
+    1.4,
+    0.14
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.5,
+     0.56,
+     0.58
+    ],
+    "roughness": 0.38,
+    "metallic": 0.0,
+    "emission": 0.06,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "surf_fold_02",
+   "name": "Grey surf folding over rock",
+   "position": [
+    -47.0,
+    2.0,
+    -9.92
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "sphere",
+   "size": [
+    3.8,
+    1.2,
+    0.12
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.56,
+     0.61,
+     0.63
+    ],
+    "roughness": 0.35,
+    "metallic": 0.0,
+    "emission": 0.08,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "surf_fold_03",
+   "name": "Grey surf folding over rock",
+   "position": [
+    -45.0,
+    13.0,
+    -9.93
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "sphere",
+   "size": [
+    4.8,
+    1.3,
+    0.1
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.48,
+     0.54,
+     0.57
+    ],
+    "roughness": 0.4,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "surf_fold_04",
+   "name": "Grey surf folding over rock",
+   "position": [
+    -49.0,
+    22.0,
+    -9.94
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "sphere",
+   "size": [
+    3.5,
+    1.0,
+    0.1
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.52,
+     0.58,
+     0.6
+    ],
+    "roughness": 0.38,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "surf_fold_05",
+   "name": "Grey surf folding over rock",
+   "position": [
+    -42.0,
+    -20.0,
+    -9.94
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "sphere",
+   "size": [
+    5.0,
+    2.0,
+    0.18
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    -20.0
+   ],
+   "material": {
+    "color": [
+     0.13,
+     0.17,
+     0.07
+    ],
+    "roughness": 0.45,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "wet_grass_patch_01",
+   "name": "Wind-flattened wet grass",
+   "position": [
+    -6.0,
+    -8.0,
+    0.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "sphere",
+   "size": [
+    6.0,
+    2.2,
+    0.16
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    -18.0
+   ],
+   "material": {
+    "color": [
+     0.15,
+     0.19,
+     0.08
+    ],
+    "roughness": 0.43,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "wet_grass_patch_02",
+   "name": "Wind-flattened wet grass",
+   "position": [
+    7.0,
+    -7.0,
+    0.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "sphere",
+   "size": [
+    5.5,
+    1.8,
+    0.2
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    -22.0
+   ],
+   "material": {
+    "color": [
+     0.12,
+     0.16,
+     0.065
+    ],
+    "roughness": 0.46,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "wet_grass_patch_03",
+   "name": "Wind-flattened wet grass",
+   "position": [
+    -9.0,
+    -20.0,
+    0.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "sphere",
+   "size": [
+    7.0,
+    2.0,
+    0.15
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    -17.0
+   ],
+   "material": {
+    "color": [
+     0.14,
+     0.18,
+     0.075
+    ],
+    "roughness": 0.44,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "wet_grass_patch_04",
+   "name": "Wind-flattened wet grass",
+   "position": [
+    10.0,
+    -24.0,
+    0.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "sphere",
+   "size": [
+    8.0,
+    2.4,
+    0.18
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    -20.0
+   ],
+   "material": {
+    "color": [
+     0.13,
+     0.17,
+     0.07
+    ],
+    "roughness": 0.45,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "wet_grass_patch_05",
+   "name": "Wind-flattened wet grass",
+   "position": [
+    -15.0,
+    -35.0,
+    0.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "sphere",
+   "size": [
+    6.5,
+    2.0,
+    0.16
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    -19.0
+   ],
+   "material": {
+    "color": [
+     0.15,
+     0.19,
+     0.08
+    ],
+    "roughness": 0.43,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "wet_grass_patch_06",
+   "name": "Wind-flattened wet grass",
+   "position": [
+    12.0,
+    -40.0,
+    0.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "sphere",
+   "size": [
+    9.0,
+    2.5,
+    0.17
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    -21.0
+   ],
+   "material": {
+    "color": [
+     0.12,
+     0.16,
+     0.065
+    ],
+    "roughness": 0.46,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "wet_grass_patch_07",
+   "name": "Wind-flattened wet grass",
+   "position": [
+    -20.0,
+    -50.0,
+    0.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "sphere",
+   "size": [
+    8.0,
+    2.2,
+    0.15
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    -18.0
+   ],
+   "material": {
+    "color": [
+     0.14,
+     0.18,
+     0.075
+    ],
+    "roughness": 0.44,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "wet_grass_patch_08",
+   "name": "Wind-flattened wet grass",
+   "position": [
+    18.0,
+    -52.0,
+    0.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "sphere",
+   "size": [
+    7.0,
+    2.2,
+    0.18
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    -20.0
+   ],
+   "material": {
+    "color": [
+     0.13,
+     0.17,
+     0.07
+    ],
+    "roughness": 0.45,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "wet_grass_patch_09",
+   "name": "Wind-flattened wet grass",
+   "position": [
+    -8.0,
+    15.0,
+    0.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "sphere",
+   "size": [
+    6.0,
+    2.0,
+    0.16
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    -18.0
+   ],
+   "material": {
+    "color": [
+     0.15,
+     0.19,
+     0.08
+    ],
+    "roughness": 0.43,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "wet_grass_patch_10",
+   "name": "Wind-flattened wet grass",
+   "position": [
+    12.0,
+    20.0,
+    0.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "sphere",
+   "size": [
+    8.0,
+    2.4,
+    0.17
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    -22.0
+   ],
+   "material": {
+    "color": [
+     0.12,
+     0.16,
+     0.065
+    ],
+    "roughness": 0.46,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "wet_grass_patch_11",
+   "name": "Wind-flattened wet grass",
+   "position": [
+    -25.0,
+    5.0,
+    0.0
+   ],
+   "prop_id": null
+  },
+  {
+   "kind": "scatter",
+   "id": "grass_tuft_scatter",
+   "name": "Low gale-combed grass tufts",
+   "center": [
+    -3.0,
+    -16.0
+   ],
+   "radius": 44.0,
+   "count": 100,
+   "size_min": 0.15,
+   "size_max": 0.55,
+   "material": {
+    "color": [
+     0.11,
+     0.15,
+     0.055
+    ],
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "seed": 41
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.75,
+    0.14,
+    0.035
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    18.0,
+    0.0,
+    -8.0
+   ],
+   "material": {
+    "color": [
+     0.09,
+     0.1,
+     0.105
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gull_01_left",
+   "name": "Gull holding in gale",
+   "position": [
+    -7.35,
+    4.0,
+    13.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.75,
+    0.14,
+    0.035
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    -18.0,
+    0.0,
+    -8.0
+   ],
+   "material": {
+    "color": [
+     0.09,
+     0.1,
+     0.105
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gull_01_right",
+   "name": "Gull holding in gale",
+   "position": [
+    -6.65,
+    4.0,
+    13.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.65,
+    0.12,
+    0.035
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    20.0,
+    0.0,
+    -5.0
+   ],
+   "material": {
+    "color": [
+     0.08,
+     0.09,
+     0.095
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gull_02_left",
+   "name": "Gull holding in gale",
+   "position": [
+    -11.32,
+    -8.0,
+    17.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.65,
+    0.12,
+    0.035
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    -20.0,
+    0.0,
+    -5.0
+   ],
+   "material": {
+    "color": [
+     0.08,
+     0.09,
+     0.095
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gull_02_right",
+   "name": "Gull holding in gale",
+   "position": [
+    -10.68,
+    -8.0,
+    17.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.8,
+    0.15,
+    0.04
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    16.0,
+    0.0,
+    -10.0
+   ],
+   "material": {
+    "color": [
+     0.1,
+     0.105,
+     0.11
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gull_03_left",
+   "name": "Gull holding in gale",
+   "position": [
+    7.6,
+    10.0,
+    15.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.8,
+    0.15,
+    0.04
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    -16.0,
+    0.0,
+    -10.0
+   ],
+   "material": {
+    "color": [
+     0.1,
+     0.105,
+     0.11
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gull_03_right",
+   "name": "Gull holding in gale",
+   "position": [
+    8.4,
+    10.0,
+    15.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.6,
+    0.12,
+    0.03
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    22.0,
+    0.0,
+    -6.0
+   ],
+   "material": {
+    "color": [
+     0.075,
+     0.085,
+     0.09
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gull_04_left",
+   "name": "Gull holding in gale",
+   "position": [
+    11.7,
+    18.0,
+    20.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.6,
+    0.12,
+    0.03
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    -22.0,
+    0.0,
+    -6.0
+   ],
+   "material": {
+    "color": [
+     0.075,
+     0.085,
+     0.09
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gull_04_right",
+   "name": "Gull holding in gale",
+   "position": [
+    12.3,
+    18.0,
+    20.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.7,
+    0.13,
+    0.035
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    18.0,
+    0.0,
+    -8.0
+   ],
+   "material": {
+    "color": [
+     0.085,
+     0.095,
+     0.1
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gull_05_left",
+   "name": "Gull holding in gale",
+   "position": [
+    -4.35,
+    16.0,
+    22.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.7,
+    0.13,
+    0.035
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    -18.0,
+    0.0,
+    -8.0
+   ],
+   "material": {
+    "color": [
+     0.085,
+     0.095,
+     0.1
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gull_05_right",
+   "name": "Gull holding in gale",
+   "position": [
+    -3.65,
+    16.0,
+    22.0
+   ],
+   "prop_id": null
+  }
+ ],
+ "shots": [
+  {
+   "shot_id": "sh_001_010",
+   "camera": {
+    "position": [
+     38.0,
+     -62.0,
+     28.0
+    ],
+    "look_at": [
+     0.0,
+     -4.0,
+     4.0
+    ],
+    "lens_mm": 24.0
+   },
+   "marks": []
+  },
+  {
+   "shot_id": "sh_001_020",
+   "camera": {
+    "position": [
+     4.5,
+     -17.2,
+     1.65
+    ],
+    "look_at": [
+     0.2,
+     -12.8,
+     0.95
+    ],
+    "lens_mm": 35.0
+   },
+   "marks": [
+    {
+     "character_id": "char_tobin",
+     "position": [
+      0.25,
+      -13.2
+     ],
+     "height": 0.0,
+     "facing_deg": 0.0
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_001_030",
+   "camera": {
+    "position": [
+     4.5,
+     -9.0,
+     0.75
+    ],
+    "look_at": [
+     0.0,
+     -2.85,
+     10.0
+    ],
+    "lens_mm": 50.0
+   },
+   "marks": [
+    {
+     "character_id": "char_mara",
+     "position": [
+      0.0,
+      -2.85
+     ],
+     "height": 9.15,
+     "facing_deg": 180.0
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_001_040",
+   "camera": {
+    "position": [
+     0.9,
+     -3.55,
+     10.65
+    ],
+    "look_at": [
+     0.25,
+     -12.8,
+     1.15
+    ],
+    "lens_mm": 50.0
+   },
+   "marks": [
+    {
+     "character_id": "char_tobin",
+     "position": [
+      0.25,
+      -13.2
+     ],
+     "height": 0.0,
+     "facing_deg": 0.0
+    },
+    {
+     "character_id": "char_mara",
+     "position": [
+      0.0,
+      -2.85
+     ],
+     "height": 9.15,
+     "facing_deg": 180.0
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_001_050",
+   "camera": {
+    "position": [
+     2.8,
+     -2.0,
+     10.65
+    ],
+    "look_at": [
+     0.0,
+     -2.55,
+     10.05
+    ],
+    "lens_mm": 50.0
+   },
+   "marks": [
+    {
+     "character_id": "char_mara",
+     "position": [
+      0.0,
+      -2.55
+     ],
+     "height": 9.15,
+     "facing_deg": 0.0
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_001_060",
+   "camera": {
+    "position": [
+     2.4,
+     -14.4,
+     0.8
+    ],
+    "look_at": [
+     0.0,
+     -12.0,
+     1.0
+    ],
+    "lens_mm": 40.0
+   },
+   "marks": [
+    {
+     "character_id": "char_tobin",
+     "position": [
+      0.1,
+      -13.1
+     ],
+     "height": 0.0,
+     "facing_deg": 0.0
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_003_010",
+   "camera": {
+    "position": [
+     36.0,
+     -60.0,
+     30.0
+    ],
+    "look_at": [
+     0.0,
+     -3.0,
+     4.0
+    ],
+    "lens_mm": 24.0
+   },
+   "marks": []
+  },
+  {
+   "shot_id": "sh_003_020",
+   "camera": {
+    "position": [
+     14.0,
+     -23.0,
+     0.8
+    ],
+    "look_at": [
+     0.0,
+     0.0,
+     10.7
+    ],
+    "lens_mm": 35.0
+   },
+   "marks": []
+  },
+  {
+   "shot_id": "sh_003_030",
+   "camera": {
+    "position": [
+     4.0,
+     -17.5,
+     1.65
+    ],
+    "look_at": [
+     0.0,
+     -11.8,
+     0.95
+    ],
+    "lens_mm": 35.0
+   },
+   "marks": [
+    {
+     "character_id": "char_tobin",
+     "position": [
+      0.0,
+      -11.5
+     ],
+     "height": 0.0,
+     "facing_deg": 180.0
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_003_040",
+   "camera": {
+    "position": [
+     1.2,
+     -14.2,
+     2.15
+    ],
+    "look_at": [
+     0.45,
+     -12.85,
+     1.2
+    ],
+    "lens_mm": 75.0
+   },
+   "marks": [
+    {
+     "character_id": "char_tobin",
+     "position": [
+      0.4,
+      -13.3
+     ],
+     "height": 0.0,
+     "facing_deg": 180.0
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_003_050",
+   "camera": {
+    "position": [
+     4.5,
+     -17.5,
+     1.7
+    ],
+    "look_at": [
+     0.5,
+     -12.3,
+     1.0
+    ],
+    "lens_mm": 35.0
+   },
+   "marks": [
+    {
+     "character_id": "char_tobin",
+     "position": [
+      0.9,
+      -13.0
+     ],
+     "height": 0.0,
+     "facing_deg": 180.0
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_003_060",
+   "camera": {
+    "position": [
+     1.2,
+     -3.65,
+     10.45
+    ],
+    "look_at": [
+     0.4,
+     -2.75,
+     9.98
+    ],
+    "lens_mm": 75.0
+   },
+   "marks": [
+    {
+     "character_id": "char_mara",
+     "position": [
+      0.0,
+      -2.8
+     ],
+     "height": 9.15,
+     "facing_deg": 180.0
+    }
+   ]
+  }
+ ]
+}

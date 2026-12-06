@@ -16,7 +16,8 @@ shot tied to the script lines it came from.
 
 ```
 src/mediastudio/breakdown/   script breakdown (schema, screenplay parser, Bedrock client, CLI)
-samples/                     sample screenplay and its breakdown
+src/mediastudio/sets/        set designer (schema, geometry, model call, Blender builder)
+samples/                     sample screenplay, its breakdown and its sets
 tests/                       unit tests (no AWS) and one live Bedrock test
 web/index.html               static viewer: script on the left, scenes and shots on the right
 infra/                       AWS CDK stacks (placeholder)
@@ -55,6 +56,33 @@ from mediastudio.breakdown import break_down
 
 breakdown = break_down(open("samples/the_lamp_keeper.fountain").read())
 ```
+
+## Build sets
+
+The set designer reads one location from a breakdown (set notes, scenes, props, shots) and has the
+model return a set as data: terrain, water, parts made of boxes, cylinders and spheres, rings and
+rows of repeated parts, scattered rocks, lights, and a camera and character marks for every shot.
+The answer is validated (every shot covered, every prop built, ids known) and sent back for repair
+if it is not.
+
+```bash
+uv run python -m mediastudio.sets samples/the_lamp_keeper.breakdown.json \
+    --script samples/the_lamp_keeper.fountain -o samples/sets
+```
+
+A second step builds the set in Blender, saves a `.blend`, renders a preview of every shot and
+marks shots whose camera is blocked. It needs Blender's Python module, which needs Python 3.11:
+
+```bash
+uv venv --python 3.11 .venv-blender
+uv pip install --python .venv-blender/bin/python bpy numpy pillow pydantic boto3
+PYTHONPATH=src .venv-blender/bin/python -m mediastudio.sets.blender \
+    samples/sets/loc_saltmarsh_headland.set.json \
+    --breakdown samples/the_lamp_keeper.breakdown.json -o out/headland
+```
+
+`samples/sets/` holds the two sets Amazon Ergo designed for the sample script and their preview
+sheets. Each took one model call of about 90 seconds and 35,000 to 45,000 output tokens.
 
 ## View a breakdown
 

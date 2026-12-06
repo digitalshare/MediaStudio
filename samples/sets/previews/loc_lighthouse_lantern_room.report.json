@@ -1,0 +1,104 @@
+{
+ "location_id": "loc_lighthouse_lantern_room",
+ "triangles": 28080,
+ "shots": [
+  {
+   "shot_id": "sh_002_010",
+   "render_s": 12.8,
+   "time_of_day": "NIGHT",
+   "clear_m": 2.67,
+   "blocked": false
+  },
+  {
+   "shot_id": "sh_002_020",
+   "render_s": 11.6,
+   "time_of_day": "NIGHT",
+   "clear_m": 1.95,
+   "blocked": false
+  },
+  {
+   "shot_id": "sh_002_030",
+   "render_s": 11.0,
+   "time_of_day": "NIGHT",
+   "clear_m": 2.33,
+   "blocked": false
+  },
+  {
+   "shot_id": "sh_002_040",
+   "render_s": 12.6,
+   "time_of_day": "NIGHT",
+   "clear_m": 1.32,
+   "blocked": false
+  },
+  {
+   "shot_id": "sh_002_050",
+   "render_s": 12.0,
+   "time_of_day": "NIGHT",
+   "clear_m": 1.57,
+   "blocked": false
+  },
+  {
+   "shot_id": "sh_002_060",
+   "render_s": 11.1,
+   "time_of_day": "NIGHT",
+   "clear_m": 2.42,
+   "blocked": false
+  },
+  {
+   "shot_id": "sh_002_070",
+   "render_s": 13.7,
+   "time_of_day": "NIGHT",
+   "clear_m": 1.2,
+   "blocked": false
+  },
+  {
+   "shot_id": "sh_002_080",
+   "render_s": 20.9,
+   "time_of_day": "NIGHT",
+   "clear_m": 0.35,
+   "blocked": true
+  },
+  {
+   "shot_id": "sh_002_090",
+   "render_s": 16.7,
+   "time_of_day": "NIGHT",
+   "clear_m": 1.17,
+   "blocked": false
+  },
+  {
+   "shot_id": "sh_002_100",
+   "render_s": 11.0,
+   "time_of_day": "NIGHT",
+   "clear_m": 1.47,
+   "blocked": false
+  },
+  {
+   "shot_id": "sh_002_110",
+   "render_s": 12.8,
+   "time_of_day": "NIGHT",
+   "clear_m": 7.18,
+   "blocked": false
+  },
+  {
+   "shot_id": "sh_002_120",
+   "render_s": 11.4,
+   "time_of_day": "NIGHT",
+   "clear_m": 2.2,
+   "blocked": false
+  },
+  {
+   "shot_id": "sh_002_130",
+   "render_s": 12.4,
+   "time_of_day": "NIGHT",
+   "clear_m": 1.7,
+   "blocked": false
+  },
+  {
+   "shot_id": "sh_002_140",
+   "render_s": 13.1,
+   "time_of_day": "NIGHT",
+   "clear_m": 2.59,
+   "blocked": false
+  }
+ ]
+}

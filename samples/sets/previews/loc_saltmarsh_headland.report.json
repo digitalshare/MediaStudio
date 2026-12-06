@@ -1,0 +1,90 @@
+{
+ "location_id": "loc_saltmarsh_headland",
+ "triangles": 274078,
+ "shots": [
+  {
+   "shot_id": "sh_001_010",
+   "render_s": 12.3,
+   "time_of_day": "DUSK",
+   "clear_m": 72.6,
+   "blocked": false
+  },
+  {
+   "shot_id": "sh_001_020",
+   "render_s": 12.5,
+   "time_of_day": "DUSK",
+   "clear_m": 5.48,
+   "blocked": false
+  },
+  {
+   "shot_id": "sh_001_030",
+   "render_s": 12.8,
+   "time_of_day": "DUSK",
+   "clear_m": 11.82,
+   "blocked": false
+  },
+  {
+   "shot_id": "sh_001_040",
+   "render_s": 15.6,
+   "time_of_day": "DUSK",
+   "clear_m": 14.91,
+   "blocked": false
+  },
+  {
+   "shot_id": "sh_001_050",
+   "render_s": 21.2,
+   "time_of_day": "DUSK",
+   "clear_m": 2.72,
+   "blocked": false
+  },
+  {
+   "shot_id": "sh_001_060",
+   "render_s": 14.4,
+   "time_of_day": "DUSK",
+   "clear_m": 1000.0,
+   "blocked": false
+  },
+  {
+   "shot_id": "sh_003_010",
+   "render_s": 11.3,
+   "time_of_day": "DAWN",
+   "clear_m": 69.86,
+   "blocked": false
+  },
+  {
+   "shot_id": "sh_003_020",
+   "render_s": 7.3,
+   "time_of_day": "DAWN",
+   "clear_m": 26.25,
+   "blocked": false
+  },
+  {
+   "shot_id": "sh_003_030",
+   "render_s": 12.8,
+   "time_of_day": "DAWN",
+   "clear_m": 5.36,
+   "blocked": false
+  },
+  {
+   "shot_id": "sh_003_040",
+   "render_s": 17.6,
+   "time_of_day": "DAWN",
+   "clear_m": 1.58,
+   "blocked": false
+  },
+  {
+   "shot_id": "sh_003_050",
+   "render_s": 13.5,
+   "time_of_day": "DAWN",
+   "clear_m": 5.61,
+   "blocked": false
+  },
+  {
+   "shot_id": "sh_003_060",
+   "render_s": 26.2,
+   "time_of_day": "DAWN",
+   "clear_m": 1.16,
+   "blocked": false
+  }
+ ]
+}

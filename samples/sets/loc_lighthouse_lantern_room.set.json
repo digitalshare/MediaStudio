@@ -1,0 +1,4327 @@
+{
+ "location_id": "loc_lighthouse_lantern_room",
+ "name": "LIGHTHOUSE - LANTERN ROOM",
+ "interior": true,
+ "summary": "An 8 m diameter night lantern room with rain-streaked glazing, aged brass mullions and an exterior gallery. The offset floor leaves a railed southwest spiral-stair well. A 2.1 m salt-dulled prism lens stands over accessible brass gearwork. The east workbench holds the oil lamp, open logbook, heavy wrench, notice and satchel; the northwest stove carries the steaming kettle. The stove, portable lamp and offshore ship supply the motivated night lighting.",
+ "terrain": null,
+ "water": null,
+ "elements": [
+  {
+   "shape": "cylinder",
+   "size": [
+    8.2,
+    8.2,
+    0.16
+   ],
+   "top_scale": 1.0,
+   "hollow": 1.9,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.035,
+     0.04,
+     0.04
+    ],
+    "roughness": 0.78,
+    "metallic": 0.55,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "floor_outer",
+   "name": "Outer iron floor ring",
+   "position": [
+    0.0,
+    0.0,
+    -0.16
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    4.4,
+    4.4,
+    0.16
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.065,
+     0.048,
+     0.032
+    ],
+    "roughness": 0.92,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "floor_inner",
+   "name": "Offset timber floor",
+   "position": [
+    0.8,
+    0.8,
+    -0.16
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    9.3,
+    9.3,
+    0.12
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.6,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.025,
+     0.032,
+     0.034
+    ],
+    "roughness": 0.7,
+    "metallic": 0.7,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gallery_deck",
+   "name": "Exterior gallery deck",
+   "position": [
+    0.0,
+    0.0,
+    -0.12
+   ],
+   "prop_id": null
+  },
+  {
+   "kind": "ring",
+   "id": "gallery_posts",
+   "name": "Gallery railing posts",
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "radius": 4.5,
+   "count": 24,
+   "item": {
+    "shape": "cylinder",
+    "size": [
+     0.035,
+     0.035,
+     0.9
+    ],
+    "top_scale": 1.0,
+    "hollow": 0.0,
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": {
+     "color": [
+      0.2,
+      0.15,
+      0.07
+     ],
+     "roughness": 0.45,
+     "metallic": 0.8,
+     "emission": 0.0,
+     "glass": false
+    }
+   }
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    9.04,
+    9.04,
+    0.045
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.045,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.2,
+     0.15,
+     0.07
+    ],
+    "roughness": 0.45,
+    "metallic": 0.8,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gallery_top_rail",
+   "name": "Gallery top rail",
+   "position": [
+    0.0,
+    0.0,
+    0.9
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    9.0,
+    9.0,
+    0.025
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.025,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.16,
+     0.12,
+     0.06
+    ],
+    "roughness": 0.5,
+    "metallic": 0.75,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gallery_mid_rail",
+   "name": "Gallery middle rail",
+   "position": [
+    0.0,
+    0.0,
+    0.45
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    8.0,
+    8.0,
+    0.38
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.09,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.025,
+     0.04,
+     0.043
+    ],
+    "roughness": 0.7,
+    "metallic": 0.55,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "dado_wall",
+   "name": "Dark lantern-room dado",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    8.0,
+    8.0,
+    2.85
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.025,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.075,
+     0.12,
+     0.15
+    ],
+    "roughness": 0.18,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": true
+   },
+   "kind": "part",
+   "id": "glass_wall",
+   "name": "Rain-dark curved glazing",
+   "position": [
+    0.0,
+    0.0,
+    0.38
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    8.16,
+    8.16,
+    0.08
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.08,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.3,
+     0.2,
+     0.075
+    ],
+    "roughness": 0.42,
+    "metallic": 0.82,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "brass_base_shoe",
+   "name": "Brass base shoe",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    8.16,
+    8.16,
+    0.08
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.08,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.34,
+     0.23,
+     0.085
+    ],
+    "roughness": 0.4,
+    "metallic": 0.82,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "brass_dado_cap",
+   "name": "Brass dado cap",
+   "position": [
+    0.0,
+    0.0,
+    0.34
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    8.18,
+    8.18,
+    0.08
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.09,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.34,
+     0.23,
+     0.085
+    ],
+    "roughness": 0.4,
+    "metallic": 0.82,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "brass_top_ring",
+   "name": "Brass glazing head ring",
+   "position": [
+    0.0,
+    0.0,
+    3.2
+   ],
+   "prop_id": null
+  },
+  {
+   "kind": "ring",
+   "id": "mullions",
+   "name": "Brass glazing bars",
+   "center": [
+    0.0,
+    0.0,
+    0.38
+   ],
+   "radius": 4.0,
+   "count": 20,
+   "item": {
+    "shape": "box",
+    "size": [
+     0.07,
+     0.12,
+     2.85
+    ],
+    "top_scale": 1.0,
+    "hollow": 0.0,
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": {
+     "color": [
+      0.32,
+      0.22,
+      0.08
+     ],
+     "roughness": 0.4,
+     "metallic": 0.82,
+     "emission": 0.0,
+     "glass": false
+    }
+   }
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    8.5,
+    8.5,
+    0.12
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.035,
+     0.055,
+     0.05
+    ],
+    "roughness": 0.65,
+    "metallic": 0.65,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "roof_disc",
+   "name": "Dark copper lantern roof",
+   "position": [
+    0.0,
+    0.0,
+    3.23
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    1.1,
+    1.1,
+    0.5
+   ],
+   "top_scale": 0.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.04,
+     0.06,
+     0.058
+    ],
+    "roughness": 0.6,
+    "metallic": 0.7,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "roof_vent_cone",
+   "name": "Lantern roof vent",
+   "position": [
+    0.0,
+    0.0,
+    3.35
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    1.8,
+    1.8,
+    0.12
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.018,
+     0.022,
+     0.023
+    ],
+    "roughness": 0.85,
+    "metallic": 0.45,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "stair_well",
+   "name": "Dark lower stair landing",
+   "position": [
+    -1.25,
+    -1.15,
+    -2.1
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    0.09,
+    0.09,
+    2.1
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.12,
+     0.09,
+     0.045
+    ],
+    "roughness": 0.5,
+    "metallic": 0.8,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "stair_newel",
+   "name": "Spiral stair newel",
+   "position": [
+    -1.25,
+    -1.15,
+    -2.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.58,
+    0.24,
+    0.06
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    -20.0
+   ],
+   "material": {
+    "color": [
+     0.07,
+     0.055,
+     0.038
+    ],
+    "roughness": 0.8,
+    "metallic": 0.35,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "stair_tread_1",
+   "name": "Spiral stair top tread",
+   "position": [
+    -0.85,
+    -1.35,
+    -0.06
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.58,
+    0.24,
+    0.06
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    -65.0
+   ],
+   "material": {
+    "color": [
+     0.07,
+     0.055,
+     0.038
+    ],
+    "roughness": 0.8,
+    "metallic": 0.35,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "stair_tread_2",
+   "name": "Spiral stair tread two",
+   "position": [
+    -1.05,
+    -1.65,
+    -0.28
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.58,
+    0.24,
+    0.06
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    -110.0
+   ],
+   "material": {
+    "color": [
+     0.07,
+     0.055,
+     0.038
+    ],
+    "roughness": 0.8,
+    "metallic": 0.35,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "stair_tread_3",
+   "name": "Spiral stair tread three",
+   "position": [
+    -1.45,
+    -1.65,
+    -0.5
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.58,
+    0.24,
+    0.06
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    -155.0
+   ],
+   "material": {
+    "color": [
+     0.07,
+     0.055,
+     0.038
+    ],
+    "roughness": 0.8,
+    "metallic": 0.35,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "stair_tread_4",
+   "name": "Spiral stair tread four",
+   "position": [
+    -1.7,
+    -1.3,
+    -0.72
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.58,
+    0.24,
+    0.06
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    155.0
+   ],
+   "material": {
+    "color": [
+     0.07,
+     0.055,
+     0.038
+    ],
+    "roughness": 0.8,
+    "metallic": 0.35,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "stair_tread_5",
+   "name": "Spiral stair tread five",
+   "position": [
+    -1.65,
+    -0.9,
+    -0.94
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.58,
+    0.24,
+    0.06
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    110.0
+   ],
+   "material": {
+    "color": [
+     0.07,
+     0.055,
+     0.038
+    ],
+    "roughness": 0.8,
+    "metallic": 0.35,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "stair_tread_6",
+   "name": "Spiral stair tread six",
+   "position": [
+    -1.3,
+    -0.7,
+    -1.16
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.58,
+    0.24,
+    0.06
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    65.0
+   ],
+   "material": {
+    "color": [
+     0.07,
+     0.055,
+     0.038
+    ],
+    "roughness": 0.8,
+    "metallic": 0.35,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "stair_tread_7",
+   "name": "Spiral stair tread seven",
+   "position": [
+    -1.0,
+    -0.8,
+    -1.38
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.58,
+    0.24,
+    0.06
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    20.0
+   ],
+   "material": {
+    "color": [
+     0.07,
+     0.055,
+     0.038
+    ],
+    "roughness": 0.8,
+    "metallic": 0.35,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "stair_tread_8",
+   "name": "Spiral stair lower tread",
+   "position": [
+    -0.95,
+    -1.15,
+    -1.6
+   ],
+   "prop_id": null
+  },
+  {
+   "kind": "row",
+   "id": "stair_rail_posts",
+   "name": "Stair-well guard posts",
+   "points": [
+    [
+     -2.15,
+     -0.45
+    ],
+    [
+     -2.25,
+     -1.2
+    ],
+    [
+     -1.75,
+     -1.95
+    ],
+    [
+     -0.85,
+     -2.25
+    ]
+   ],
+   "spacing": 0.45,
+   "item": {
+    "shape": "cylinder",
+    "size": [
+     0.035,
+     0.035,
+     0.85
+    ],
+    "top_scale": 1.0,
+    "hollow": 0.0,
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": {
+     "color": [
+      0.28,
+      0.19,
+      0.07
+     ],
+     "roughness": 0.42,
+     "metallic": 0.82,
+     "emission": 0.0,
+     "glass": false
+    }
+   }
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.04,
+    0.75,
+    0.04
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.28,
+     0.19,
+     0.07
+    ],
+    "roughness": 0.42,
+    "metallic": 0.82,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "stair_rail_a",
+   "name": "Stair guard rail south",
+   "position": [
+    -2.2,
+    -0.825,
+    0.83
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.9,
+    0.04,
+    0.04
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    -56.3
+   ],
+   "material": {
+    "color": [
+     0.28,
+     0.19,
+     0.07
+    ],
+    "roughness": 0.42,
+    "metallic": 0.82,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "stair_rail_b",
+   "name": "Stair guard rail southwest",
+   "position": [
+    -2.0,
+    -1.575,
+    0.83
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.95,
+    0.04,
+    0.04
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    -18.4
+   ],
+   "material": {
+    "color": [
+     0.28,
+     0.19,
+     0.07
+    ],
+    "roughness": 0.42,
+    "metallic": 0.82,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "stair_rail_c",
+   "name": "Stair guard rail southeast",
+   "position": [
+    -1.3,
+    -2.1,
+    0.83
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    1.55,
+    1.55,
+    0.16
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.025,
+     0.032,
+     0.034
+    ],
+    "roughness": 0.65,
+    "metallic": 0.7,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "lens_plinth",
+   "name": "Lens foundation plinth",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    1.2,
+    1.2,
+    0.22
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.29,
+     0.19,
+     0.065
+    ],
+    "roughness": 0.45,
+    "metallic": 0.82,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "pedestal_base",
+   "name": "Brass pedestal base",
+   "position": [
+    0.0,
+    0.0,
+    0.16
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    1.0,
+    1.0,
+    0.48
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.06,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.08,
+     0.075,
+     0.05
+    ],
+    "roughness": 0.55,
+    "metallic": 0.75,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gear_drum",
+   "name": "Open gearwork drum",
+   "position": [
+    0.0,
+    0.0,
+    0.38
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    0.32,
+    0.32,
+    0.52
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.18,
+     0.14,
+     0.07
+    ],
+    "roughness": 0.5,
+    "metallic": 0.78,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "pedestal_column",
+   "name": "Lens support column",
+   "position": [
+    0.0,
+    0.0,
+    0.38
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    1.0,
+    1.0,
+    0.06
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.38,
+     0.25,
+     0.085
+    ],
+    "roughness": 0.42,
+    "metallic": 0.85,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "lower_gear",
+   "name": "Seized lower gear",
+   "position": [
+    0.0,
+    0.0,
+    0.5
+   ],
+   "prop_id": "prop_gearwork"
+  },
+  {
+   "kind": "ring",
+   "id": "lower_gear_teeth",
+   "name": "Lower gear teeth",
+   "center": [
+    0.0,
+    0.0,
+    0.5
+   ],
+   "radius": 0.52,
+   "count": 20,
+   "item": {
+    "shape": "box",
+    "size": [
+     0.12,
+     0.08,
+     0.06
+    ],
+    "top_scale": 1.0,
+    "hollow": 0.0,
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": {
+     "color": [
+      0.4,
+      0.27,
+      0.09
+     ],
+     "roughness": 0.4,
+     "metallic": 0.85,
+     "emission": 0.0,
+     "glass": false
+    }
+   }
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    0.78,
+    0.78,
+    0.06
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.34,
+     0.22,
+     0.075
+    ],
+    "roughness": 0.44,
+    "metallic": 0.85,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "upper_gear",
+   "name": "Seized upper gear",
+   "position": [
+    0.0,
+    0.0,
+    0.71
+   ],
+   "prop_id": null
+  },
+  {
+   "kind": "ring",
+   "id": "upper_gear_teeth",
+   "name": "Upper gear teeth",
+   "center": [
+    0.0,
+    0.0,
+    0.71
+   ],
+   "radius": 0.42,
+   "count": 16,
+   "item": {
+    "shape": "box",
+    "size": [
+     0.1,
+     0.07,
+     0.06
+    ],
+    "top_scale": 1.0,
+    "hollow": 0.0,
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": {
+     "color": [
+      0.38,
+      0.25,
+      0.085
+     ],
+     "roughness": 0.42,
+     "metallic": 0.85,
+     "emission": 0.0,
+     "glass": false
+    }
+   }
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    0.12,
+    0.12,
+    0.35
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.25,
+     0.18,
+     0.08
+    ],
+    "roughness": 0.45,
+    "metallic": 0.85,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gear_axle",
+   "name": "Lens gear axle",
+   "position": [
+    0.0,
+    0.0,
+    0.55
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.07,
+    0.28,
+    0.07
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    35.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.12,
+     0.09,
+     0.045
+    ],
+    "roughness": 0.5,
+    "metallic": 0.8,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "gear_crank",
+   "name": "Mechanism crank handle",
+   "position": [
+    0.0,
+    -0.64,
+    0.54
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    1.35,
+    1.35,
+    0.05
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.34,
+     0.23,
+     0.08
+    ],
+    "roughness": 0.38,
+    "metallic": 0.84,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "lens_bottom_cap",
+   "name": "Lens lower brass cap",
+   "position": [
+    0.0,
+    0.0,
+    0.9
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    1.18,
+    1.18,
+    0.47
+   ],
+   "top_scale": 1.34,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.38,
+     0.48,
+     0.47
+    ],
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": true
+   },
+   "kind": "part",
+   "id": "lens_lower",
+   "name": "Lower salt-dulled lens glass",
+   "position": [
+    0.0,
+    0.0,
+    0.95
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    1.58,
+    1.58,
+    0.8
+   ],
+   "top_scale": 0.9,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.4,
+     0.5,
+     0.49
+    ],
+    "roughness": 0.56,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": true
+   },
+   "kind": "part",
+   "id": "lens_main",
+   "name": "Great beehive prism lens",
+   "position": [
+    0.0,
+    0.0,
+    1.42
+   ],
+   "prop_id": "prop_lens"
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    1.42,
+    1.42,
+    0.53
+   ],
+   "top_scale": 0.55,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.38,
+     0.48,
+     0.47
+    ],
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": true
+   },
+   "kind": "part",
+   "id": "lens_upper",
+   "name": "Upper salt-dulled lens glass",
+   "position": [
+    0.0,
+    0.0,
+    2.22
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    0.84,
+    0.84,
+    0.08
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.34,
+     0.23,
+     0.08
+    ],
+    "roughness": 0.38,
+    "metallic": 0.84,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "lens_top_cap",
+   "name": "Lens upper brass cap",
+   "position": [
+    0.0,
+    0.0,
+    2.75
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    0.09,
+    0.09,
+    0.25
+   ],
+   "top_scale": 0.15,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.36,
+     0.25,
+     0.09
+    ],
+    "roughness": 0.36,
+    "metallic": 0.85,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "lens_finial",
+   "name": "Lens brass finial",
+   "position": [
+    0.0,
+    0.0,
+    2.83
+   ],
+   "prop_id": null
+  },
+  {
+   "kind": "ring",
+   "id": "prisms_lower",
+   "name": "Lower prism courses",
+   "center": [
+    0.0,
+    0.0,
+    0.99
+   ],
+   "radius": 0.65,
+   "count": 24,
+   "item": {
+    "shape": "box",
+    "size": [
+     0.19,
+     0.12,
+     0.34
+    ],
+    "top_scale": 1.0,
+    "hollow": 0.0,
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": {
+     "color": [
+      0.5,
+      0.62,
+      0.6
+     ],
+     "roughness": 0.34,
+     "metallic": 0.0,
+     "emission": 0.0,
+     "glass": true
+    }
+   }
+  },
+  {
+   "kind": "ring",
+   "id": "prisms_mid_lower",
+   "name": "Middle lower prism courses",
+   "center": [
+    0.0,
+    0.0,
+    1.43
+   ],
+   "radius": 0.79,
+   "count": 28,
+   "item": {
+    "shape": "box",
+    "size": [
+     0.18,
+     0.12,
+     0.42
+    ],
+    "top_scale": 1.0,
+    "hollow": 0.0,
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": {
+     "color": [
+      0.5,
+      0.62,
+      0.6
+     ],
+     "roughness": 0.36,
+     "metallic": 0.0,
+     "emission": 0.0,
+     "glass": true
+    }
+   }
+  },
+  {
+   "kind": "ring",
+   "id": "prisms_mid_upper",
+   "name": "Middle upper prism courses",
+   "center": [
+    0.0,
+    0.0,
+    1.84
+   ],
+   "radius": 0.77,
+   "count": 28,
+   "item": {
+    "shape": "box",
+    "size": [
+     0.18,
+     0.12,
+     0.36
+    ],
+    "top_scale": 1.0,
+    "hollow": 0.0,
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": {
+     "color": [
+      0.48,
+      0.6,
+      0.58
+     ],
+     "roughness": 0.4,
+     "metallic": 0.0,
+     "emission": 0.0,
+     "glass": true
+    }
+   }
+  },
+  {
+   "kind": "ring",
+   "id": "prisms_upper",
+   "name": "Upper prism courses",
+   "center": [
+    0.0,
+    0.0,
+    2.24
+   ],
+   "radius": 0.66,
+   "count": 24,
+   "item": {
+    "shape": "box",
+    "size": [
+     0.17,
+     0.11,
+     0.32
+    ],
+    "top_scale": 1.0,
+    "hollow": 0.0,
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": {
+     "color": [
+      0.48,
+      0.6,
+      0.58
+     ],
+     "roughness": 0.42,
+     "metallic": 0.0,
+     "emission": 0.0,
+     "glass": true
+    }
+   }
+  },
+  {
+   "kind": "ring",
+   "id": "salt_deposits",
+   "name": "Salt crust on lens",
+   "center": [
+    0.0,
+    0.0,
+    1.15
+   ],
+   "radius": 0.81,
+   "count": 18,
+   "item": {
+    "shape": "sphere",
+    "size": [
+     0.09,
+     0.04,
+     0.05
+    ],
+    "top_scale": 1.0,
+    "hollow": 0.0,
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": {
+     "color": [
+      0.62,
+      0.64,
+      0.58
+     ],
+     "roughness": 1.0,
+     "metallic": 0.0,
+     "emission": 0.0,
+     "glass": false
+    }
+   }
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.9,
+    1.85,
+    0.08
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.09,
+     0.06,
+     0.035
+    ],
+    "roughness": 0.88,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "workbench_top",
+   "name": "Workbench top",
+   "position": [
+    2.85,
+    0.45,
+    0.74
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.07,
+    0.07,
+    0.74
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.055,
+     0.04,
+     0.027
+    ],
+    "roughness": 0.85,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "bench_leg_1",
+   "name": "Workbench leg front south",
+   "position": [
+    2.48,
+    -0.32,
+    0.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.07,
+    0.07,
+    0.74
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.055,
+     0.04,
+     0.027
+    ],
+    "roughness": 0.85,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "bench_leg_2",
+   "name": "Workbench leg rear south",
+   "position": [
+    3.22,
+    -0.32,
+    0.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.07,
+    0.07,
+    0.74
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.055,
+     0.04,
+     0.027
+    ],
+    "roughness": 0.85,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "bench_leg_3",
+   "name": "Workbench leg front north",
+   "position": [
+    2.48,
+    1.22,
+    0.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.07,
+    0.07,
+    0.74
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.055,
+     0.04,
+     0.027
+    ],
+    "roughness": 0.85,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "bench_leg_4",
+   "name": "Workbench leg rear north",
+   "position": [
+    3.22,
+    1.22,
+    0.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.72,
+    1.65,
+    0.05
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.06,
+     0.043,
+     0.028
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "bench_shelf",
+   "name": "Workbench lower shelf",
+   "position": [
+    2.85,
+    0.45,
+    0.2
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.24,
+    0.24,
+    0.04
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.43,
+     0.28,
+     0.09
+    ],
+    "roughness": 0.34,
+    "metallic": 0.82,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "lamp_base",
+   "name": "Brass oil lamp base",
+   "position": [
+    2.75,
+    1.0,
+    0.82
+   ],
+   "prop_id": "prop_oil_lamp"
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    0.06,
+    0.06,
+    0.12
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.4,
+     0.26,
+     0.085
+    ],
+    "roughness": 0.36,
+    "metallic": 0.82,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "lamp_stem",
+   "name": "Oil lamp stem",
+   "position": [
+    2.75,
+    1.0,
+    0.86
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    0.18,
+    0.18,
+    0.13
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.38,
+     0.24,
+     0.075
+    ],
+    "roughness": 0.4,
+    "metallic": 0.78,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "lamp_reservoir",
+   "name": "Oil lamp reservoir",
+   "position": [
+    2.75,
+    1.0,
+    0.96
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    0.12,
+    0.12,
+    0.24
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.008,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.65,
+     0.55,
+     0.32
+    ],
+    "roughness": 0.16,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": true
+   },
+   "kind": "part",
+   "id": "lamp_chimney",
+   "name": "Oil lamp glass chimney",
+   "position": [
+    2.75,
+    1.0,
+    1.08
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "sphere",
+   "size": [
+    0.045,
+    0.045,
+    0.11
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     1.0,
+     0.38,
+     0.07
+    ],
+    "roughness": 0.4,
+    "metallic": 0.0,
+    "emission": 22.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "lamp_flame",
+   "name": "Oil lamp flame",
+   "position": [
+    2.75,
+    1.0,
+    1.08
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    0.14,
+    0.14,
+    0.025
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.28,
+     0.18,
+     0.06
+    ],
+    "roughness": 0.42,
+    "metallic": 0.82,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "lamp_cap",
+   "name": "Oil lamp chimney cap",
+   "position": [
+    2.75,
+    1.0,
+    1.32
+   ],
+   "prop_id": null
+  },
+  {
+   "kind": "light",
+   "id": "oil_lamp_light",
+   "name": "Portable oil lamp glow",
+   "position": [
+    2.75,
+    1.0,
+    1.17
+   ],
+   "color": [
+    1.0,
+    0.61,
+    0.27
+   ],
+   "power_w": 45.0,
+   "prop_id": "prop_oil_lamp"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.78,
+    0.54,
+    0.025
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.075,
+     0.045,
+     0.025
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "logbook_cover",
+   "name": "Open forty-one-year logbook",
+   "position": [
+    2.82,
+    0.28,
+    0.82
+   ],
+   "prop_id": "prop_logbook"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.34,
+    0.46,
+    0.015
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    2.0
+   ],
+   "material": {
+    "color": [
+     0.57,
+     0.5,
+     0.35
+    ],
+    "roughness": 0.96,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "logbook_left",
+   "name": "Logbook left page",
+   "position": [
+    2.63,
+    0.28,
+    0.847
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.34,
+    0.46,
+    0.015
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    -2.0
+   ],
+   "material": {
+    "color": [
+     0.55,
+     0.48,
+     0.33
+    ],
+    "roughness": 0.96,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "logbook_right",
+   "name": "Logbook right page",
+   "position": [
+    2.97,
+    0.28,
+    0.847
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.24,
+    0.008,
+    0.003
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.012,
+     0.018,
+     0.022
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "ink_left_1",
+   "name": "Dense logbook ink",
+   "position": [
+    2.63,
+    0.12,
+    0.862
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.24,
+    0.008,
+    0.003
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.012,
+     0.018,
+     0.022
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "ink_left_2",
+   "name": "Dense logbook ink",
+   "position": [
+    2.63,
+    0.19,
+    0.862
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.24,
+    0.008,
+    0.003
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.012,
+     0.018,
+     0.022
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "ink_left_3",
+   "name": "Dense logbook ink",
+   "position": [
+    2.63,
+    0.26,
+    0.862
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.24,
+    0.008,
+    0.003
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.012,
+     0.018,
+     0.022
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "ink_left_4",
+   "name": "Dense logbook ink",
+   "position": [
+    2.63,
+    0.33,
+    0.862
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.24,
+    0.008,
+    0.003
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.012,
+     0.018,
+     0.022
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "ink_left_5",
+   "name": "Dense logbook ink",
+   "position": [
+    2.63,
+    0.4,
+    0.862
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.24,
+    0.008,
+    0.003
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.012,
+     0.018,
+     0.022
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "ink_right_1",
+   "name": "Dense logbook ink",
+   "position": [
+    2.97,
+    0.12,
+    0.862
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.24,
+    0.008,
+    0.003
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.012,
+     0.018,
+     0.022
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "ink_right_2",
+   "name": "Dense logbook ink",
+   "position": [
+    2.97,
+    0.19,
+    0.862
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.24,
+    0.008,
+    0.003
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.012,
+     0.018,
+     0.022
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "ink_right_3",
+   "name": "Dense logbook ink",
+   "position": [
+    2.97,
+    0.26,
+    0.862
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.24,
+    0.008,
+    0.003
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.012,
+     0.018,
+     0.022
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "ink_right_4",
+   "name": "Dense logbook ink",
+   "position": [
+    2.97,
+    0.33,
+    0.862
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.24,
+    0.008,
+    0.003
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.012,
+     0.018,
+     0.022
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "ink_right_5",
+   "name": "Dense logbook ink",
+   "position": [
+    2.97,
+    0.4,
+    0.862
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.055,
+    0.38,
+    0.035
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.075,
+     0.085,
+     0.085
+    ],
+    "roughness": 0.48,
+    "metallic": 0.82,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "wrench_handle",
+   "name": "Heavy wrench",
+   "position": [
+    2.66,
+    -0.28,
+    0.82
+   ],
+   "prop_id": "prop_wrench"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.17,
+    0.09,
+    0.05
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.07,
+     0.08,
+     0.08
+    ],
+    "roughness": 0.48,
+    "metallic": 0.82,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "wrench_jaw_fixed",
+   "name": "Wrench fixed jaw",
+   "position": [
+    2.66,
+    -0.49,
+    0.82
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.08,
+    0.12,
+    0.05
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    -15.0
+   ],
+   "material": {
+    "color": [
+     0.065,
+     0.075,
+     0.075
+    ],
+    "roughness": 0.5,
+    "metallic": 0.82,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "wrench_jaw_move",
+   "name": "Wrench movable jaw",
+   "position": [
+    2.72,
+    -0.55,
+    0.82
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.18,
+    0.24,
+    0.018
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.61,
+     0.55,
+     0.4
+    ],
+    "roughness": 0.95,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "notice_paper",
+   "name": "Folded harbor notice",
+   "position": [
+    3.12,
+    -0.28,
+    0.822
+   ],
+   "prop_id": "prop_notice"
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    0.045,
+    0.045,
+    0.006
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.32,
+     0.025,
+     0.018
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "notice_seal",
+   "name": "Red harbor seal",
+   "position": [
+    3.12,
+    -0.24,
+    0.84
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.46,
+    0.24,
+    0.36
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.09,
+     0.045,
+     0.02
+    ],
+    "roughness": 0.86,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "satchel_body",
+   "name": "Tobin's leather satchel",
+   "position": [
+    1.95,
+    -0.75,
+    0.0
+   ],
+   "prop_id": "prop_satchel"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.47,
+    0.025,
+    0.24
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.07,
+     0.035,
+     0.016
+    ],
+    "roughness": 0.88,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "satchel_flap",
+   "name": "Satchel flap",
+   "position": [
+    1.95,
+    -0.885,
+    0.13
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.16,
+    0.05,
+    0.07
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.055,
+     0.028,
+     0.013
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "satchel_handle",
+   "name": "Satchel handle",
+   "position": [
+    1.95,
+    -0.75,
+    0.36
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.06,
+    0.015,
+    0.05
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.35,
+     0.23,
+     0.08
+    ],
+    "roughness": 0.4,
+    "metallic": 0.8,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "satchel_buckle",
+   "name": "Satchel brass buckle",
+   "position": [
+    1.95,
+    -0.902,
+    0.22
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.05,
+    0.05,
+    0.12
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.025,
+     0.028,
+     0.028
+    ],
+    "roughness": 0.7,
+    "metallic": 0.7,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "stove_leg_1",
+   "name": "Stove leg",
+   "position": [
+    -2.98,
+    0.91,
+    0.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.05,
+    0.05,
+    0.12
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.025,
+     0.028,
+     0.028
+    ],
+    "roughness": 0.7,
+    "metallic": 0.7,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "stove_leg_2",
+   "name": "Stove leg",
+   "position": [
+    -2.52,
+    0.91,
+    0.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.05,
+    0.05,
+    0.12
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.025,
+     0.028,
+     0.028
+    ],
+    "roughness": 0.7,
+    "metallic": 0.7,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "stove_leg_3",
+   "name": "Stove leg",
+   "position": [
+    -2.98,
+    1.29,
+    0.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.05,
+    0.05,
+    0.12
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.025,
+     0.028,
+     0.028
+    ],
+    "roughness": 0.7,
+    "metallic": 0.7,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "stove_leg_4",
+   "name": "Stove leg",
+   "position": [
+    -2.52,
+    1.29,
+    0.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.62,
+    0.56,
+    0.68
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.022,
+     0.026,
+     0.027
+    ],
+    "roughness": 0.62,
+    "metallic": 0.72,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "stove_body",
+   "name": "Small glowing iron stove",
+   "position": [
+    -2.75,
+    1.1,
+    0.12
+   ],
+   "prop_id": "prop_stove"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.68,
+    0.62,
+    0.06
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.03,
+     0.034,
+     0.034
+    ],
+    "roughness": 0.58,
+    "metallic": 0.75,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "stove_top",
+   "name": "Stove top plate",
+   "position": [
+    -2.75,
+    1.1,
+    0.8
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.025,
+    0.34,
+    0.3
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.018,
+     0.02,
+     0.02
+    ],
+    "roughness": 0.65,
+    "metallic": 0.7,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "stove_firebox",
+   "name": "Stove firebox door",
+   "position": [
+    -2.43,
+    1.1,
+    0.32
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.012,
+    0.24,
+    0.14
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     1.0,
+     0.13,
+     0.018
+    ],
+    "roughness": 0.6,
+    "metallic": 0.0,
+    "emission": 14.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "stove_glow",
+   "name": "Orange stove fire",
+   "position": [
+    -2.413,
+    1.1,
+    0.39
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    0.14,
+    0.14,
+    2.37
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.025,
+     0.029,
+     0.03
+    ],
+    "roughness": 0.62,
+    "metallic": 0.7,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "stove_flue",
+   "name": "Stove flue pipe",
+   "position": [
+    -2.85,
+    1.18,
+    0.86
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    0.22,
+    0.22,
+    0.08
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.08,
+     0.075,
+     0.06
+    ],
+    "roughness": 0.55,
+    "metallic": 0.75,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "stove_flue_collar",
+   "name": "Flue roof collar",
+   "position": [
+    -2.85,
+    1.18,
+    3.15
+   ],
+   "prop_id": null
+  },
+  {
+   "kind": "light",
+   "id": "stove_glow_light",
+   "name": "Orange iron stove glow",
+   "position": [
+    -2.3,
+    1.1,
+    0.58
+   ],
+   "color": [
+    1.0,
+    0.27,
+    0.065
+   ],
+   "power_w": 110.0,
+   "prop_id": "prop_stove"
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    0.28,
+    0.28,
+    0.2
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.035,
+     0.042,
+     0.043
+    ],
+    "roughness": 0.5,
+    "metallic": 0.72,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "kettle_body",
+   "name": "Steaming kettle",
+   "position": [
+    -2.68,
+    1.05,
+    0.86
+   ],
+   "prop_id": "prop_kettle"
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    0.2,
+    0.2,
+    0.025
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.03,
+     0.035,
+     0.036
+    ],
+    "roughness": 0.48,
+    "metallic": 0.75,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "kettle_lid",
+   "name": "Kettle lid",
+   "position": [
+    -2.68,
+    1.05,
+    1.06
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "sphere",
+   "size": [
+    0.05,
+    0.05,
+    0.04
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.025,
+     0.028,
+     0.028
+    ],
+    "roughness": 0.55,
+    "metallic": 0.7,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "kettle_knob",
+   "name": "Kettle lid knob",
+   "position": [
+    -2.68,
+    1.05,
+    1.085
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    0.09,
+    0.09,
+    0.24
+   ],
+   "top_scale": 0.55,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    -55.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.03,
+     0.036,
+     0.037
+    ],
+    "roughness": 0.52,
+    "metallic": 0.72,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "kettle_spout",
+   "name": "Kettle spout",
+   "position": [
+    -2.53,
+    1.05,
+    1.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.025,
+    0.025,
+    0.16
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.025,
+     0.028,
+     0.028
+    ],
+    "roughness": 0.55,
+    "metallic": 0.72,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "kettle_handle_post_1",
+   "name": "Kettle handle support",
+   "position": [
+    -2.68,
+    0.93,
+    1.03
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.025,
+    0.025,
+    0.16
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.025,
+     0.028,
+     0.028
+    ],
+    "roughness": 0.55,
+    "metallic": 0.72,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "kettle_handle_post_2",
+   "name": "Kettle handle support",
+   "position": [
+    -2.68,
+    1.17,
+    1.03
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.025,
+    0.27,
+    0.025
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.025,
+     0.028,
+     0.028
+    ],
+    "roughness": 0.55,
+    "metallic": 0.72,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "kettle_handle_bar",
+   "name": "Kettle handle bar",
+   "position": [
+    -2.68,
+    1.05,
+    1.19
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "sphere",
+   "size": [
+    0.09,
+    0.09,
+    0.18
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.55,
+     0.61,
+     0.62
+    ],
+    "roughness": 0.12,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": true
+   },
+   "kind": "part",
+   "id": "steam_1",
+   "name": "Kettle steam lower",
+   "position": [
+    -2.68,
+    1.05,
+    1.28
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "sphere",
+   "size": [
+    0.12,
+    0.12,
+    0.22
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.55,
+     0.61,
+     0.62
+    ],
+    "roughness": 0.12,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": true
+   },
+   "kind": "part",
+   "id": "steam_2",
+   "name": "Kettle steam middle",
+   "position": [
+    -2.62,
+    1.08,
+    1.48
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "sphere",
+   "size": [
+    0.15,
+    0.15,
+    0.25
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.52,
+     0.58,
+     0.6
+    ],
+    "roughness": 0.12,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "glass": true
+   },
+   "kind": "part",
+   "id": "steam_3",
+   "name": "Kettle steam upper",
+   "position": [
+    -2.72,
+    1.02,
+    1.72
+   ],
+   "prop_id": null
+  },
+  {
+   "kind": "ring",
+   "id": "rain_low",
+   "name": "Rain ticking on lower panes",
+   "center": [
+    0.0,
+    0.0,
+    0.68
+   ],
+   "radius": 3.94,
+   "count": 32,
+   "item": {
+    "shape": "box",
+    "size": [
+     0.015,
+     0.025,
+     0.14
+    ],
+    "top_scale": 1.0,
+    "hollow": 0.0,
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": {
+     "color": [
+      0.3,
+      0.43,
+      0.5
+     ],
+     "roughness": 0.2,
+     "metallic": 0.0,
+     "emission": 0.25,
+     "glass": true
+    }
+   }
+  },
+  {
+   "kind": "ring",
+   "id": "rain_mid_low",
+   "name": "Rain ticking on panes",
+   "center": [
+    0.0,
+    0.0,
+    1.3
+   ],
+   "radius": 3.94,
+   "count": 32,
+   "item": {
+    "shape": "box",
+    "size": [
+     0.015,
+     0.025,
+     0.2
+    ],
+    "top_scale": 1.0,
+    "hollow": 0.0,
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": {
+     "color": [
+      0.3,
+      0.43,
+      0.5
+     ],
+     "roughness": 0.2,
+     "metallic": 0.0,
+     "emission": 0.25,
+     "glass": true
+    }
+   }
+  },
+  {
+   "kind": "ring",
+   "id": "rain_mid_high",
+   "name": "Rain ticking on upper panes",
+   "center": [
+    0.0,
+    0.0,
+    2.02
+   ],
+   "radius": 3.94,
+   "count": 32,
+   "item": {
+    "shape": "box",
+    "size": [
+     0.015,
+     0.025,
+     0.16
+    ],
+    "top_scale": 1.0,
+    "hollow": 0.0,
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": {
+     "color": [
+      0.3,
+      0.43,
+      0.5
+     ],
+     "roughness": 0.2,
+     "metallic": 0.0,
+     "emission": 0.25,
+     "glass": true
+    }
+   }
+  },
+  {
+   "kind": "ring",
+   "id": "rain_high",
+   "name": "Rain ticking on high panes",
+   "center": [
+    0.0,
+    0.0,
+    2.7
+   ],
+   "radius": 3.94,
+   "count": 32,
+   "item": {
+    "shape": "box",
+    "size": [
+     0.015,
+     0.025,
+     0.18
+    ],
+    "top_scale": 1.0,
+    "hollow": 0.0,
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": {
+     "color": [
+      0.3,
+      0.43,
+      0.5
+     ],
+     "roughness": 0.2,
+     "metallic": 0.0,
+     "emission": 0.25,
+     "glass": true
+    }
+   }
+  },
+  {
+   "shape": "box",
+   "size": [
+    180.0,
+    120.0,
+    0.2
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     0.008,
+     0.015,
+     0.025
+    ],
+    "roughness": 0.38,
+    "metallic": 0.15,
+    "emission": 0.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "sea_backdrop",
+   "name": "Night sea beyond the glass",
+   "position": [
+    0.0,
+    55.0,
+    -14.0
+   ],
+   "prop_id": null
+  },
+  {
+   "shape": "sphere",
+   "size": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "top_scale": 1.0,
+   "hollow": 0.0,
+   "rotation_deg": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": {
+    "color": [
+     1.0,
+     0.72,
+     0.35
+    ],
+    "roughness": 0.3,
+    "metallic": 0.0,
+    "emission": 80.0,
+    "glass": false
+   },
+   "kind": "part",
+   "id": "ship_light_visible",
+   "name": "Ship's light offshore",
+   "position": [
+    -6.0,
+    60.0,
+    -2.0
+   ],
+   "prop_id": null
+  },
+  {
+   "kind": "light",
+   "id": "ship_light_source",
+   "name": "Distant ship light",
+   "position": [
+    -6.0,
+    60.0,
+    -1.85
+   ],
+   "color": [
+    1.0,
+    0.72,
+    0.38
+   ],
+   "power_w": 80.0,
+   "prop_id": null
+  }
+ ],
+ "shots": [
+  {
+   "shot_id": "sh_002_010",
+   "camera": {
+    "position": [
+     0.0,
+     -3.55,
+     1.6
+    ],
+    "look_at": [
+     0.0,
+     0.0,
+     1.55
+    ],
+    "lens_mm": 24.0
+   },
+   "marks": []
+  },
+  {
+   "shot_id": "sh_002_020",
+   "camera": {
+    "position": [
+     -0.15,
+     -3.2,
+     1.45
+    ],
+    "look_at": [
+     -1.05,
+     -1.3,
+     1.05
+    ],
+    "lens_mm": 35.0
+   },
+   "marks": [
+    {
+     "character_id": "char_tobin",
+     "position": [
+      -1.05,
+      -1.3
+     ],
+     "height": 0.0,
+     "facing_deg": 45.0
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_002_030",
+   "camera": {
+    "position": [
+     1.35,
+     -0.65,
+     2.15
+    ],
+    "look_at": [
+     2.72,
+     0.55,
+     0.88
+    ],
+    "lens_mm": 50.0
+   },
+   "marks": [
+    {
+     "character_id": "char_mara",
+     "position": [
+      2.0,
+      1.0
+     ],
+     "height": 0.0,
+     "facing_deg": 90.0
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_002_040",
+   "camera": {
+    "position": [
+     1.85,
+     0.85,
+     1.58
+    ],
+    "look_at": [
+     0.6,
+     -1.65,
+     1.45
+    ],
+    "lens_mm": 50.0
+   },
+   "marks": [
+    {
+     "character_id": "char_tobin",
+     "position": [
+      0.6,
+      -1.65
+     ],
+     "height": 0.0,
+     "facing_deg": 28.0
+    },
+    {
+     "character_id": "char_mara",
+     "position": [
+      1.25,
+      -0.45
+     ],
+     "height": 0.0,
+     "facing_deg": 208.0
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_002_050",
+   "camera": {
+    "position": [
+     -0.1,
+     -1.45,
+     1.55
+    ],
+    "look_at": [
+     1.25,
+     -0.45,
+     1.5
+    ],
+    "lens_mm": 65.0
+   },
+   "marks": [
+    {
+     "character_id": "char_mara",
+     "position": [
+      1.25,
+      -0.45
+     ],
+     "height": 0.0,
+     "facing_deg": 208.0
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_002_060",
+   "camera": {
+    "position": [
+     2.95,
+     -1.65,
+     1.55
+    ],
+    "look_at": [
+     2.35,
+     0.05,
+     0.95
+    ],
+    "lens_mm": 40.0
+   },
+   "marks": [
+    {
+     "character_id": "char_tobin",
+     "position": [
+      1.65,
+      -0.65
+     ],
+     "height": 0.0,
+     "facing_deg": 52.0
+    },
+    {
+     "character_id": "char_mara",
+     "position": [
+      2.0,
+      0.55
+     ],
+     "height": 0.0,
+     "facing_deg": 108.0
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_002_070",
+   "camera": {
+    "position": [
+     1.55,
+     -2.55,
+     1.55
+    ],
+    "look_at": [
+     0.6,
+     -1.65,
+     1.5
+    ],
+    "lens_mm": 65.0
+   },
+   "marks": [
+    {
+     "character_id": "char_tobin",
+     "position": [
+      0.6,
+      -1.65
+     ],
+     "height": 0.0,
+     "facing_deg": 335.0
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_002_080",
+   "camera": {
+    "position": [
+     -0.75,
+     -0.85,
+     1.55
+    ],
+    "look_at": [
+     1.25,
+     -0.45,
+     1.5
+    ],
+    "lens_mm": 65.0
+   },
+   "marks": [
+    {
+     "character_id": "char_mara",
+     "position": [
+      1.25,
+      -0.45
+     ],
+     "height": 0.0,
+     "facing_deg": 208.0
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_002_090",
+   "camera": {
+    "position": [
+     1.05,
+     -2.85,
+     1.52
+    ],
+    "look_at": [
+     0.6,
+     -1.65,
+     1.5
+    ],
+    "lens_mm": 75.0
+   },
+   "marks": [
+    {
+     "character_id": "char_tobin",
+     "position": [
+      0.6,
+      -1.65
+     ],
+     "height": 0.0,
+     "facing_deg": 28.0
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_002_100",
+   "camera": {
+    "position": [
+     0.35,
+     -1.75,
+     1.52
+    ],
+    "look_at": [
+     1.25,
+     -0.45,
+     1.5
+    ],
+    "lens_mm": 75.0
+   },
+   "marks": [
+    {
+     "character_id": "char_mara",
+     "position": [
+      1.25,
+      -0.45
+     ],
+     "height": 0.0,
+     "facing_deg": 208.0
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_002_110",
+   "camera": {
+    "position": [
+     1.5,
+     -3.2,
+     1.62
+    ],
+    "look_at": [
+     -6.0,
+     60.0,
+     -2.0
+    ],
+    "lens_mm": 50.0
+   },
+   "marks": [
+    {
+     "character_id": "char_tobin",
+     "position": [
+      1.0,
+      -1.65
+     ],
+     "height": 0.0,
+     "facing_deg": 330.0
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_002_120",
+   "camera": {
+    "position": [
+     3.0,
+     -2.25,
+     1.45
+    ],
+    "look_at": [
+     2.1,
+     -0.25,
+     0.85
+    ],
+    "lens_mm": 35.0
+   },
+   "marks": [
+    {
+     "character_id": "char_tobin",
+     "position": [
+      1.95,
+      -0.25
+     ],
+     "height": 0.0,
+     "facing_deg": 90.0
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_002_130",
+   "camera": {
+    "position": [
+     2.75,
+     -1.85,
+     1.52
+    ],
+    "look_at": [
+     1.85,
+     -0.35,
+     1.45
+    ],
+    "lens_mm": 65.0
+   },
+   "marks": [
+    {
+     "character_id": "char_tobin",
+     "position": [
+      1.85,
+      -0.35
+     ],
+     "height": 0.0,
+     "facing_deg": 40.0
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_002_140",
+   "camera": {
+    "position": [
+     0.0,
+     -3.0,
+     1.5
+    ],
+    "look_at": [
+     0.0,
+     -0.5,
+     0.82
+    ],
+    "lens_mm": 40.0
+   },
+   "marks": [
+    {
+     "character_id": "char_tobin",
+     "position": [
+      0.85,
+      -0.85
+     ],
+     "height": 0.0,
+     "facing_deg": 292.0
+    },
+    {
+     "character_id": "char_mara",
+     "position": [
+      -0.85,
+      -0.75
+     ],
+     "height": 0.0,
+     "facing_deg": 74.0
+    }
+   ]
+  }
+ ]
+}
