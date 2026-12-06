@@ -47,7 +47,7 @@ def enable_gpu(scene):
     return None
 
 
-def splat_material(color_mode="linear"):
+def splat_material(color_mode="linear", proxy="ellipsoid"):
     """color_mode 'linear': splat colours converted to scene-linear (correct next to CG objects).
     color_mode 'raw': colours passed through untouched; render with the Raw view transform to get
     the exact 3DGS look (blending in display space) for a splat-only pass."""
@@ -66,8 +66,12 @@ def splat_material(color_mode="linear"):
     pv = N("ShaderNodeVectorMath"); pv.operation = "DOT_PRODUCT"; L(p.outputs[0], pv.inputs[0]); L(vn.outputs[0], pv.inputs[1])
     pv2 = N("ShaderNodeMath"); pv2.operation = "MULTIPLY"; L(pv.outputs["Value"], pv2.inputs[0]); L(pv.outputs["Value"], pv2.inputs[1])
     d2 = N("ShaderNodeMath"); d2.operation = "SUBTRACT"; L(pp.outputs["Value"], d2.inputs[0]); L(pv2.outputs[0], d2.inputs[1])
+    if proxy == "disc":
+        # the hit point already lies in the Gaussian's main plane: use its in-plane distance
+        flat = N("ShaderNodeVectorMath"); flat.operation = "MULTIPLY"; L(p.outputs[0], flat.inputs[0]); flat.inputs[1].default_value = (1, 1, 0)
+        d2 = N("ShaderNodeVectorMath"); d2.operation = "DOT_PRODUCT"; L(flat.outputs[0], d2.inputs[0]); L(flat.outputs[0], d2.inputs[1])
     # object space is the unit sphere = SIGMA_CUT sigmas, so exponent = -0.5 * SIGMA_CUT^2 * d^2
-    ex = N("ShaderNodeMath"); ex.operation = "MULTIPLY"; L(d2.outputs[0], ex.inputs[0]); ex.inputs[1].default_value = -0.5 * SIGMA_CUT ** 2
+    ex = N("ShaderNodeMath"); ex.operation = "MULTIPLY"; L(d2.outputs["Value"], ex.inputs[0]); ex.inputs[1].default_value = -0.5 * SIGMA_CUT ** 2
     g = N("ShaderNodeMath"); g.operation = "EXPONENT"; L(ex.outputs[0], g.inputs[0])
 
     op = N("ShaderNodeAttribute"); op.attribute_type = "INSTANCER"; op.attribute_name = "opacity"
@@ -75,7 +79,10 @@ def splat_material(color_mode="linear"):
     a = N("ShaderNodeMath"); a.operation = "MULTIPLY"; L(g.outputs[0], a.inputs[0]); L(op.outputs["Fac"], a.inputs[1])
     amin = N("ShaderNodeMath"); amin.operation = "MINIMUM"; L(a.outputs[0], amin.inputs[0]); amin.inputs[1].default_value = 0.99
     front = N("ShaderNodeMath"); front.operation = "SUBTRACT"; front.inputs[0].default_value = 1.0
-    L(geo.outputs["Backfacing"], front.inputs[1])
+    if proxy == "ellipsoid":   # count each Gaussian once: its front shell only
+        L(geo.outputs["Backfacing"], front.inputs[1])
+    else:
+        front.inputs[1].default_value = 0.0
     alpha = N("ShaderNodeMath"); alpha.operation = "MULTIPLY"; L(amin.outputs[0], alpha.inputs[0]); L(front.outputs[0], alpha.inputs[1])
 
     em = N("ShaderNodeEmission"); L(col.outputs["Vector"], em.inputs["Color"])
@@ -85,14 +92,17 @@ def splat_material(color_mode="linear"):
     return mat
 
 
-def _instancer_nodes(mat, subdiv):
+def _instancer_nodes(mat, subdiv, proxy="ellipsoid"):
     ng = bpy.data.node_groups.new("SplatInstancer", "GeometryNodeTree")
     ng.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
     ng.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
     N = ng.nodes.new; L = ng.links.new
     gi = N("NodeGroupInput"); go = N("NodeGroupOutput")
     m2p = N("GeometryNodeMeshToPoints"); L(gi.outputs[0], m2p.inputs["Mesh"])
-    ico = N("GeometryNodeMeshIcoSphere"); ico.inputs["Radius"].default_value = 1.0; ico.inputs["Subdivisions"].default_value = subdiv
+    if proxy == "disc":
+        ico = N("GeometryNodeMeshCircle"); ico.fill_type = "NGON"; ico.inputs["Vertices"].default_value = 12; ico.inputs["Radius"].default_value = 1.0
+    else:
+        ico = N("GeometryNodeMeshIcoSphere"); ico.inputs["Radius"].default_value = 1.0; ico.inputs["Subdivisions"].default_value = subdiv
     sm = N("GeometryNodeSetMaterial"); sm.inputs["Material"].default_value = mat; L(ico.outputs["Mesh"], sm.inputs["Geometry"])
     rot = N("GeometryNodeInputNamedAttribute"); rot.data_type = "FLOAT_VECTOR"; rot.inputs["Name"].default_value = "rot_euler"
     e2r = N("FunctionNodeEulerToRotation"); L(rot.outputs["Attribute"], e2r.inputs[0])
@@ -104,30 +114,41 @@ def _instancer_nodes(mat, subdiv):
     return ng
 
 
-def add_splats(s: Splats, color_mode="linear", subdiv=2, name="Splats"):
-    """Add a splat cloud to the current scene as a geometry-nodes instancer object."""
+def add_splats(s: Splats, color_mode="linear", subdiv=2, name="Splats", proxy="ellipsoid"):
+    """Add a splat cloud to the current scene as a geometry-nodes instancer object.
+
+    proxy "ellipsoid": a 3 sigma shell per Gaussian, exact for any shape, two surface hits per ray.
+    proxy "disc": a flat disc in each Gaussian's two widest axes (a surfel). One hit per ray and it
+    sits where the Gaussian is, so overlapping splats sort by true depth; it ignores the thinnest axis.
+    """
     n = len(s)
+    rotm = quat_to_mat(s.quat); scale = s.scale
+    if proxy == "disc":
+        order = np.argsort(-scale, axis=1)                       # widest two axes first
+        rotm = np.take_along_axis(rotm, order[:, None, :], axis=2)
+        flip = np.linalg.det(rotm) < 0; rotm[flip, :, 2] *= -1   # keep it a proper rotation
+        scale = np.take_along_axis(scale, order, axis=1)
     mesh = bpy.data.meshes.new(name)
     mesh.vertices.add(n)
     mesh.vertices.foreach_set("co", s.xyz.astype(np.float32).ravel())
     # the icosphere's faces sit inside the unit sphere; pad so the 3 sigma shell is covered
-    pad = {1: 1.26, 2: 1.07, 3: 1.02}.get(subdiv, 1.0)
+    pad = 1.035 if proxy == "disc" else {1: 1.26, 2: 1.07, 3: 1.02}.get(subdiv, 1.0)
     def attr(name_, typ, field, values):
         a = mesh.attributes.new(name_, typ, "POINT"); a.data.foreach_set(field, np.ascontiguousarray(values, np.float32).ravel())
-    attr("scale3", "FLOAT_VECTOR", "vector", s.scale * SIGMA_CUT * pad)
-    attr("rot_euler", "FLOAT_VECTOR", "vector", mat_to_euler_xyz(quat_to_mat(s.quat)))
+    attr("scale3", "FLOAT_VECTOR", "vector", scale * SIGMA_CUT * pad)
+    attr("rot_euler", "FLOAT_VECTOR", "vector", mat_to_euler_xyz(rotm))
     attr("opacity", "FLOAT", "value", s.opacity)
     attr("col", "FLOAT_VECTOR", "vector", srgb_to_linear(s.rgb) if color_mode == "linear" else s.rgb)
     mesh.update()
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.scene.collection.objects.link(obj)
-    mat = splat_material(color_mode)
+    mat = splat_material(color_mode, proxy)
     if pad != 1.0:  # keep the Gaussian itself unchanged: rescale the exponent for the padded proxy
         for node in mat.node_tree.nodes:
             if node.type == "MATH" and node.operation == "MULTIPLY" and abs(node.inputs[1].default_value + 0.5 * SIGMA_CUT ** 2) < 1e-6:
                 node.inputs[1].default_value = -0.5 * (SIGMA_CUT * pad) ** 2
     mod = obj.modifiers.new("SplatInstancer", "NODES")
-    mod.node_group = _instancer_nodes(mat, subdiv)
+    mod.node_group = _instancer_nodes(mat, subdiv, proxy)
     return obj
 
 
