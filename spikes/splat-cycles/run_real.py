@@ -20,10 +20,12 @@ ap.add_argument("--samples", type=int, default=8)
 ap.add_argument("--views", type=int, default=4)
 ap.add_argument("--max-splats", type=int, default=0)
 ap.add_argument("--gpu", action="store_true")
+ap.add_argument("--proxy", default="ellipsoid", choices=["ellipsoid", "disc"])
+ap.add_argument("--ball-res", default="1280x720")
 ap.add_argument("--out", default="out")
 a = ap.parse_args()
 out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
-res = {"scene": Path(a.scene).name, "views": []}
+res = {"scene": Path(a.scene).name, "proxy": a.proxy, "views": []}
 def flush(): (out / "real.json").write_text(json.dumps(res, indent=2))
 
 s = sl.load_any(a.scene)
@@ -46,7 +48,7 @@ def load(name): return np.asarray(Image.open(out / name).convert("RGB"), np.floa
 
 scene = cs.reset_scene()
 res["device"] = (cs.enable_gpu(scene) if a.gpu else None) or "CPU"
-t = time.time(); cs.add_splats(s, color_mode="linear"); res["build_s"] = round(time.time() - t, 1)
+t = time.time(); cs.add_splats(s, color_mode="linear", proxy=a.proxy); res["build_s"] = round(time.time() - t, 1)
 cs.configure(scene, w, h, samples=a.samples)
 views = []
 for sign in (1, -1):                       # the up axis has no known sign, so try both sides
@@ -63,8 +65,10 @@ for i, (R, eye) in enumerate(views):
                          "psnr_db": round(sl.psnr(load(f"cycles_{i}.png"), ref), 2), "eye": eye.tolist()})
     flush()
 
-# chrome ball at the scene centre, seen from the first two views
-bpy.ops.mesh.primitive_uv_sphere_add(radius=0.12 * radius, location=c.tolist(), segments=96, ring_count=48)
+# chrome ball near the scene centre, seen from the first two views at a wider frame
+bw, bh = map(int, a.ball_res.split("x"))
+scene.render.resolution_x, scene.render.resolution_y = bw, bh
+bpy.ops.mesh.primitive_uv_sphere_add(radius=0.07 * radius, location=(c + 0.25 * radius * a1).tolist(), segments=96, ring_count=48)
 bpy.ops.object.shade_smooth()
 m = bpy.data.materials.new("Chrome"); m.use_nodes = True
 b = m.node_tree.nodes["Principled BSDF"]; b.inputs["Metallic"].default_value = 1; b.inputs["Roughness"].default_value = 0.03

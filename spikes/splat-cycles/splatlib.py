@@ -187,7 +187,10 @@ def rasterise(s: Splats, R, eye, fov_y, w, h, blend="srgb", dilation=0.0):
     """
     fy = (h / 2) / np.tan(fov_y / 2); fx = fy
     cam = (s.xyz - eye) @ R.T                         # x right, y up, z forward
-    keep = cam[:, 2] > 0.05
+    tx, ty = (w / 2) / fx, (h / 2) / fy               # tan of the half field of view
+    z_ = np.maximum(cam[:, 2], 1e-6)
+    # cull like the official rasteriser: behind the near plane or well outside the view
+    keep = (cam[:, 2] > 0.2) & (np.abs(cam[:, 0] / z_) < 1.3 * tx) & (np.abs(cam[:, 1] / z_) < 1.3 * ty)
     idx = np.nonzero(keep)[0]
     cam = cam[idx]
     Rw = quat_to_mat(s.quat[idx])
