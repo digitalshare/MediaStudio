@@ -8,7 +8,7 @@ from pathlib import Path
 
 from botocore.exceptions import BotoCoreError, ClientError
 
-from .bedrock import DEFAULT_MAX_TOKENS, default_model
+from .bedrock import DEFAULT_MAX_TOKENS, BedrockClient, default_model
 from .breakdown import BreakdownError, run_breakdown
 
 
@@ -23,10 +23,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-tokens", type=int, default=DEFAULT_MAX_TOKENS)
     args = parser.parse_args(argv)
 
-    model = args.model or default_model()
+    client = BedrockClient(model=args.model)
     try:
         script_text = args.script.read_text(encoding="utf-8")
-        result = run_breakdown(script_text, model=model, max_tokens=args.max_tokens)
+        result = run_breakdown(script_text, client=client, max_tokens=args.max_tokens)
     except (OSError, BreakdownError, BotoCoreError, ClientError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
@@ -44,7 +44,7 @@ def main(argv: list[str] | None = None) -> int:
     usage = result.usage
     cached = usage.get("cacheReadInputTokens", 0)
     print(
-        f"model {model}  rounds {result.rounds}  tokens in {usage.get('inputTokens', 0)}"
+        f"model {client.model}  rounds {result.rounds}  tokens in {usage.get('inputTokens', 0)}"
         + (f" (+{cached} read from cache)" if cached else "")
         + f"  out {usage.get('outputTokens', 0)}  total {usage.get('totalTokens', 0)}"
     )

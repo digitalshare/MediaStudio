@@ -166,9 +166,10 @@ def test_cli_writes_json_and_prints_summary(
 
     def fake_bedrock_client(model=None, profile=None):
         seen["model"] = model
+        client.model = model
         return client
 
-    monkeypatch.setattr("mediastudio.breakdown.breakdown.BedrockClient", fake_bedrock_client)
+    monkeypatch.setattr("mediastudio.breakdown.__main__.BedrockClient", fake_bedrock_client)
 
     assert main([str(script), "-o", str(out), "--model", "some-model"]) == 0
 

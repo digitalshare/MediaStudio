@@ -7,15 +7,19 @@ Credentials come only from a named AWS CLI profile (default ``media``, override 
 from __future__ import annotations
 
 import os
+import sys
 from typing import Any
 
 import boto3
 from botocore.config import Config
+from botocore.exceptions import ClientError
 
 DEFAULT_MODEL = "us.anthropic.claude-sonnet-4-6"
+# Used when the account has no access to the default model and no model was chosen explicitly.
+FALLBACK_MODEL = "us.amazon.ergo-1.0"
 DEFAULT_PROFILE = "media"
 REGION = "us-east-1"
-DEFAULT_MAX_TOKENS = 16000
+DEFAULT_MAX_TOKENS = 32000
 
 
 def default_model() -> str:
@@ -28,6 +32,8 @@ class BedrockClient:
 
     def __init__(self, model: str | None = None, profile: str | None = None) -> None:
         self.model = model or default_model()
+        # Fall back only when the caller left the choice to us.
+        self._may_fall_back = model is None and "MEDIASTUDIO_MODEL" not in os.environ
         session = boto3.Session(
             profile_name=profile or os.environ.get("MEDIASTUDIO_AWS_PROFILE", DEFAULT_PROFILE),
             region_name=REGION,
@@ -56,4 +62,25 @@ class BedrockClient:
             kwargs["system"] = [{"text": system}]
         if tool_config:
             kwargs["toolConfig"] = tool_config
-        return self._client.converse(**kwargs)
+        try:
+            return self._client.converse(**kwargs)
+        except ClientError as err:
+            if not (self._may_fall_back and _no_model_access(err)):
+                raise
+            print(
+                f"warning: no access to {self.model} ({err.response['Error']['Message']}); "
+                f"using {FALLBACK_MODEL} instead",
+                file=sys.stderr,
+            )
+            self.model = kwargs["modelId"] = FALLBACK_MODEL
+            self._may_fall_back = False
+            return self._client.converse(**kwargs)
+
+
+def _no_model_access(err: ClientError) -> bool:
+    """True when Bedrock refuses the model for the whole account (not a bad request)."""
+    code = err.response["Error"]["Code"]
+    message = err.response["Error"]["Message"]
+    return code == "AccessDeniedException" or (
+        code == "ResourceNotFoundException" and "use case details" in message
+    )
