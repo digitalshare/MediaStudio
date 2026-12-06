@@ -81,7 +81,10 @@ uv run python -m mediastudio.sets.framing samples/sets/loc_saltmarsh_headland.se
     --breakdown samples/the_lamp_keeper.breakdown.json          # report only; add --fix to repair
 ```
 
-On the sample script 14 of 26 shots failed at first and none after repair. The rules check
+It also checks composition (a face crossed by a rail, a foreground that crowds the frame, the
+near shoulder in an over-the-shoulder) and sends the model a small text picture of each frame.
+On the sample script 14 of 26 shots failed the first rules and all were repaired; with the
+composition rules one shot (`sh_001_040`) still fails. The rules check
 framing, not taste: a shot that passes can still be a dull or cluttered composition.
 
 A second step builds the set in Blender, saves a `.blend`, renders a preview of every shot and

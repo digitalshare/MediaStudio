@@ -23,6 +23,13 @@ Databricks as the data layer and sponsor, Omnigent as the agent meta-harness, Pe
 - Bedrock Claude models are not available to this account (the Anthropic use-case form has not been
   submitted). Do not depend on them.
 - EC2 GPU quota (G and VT instances) is 0; an increase to 8 vCPUs was requested on 2026-12-05.
+- Set design and framing repair need `maxTokens` 64000 on Ergo; at 32000 it can spend everything on
+  reasoning and return no answer (stopReason `max_tokens`).
+- Look frames: `us.stability.stable-image-control-structure-v1:0` in us-east-1 (InvokeModel).
+- Video: `luma.ray-v2:0`, us-west-2 only, StartAsyncInvoke, one job at a time, output to
+  `mediastudio-video-572396339554-us-west-2` (stack `mediastudio-video`, `infra/video-bucket.yaml`).
+- Vision models that worked on previs frames: `us.moonshotai.kimi-k3.1`, `qwen.qwen3-vl-235b-a22b`,
+  `us.amazon.nova-2-lite-v1:0`. OpenAI and GLM models are listed but not enabled for the account.
 - S3 artifacts bucket: `mediastudio-artifacts-572396339554-us-east-1`.
 - Databricks workspace `https://dbc-e3d2de81-e6ff.cloud.databricks.com`, SQL warehouse `b97ea276d344ab7d`
   (token injected by the environment's network proxy; no env var holds it).

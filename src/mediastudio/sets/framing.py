@@ -30,6 +30,7 @@ HEAD_M = 1.57
 SENSOR_MM = 36.0
 ASPECT = 16 / 9
 BLOCKED_M = 0.6
+GRID_W, GRID_H = 32, 18  # the coarse picture of the frame
 TOOL_NAME = "record_shots"
 MAX_ROUNDS = 3
 MAX_TOKENS = 64000
@@ -40,11 +41,11 @@ SCALE = {
     "EWS": (0.0, 0.3),
     "WS": (0.12, 0.7),
     "FS": (0.55, 1.25),
-    "MS": (1.2, 2.8),
-    "MCU": (2.5, 5.0),
-    "CU": (4.0, 10.0),
-    "ECU": (8.0, 40.0),
-    "OTS": (1.0, 5.0),
+    "MS": (1.2, 2.5),
+    "MCU": (2.3, 3.8),
+    "CU": (3.6, 6.5),
+    "ECU": (6.0, 20.0),
+    "OTS": (0.2, 5.0),  # the faced character may be far off
 }
 ALL_IN_FRAME = {"EWS", "WS", "FS"}
 NEEDS_FACE = {"MS", "MCU", "CU", "ECU", "OTS"}
@@ -95,6 +96,56 @@ class Tris:
         k = int(np.argmin(np.where(hit, t, np.inf)))
         return float(t[k]), self.names[int(self.owner[k])]
 
+    def cast_many(self, origin, dirs, keep=None) -> tuple[np.ndarray, np.ndarray]:
+        """Cast many rays from one point. Returns the distance of each (inf = nothing) and the
+        index into ``names`` of what it hit (-1 = nothing). ``keep`` masks the triangles used."""
+        dirs = np.atleast_2d(np.asarray(dirs, float))
+        v0, e1, e2, owner = self.v0, self.e1, self.e2, self.owner
+        if keep is not None:
+            v0, e1, e2, owner = v0[keep], e1[keep], e2[keep], owner[keep]
+        dist = np.full(len(dirs), np.inf)
+        who = np.full(len(dirs), -1)
+        if not len(v0):
+            return dist, who
+        s = origin - v0
+        q = np.cross(s, e1)
+        c = np.einsum("ij,ij->i", q, e2)
+        n, a = np.cross(e1, e2), np.cross(e2, s)
+        for k in range(0, len(dirs), 64):  # all rays share the origin, so each test is a product
+            d = dirs[k : k + 64]
+            det = -(d @ n.T)
+            ok = np.abs(det) > 1e-12
+            inv = 1.0 / np.where(ok, det, 1.0)
+            u, v, t = (d @ a.T) * inv, (d @ q.T) * inv, c * inv
+            t = np.where(ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 1e-4), t, np.inf)
+            best = np.argmin(t, axis=1)
+            dist[k : k + 64] = t[np.arange(len(d)), best]
+            who[k : k + 64] = np.where(np.isinf(dist[k : k + 64]), -1, owner[best])
+        return dist, who
+
+    def in_view(self, eye, fwd, right, up, tan_h, tan_v) -> np.ndarray:
+        """Mask of the triangles that can touch the frame (a cheap, generous test)."""
+        centre = self.v0 + (self.e1 + self.e2) / 3 - eye
+        rad = np.maximum(np.linalg.norm(self.e1, axis=1), np.linalg.norm(self.e2, axis=1))
+        z = centre @ fwd
+        reach = np.maximum(z, 0) + rad
+        return (
+            (z > -rad)
+            & (np.abs(centre @ right) <= reach * tan_h + 1.5 * rad)
+            & (np.abs(centre @ up) <= reach * tan_v + 1.5 * rad)
+        )
+
+
+def people_parts(t: Tris) -> tuple[list[np.ndarray], list[np.ndarray]]:
+    """The vertices and faces of each named part of a Tris, so a part can be left out."""
+    vs, fs = [], []
+    for k in range(len(t.names)):
+        m = t.owner == k
+        v = np.stack([t.v0[m], t.v0[m] + t.e1[m], t.v0[m] + t.e2[m]], 1).reshape(-1, 3)
+        vs.append(v)
+        fs.append(np.arange(len(v)).reshape(-1, 3))
+    return vs, fs
+
 
 def _standin(mark: Mark, feet: np.ndarray) -> tuple[str, np.ndarray, np.ndarray]:
     bv, bf = shape_mesh(Shape(shape="cylinder", size=(0.38, 0.38, 1.45)))
@@ -116,6 +167,9 @@ class Seen:
     scale: float | None  # figure height / frame height
     turned_deg: float  # 0 = facing the lens, 180 = back to it
     blocked_by: str | None
+    head_visible: float = 1.0  # share of the head the lens sees
+    hidden_by: str | None = None  # what covers the rest
+    covers: float = 0.0  # share of the frame the figure fills
 
     @property
     def visible(self) -> bool:
@@ -132,6 +186,11 @@ class ShotReview:
     near_m: float | None = None  # nearest thing in the middle of the frame
     seen: list[Seen] = field(default_factory=list)
     issues: list[str] = field(default_factory=list)
+    fills: dict[str, float] = field(default_factory=dict)  # share of the frame per thing
+    frame_map: list[str] = field(default_factory=list)  # the frame as text
+    legend: dict[str, str] = field(default_factory=dict)
+    depth: Any = None
+    names: Any = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -151,9 +210,15 @@ class ShotReview:
                     "figure_height_over_frame_height": s.scale and round(s.scale, 2),
                     "turned_from_lens_deg": round(s.turned_deg),
                     "blocked_by": s.blocked_by,
+                    "share_of_head_visible": round(s.head_visible, 2),
+                    "head_partly_hidden_by": s.hidden_by,
+                    "share_of_frame_filled": round(s.covers, 3),
                 }
                 for s in self.seen
             ],
+            "frame_fill": {k: round(v, 2) for k, v in list(self.fills.items())[:8]},
+            "frame_map": self.frame_map,
+            "frame_map_legend": self.legend,
             "issues": self.issues,
         }
 
@@ -249,9 +314,114 @@ class Reviewer:
                 r.issues.append(
                     f"The camera is inside {m.character_id}; move it at least 0.6 m away."
                 )
+        self._look(r, setup, eye, (fwd, right, up), tan_h, tan_v, people)
         if shot:
             self._judge(r, setup, shot, target)
+            self._judge_composition(r, shot, target)
         return r
+
+    def _look(self, r, setup, eye, basis, tan_h, tan_v, people: Tris) -> None:
+        """Fill in what the frame holds: a coarse picture of it and how much of each head shows."""
+        fwd, right, up = basis
+        xs = (np.arange(GRID_W) + 0.5) / GRID_W * 2 - 1
+        ys = 1 - (np.arange(GRID_H) + 0.5) / GRID_H * 2
+        gx, gy = np.meshgrid(xs, ys)
+        dirs = fwd + gx[..., None] * tan_h * right + gy[..., None] * tan_v * up
+        dirs = (dirs / np.linalg.norm(dirs, axis=-1, keepdims=True)).reshape(-1, 3)
+        keep = self.tris.in_view(eye, fwd, right, up, tan_h, tan_v)
+        t1, w1 = self.tris.cast_many(eye, dirs, keep)
+        t2, w2 = people.cast_many(eye, dirs)
+        names = np.array(
+            [
+                people.names[b] if tb < ta else (self.tris.names[a] if a >= 0 else "")
+                for ta, a, tb, b in zip(t1, w1, t2, w2, strict=True)
+            ]
+        )
+        r.depth = np.minimum(t1, t2).reshape(GRID_H, GRID_W)
+        r.names = names.reshape(GRID_H, GRID_W)
+        uniq, counts = np.unique(names, return_counts=True)
+        order = np.argsort(-counts)
+        r.fills = {(uniq[k] or "open sky / nothing"): float(counts[k] / len(names)) for k in order}
+        letters = iter("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+        key = {"": ".", "terrain": "_", "water": "~"}
+        for k in order:
+            if uniq[k] not in key:
+                key[uniq[k]] = next(letters, "#") if counts[k] / len(names) >= 0.01 else "#"
+        r.frame_map = ["".join(key[n] for n in row) for row in r.names]
+        r.legend = {v: (k or "open sky / nothing") for k, v in key.items() if v != "#"}
+        r.legend["#"] = "small things"
+        for s, m in zip(r.seen, setup.marks, strict=True):
+            me = f"character {m.character_id}"
+            s.covers = r.fills.get(me, 0.0)
+            head = self._world(*m.position, m.height) + [0, 0, HEAD_M]
+            rel = head - eye
+            dist = np.linalg.norm(rel)
+            side = np.cross(rel / dist, [0, 0, 1.0])
+            side /= np.linalg.norm(side) + 1e-9
+            pts = [head] + [
+                head + 0.09 * (np.cos(a) * side + np.sin(a) * np.array([0, 0, 1.0]))
+                for a in np.linspace(0, 2 * np.pi, 8, endpoint=False)
+            ]
+            d = np.array(pts) - eye
+            far = np.linalg.norm(d, axis=1)
+            d /= far[:, None]
+            ta, wa = self.tris.cast_many(eye, d)
+            others = Tris(
+                [p for p in zip(people.names, *people_parts(people), strict=True) if p[0] != me]
+            )
+            tb, wb = others.cast_many(eye, d)
+            hidden = [
+                (self.tris.names[a] if x <= y else others.names[b])
+                for x, a, y, b, f in zip(ta, wa, tb, wb, far, strict=True)
+                if min(x, y) < f - 0.2
+            ]
+            s.head_visible = 1 - len(hidden) / len(pts)
+            s.hidden_by = max(set(hidden), key=hidden.count) if hidden else None
+
+    def _judge_composition(self, r: ShotReview, shot, target: np.ndarray) -> None:
+        size = r.shot_size
+        wanted = {f"character {c}" for c in shot.character_ids}
+        subjects = [s for s in r.seen if s.character_id in shot.character_ids and s.visible]
+        near = min(r.seen, key=lambda s: s.distance_m) if r.seen else None
+        if size == "OTS" and near is not None:
+            if not 0.03 <= near.covers <= 0.45:
+                r.issues.append(
+                    f"Over-the-shoulder: {near.character_id}'s head and shoulder should fill 5 to 40% of "  # noqa: E501
+                    f"the frame at one side, but fill {near.covers:.0%}. Put the camera 0.8 to 1.2 m "  # noqa: E501
+                    "behind their head, 0.3 m to one side and 0.1 m above it."
+                )
+            subjects = [s for s in subjects if s is not near]
+        if not subjects or size not in SCALE:
+            return
+        main = min(subjects, key=lambda s: s.distance_m)
+        if size in NEEDS_FACE | {"FS"} and main.head_visible < 0.75:
+            r.issues.append(
+                f"{main.hidden_by} crosses {main.character_id}'s face (only {main.head_visible:.0%} of "  # noqa: E501
+                "the head shows). Move the camera so nothing is between the lens and the head."
+            )
+        on_face = np.linalg.norm(self._world(*main.head) - target) <= 0.8 or size != "CU"
+        if size in ("MS", "MCU", "CU") and main.screen and on_face:
+            x, y = main.screen
+            if not (0.15 <= x <= 0.85 and 0.1 <= y <= 0.55):
+                r.issues.append(
+                    f"{main.character_id}'s head is at screen {x:.2f}, {y:.2f} (0,0 is top left); keep it "  # noqa: E501
+                    "between 0.15 and 0.85 across and 0.1 and 0.55 down by aiming look_at near the head."  # noqa: E501
+                )
+        # things much nearer than the subject that take over the frame
+        skip = wanted | {"terrain", "water", ""}
+        if size == "OTS" and near is not None:
+            skip.add(f"character {near.character_id}")
+        front = (r.depth < 0.5 * main.distance_m) & ~np.isin(r.names, list(skip))
+        share = float(front.mean())
+        if share > 0.3:
+            uniq, counts = np.unique(r.names[front], return_counts=True)
+            top = ", ".join(
+                f"{uniq[k]} ({counts[k] / front.size:.0%})" for k in np.argsort(-counts)[:3]
+            )
+            r.issues.append(
+                f"The foreground crowds the frame: {share:.0%} of it is filled by things less than half "  # noqa: E501
+                f"as far as {main.character_id}: {top}. Move the camera past or away from them."
+            )
 
     def _judge(self, r: ShotReview, setup: ShotSetup, shot, target: np.ndarray) -> None:
         size, by_id = r.shot_size, {s.character_id: s for s in r.seen}
@@ -376,6 +546,14 @@ bearing is a compass direction: 0 north (+y), 90 east (+x). A character is 1.7 m
 head centre 1.57 m above their feet; head_position in the measurements is already that point, \
 so a camera at eye level to them has that z.
 
+Each failing shot also has frame_map: the frame as 32 x 18 characters, top row first, with a \
+legend saying which part or character each letter is ("." is open sky or nothing, "_" terrain, \
+"~" water). Read it as the picture: it shows what fills the frame and what sits in front of whom. \
+frame_fill gives the share of the frame each thing fills.
+
+rejected_attempts, when present, are set-ups you proposed before that measured no better, with \
+the problems they had. Do not repeat them; work out why they failed and try something different.
+
 How to fix:
 - To frame a person, set look_at to their head_position (for a full shot, about 0.9 m up their \
 body) and put the camera at the distance the problem states, on a clear line.
@@ -425,7 +603,9 @@ def _tool_config() -> dict[str, Any]:
     }
 
 
-def _failing_brief(spec: SetSpec, breakdown: Breakdown, failing: list[ShotReview]) -> str:
+def _failing_brief(
+    spec: SetSpec, breakdown: Breakdown, failing: list[ShotReview], tried: dict | None = None
+) -> str:
     shots = {s.id: s for s in breakdown.shots}
     setups = {s.shot_id: s for s in spec.shots}
     rows = []
@@ -447,6 +627,11 @@ def _failing_brief(spec: SetSpec, breakdown: Breakdown, failing: list[ShotReview
                 "measured": r.to_dict(),
             }
         )
+        if tried and tried.get(r.shot_id):
+            rows[-1]["rejected_attempts"] = [
+                {"setup": setup.model_dump(), "problems_it_had": review.issues}
+                for setup, review in tried[r.shot_id][-2:]
+            ]
     return json.dumps(rows, indent=1)
 
 
@@ -471,6 +656,7 @@ def fix_framing(
     setups = {s.shot_id: s for s in spec.shots}
     usage: dict[str, int] = {}
     rounds = 0
+    tried: dict[str, list[tuple[ShotSetup, ShotReview]]] = {}
     set_json = json.dumps(
         spec.model_dump(exclude={"shots"}, exclude_defaults=True), separators=(",", ":")
     )
@@ -488,7 +674,7 @@ def fix_framing(
         ) -> tuple[dict[str, Any], Any, str]:
             text = (
                 f"<set>\n{set_json}\n</set>\n\nThese {len(batch)} shots fail. Fix each one.\n\n"
-                f"<failing_shots>\n{_failing_brief(work, breakdown, batch)}\n</failing_shots>"
+                f"<failing_shots>\n{_failing_brief(work, breakdown, batch, tried)}\n</failing_shots>"  # noqa: E501
             )
             response = client.converse(
                 messages=[{"role": "user", "content": [{"text": text}]}],
@@ -528,6 +714,13 @@ def fix_framing(
             if len(checked.issues) < len(old.issues):
                 current[new.shot_id], setups[new.shot_id] = checked, new
                 improved += 1
+            else:
+                tried.setdefault(new.shot_id, []).append((new, checked))
+                if log:
+                    log(
+                        f"round {rounds}: {new.shot_id} attempt rejected: "
+                        + " | ".join(checked.issues)
+                    )
         if log:
             left = sum(1 for r in current.values() if r.issues)
             log(
