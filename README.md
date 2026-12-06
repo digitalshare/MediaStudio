@@ -76,3 +76,4 @@ uv run ruff check
 ## Spikes
 
 - [`spikes/splat-cycles`](spikes/splat-cycles/README.md): Gaussian splats rendered in Blender Cycles next to CG objects.
+- [`spikes/set-compare`](spikes/set-compare/README.md): one Lamp Keeper shot rendered on a modelled set and on a splat set.

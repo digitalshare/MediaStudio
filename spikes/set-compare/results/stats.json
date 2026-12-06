@@ -1,0 +1,18 @@
+{
+  "resolution": [
+    1280,
+    720
+  ],
+  "set_triangles": 278260,
+  "bake_s": 34.4,
+  "night_grade": [
+    0.1145,
+    0.2252,
+    0.3189
+  ],
+  "geo_dusk_s": 54.9,
+  "geo_night_s": 54.1,
+  "splats": 1016432,
+  "splat_dusk_s": 115.8,
+  "splat_night_s": 115.5
+}
