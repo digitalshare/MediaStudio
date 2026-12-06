@@ -4,84 +4,84 @@
  "shots": [
   {
    "shot_id": "sh_001_010",
-   "render_s": 12.3,
+   "render_s": 12.6,
    "time_of_day": "DUSK",
    "clear_m": 72.6,
    "blocked": false
   },
   {
    "shot_id": "sh_001_020",
-   "render_s": 12.5,
+   "render_s": 18.6,
    "time_of_day": "DUSK",
-   "clear_m": 5.48,
+   "clear_m": 3.55,
    "blocked": false
   },
   {
    "shot_id": "sh_001_030",
-   "render_s": 12.8,
+   "render_s": 23.4,
    "time_of_day": "DUSK",
-   "clear_m": 11.82,
+   "clear_m": 2.23,
    "blocked": false
   },
   {
    "shot_id": "sh_001_040",
-   "render_s": 15.6,
+   "render_s": 18.2,
    "time_of_day": "DUSK",
-   "clear_m": 14.91,
+   "clear_m": 14.44,
    "blocked": false
   },
   {
    "shot_id": "sh_001_050",
-   "render_s": 21.2,
+   "render_s": 18.9,
    "time_of_day": "DUSK",
-   "clear_m": 2.72,
+   "clear_m": 3.08,
    "blocked": false
   },
   {
    "shot_id": "sh_001_060",
-   "render_s": 14.4,
+   "render_s": 16.4,
    "time_of_day": "DUSK",
    "clear_m": 1000.0,
    "blocked": false
   },
   {
    "shot_id": "sh_003_010",
-   "render_s": 11.3,
+   "render_s": 13.6,
    "time_of_day": "DAWN",
    "clear_m": 69.86,
    "blocked": false
   },
   {
    "shot_id": "sh_003_020",
-   "render_s": 7.3,
+   "render_s": 7.7,
    "time_of_day": "DAWN",
    "clear_m": 26.25,
    "blocked": false
   },
   {
    "shot_id": "sh_003_030",
-   "render_s": 12.8,
+   "render_s": 18.1,
    "time_of_day": "DAWN",
-   "clear_m": 5.36,
+   "clear_m": 3.35,
    "blocked": false
   },
   {
    "shot_id": "sh_003_040",
-   "render_s": 17.6,
+   "render_s": 20.9,
    "time_of_day": "DAWN",
    "clear_m": 1.58,
    "blocked": false
   },
   {
    "shot_id": "sh_003_050",
-   "render_s": 13.5,
+   "render_s": 15.4,
    "time_of_day": "DAWN",
    "clear_m": 5.61,
    "blocked": false
   },
   {
    "shot_id": "sh_003_060",
-   "render_s": 26.2,
+   "render_s": 30.1,
    "time_of_day": "DAWN",
    "clear_m": 1.16,
    "blocked": false

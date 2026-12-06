@@ -70,6 +70,20 @@ uv run python -m mediastudio.sets samples/the_lamp_keeper.breakdown.json \
     --script samples/the_lamp_keeper.fountain -o samples/sets
 ```
 
+The model cannot look at pictures, so a framing pass stands in for its eyes. For every shot it
+measures from the built geometry whether each character is in frame, how large, seen from the
+front or the back, and what is between them and the lens. Shots that break the rules for their
+shot size go back to the model with those numbers, three at a time, for up to three rounds; a new
+set-up is kept only if it has fewer problems. It runs as part of the command above, or alone:
+
+```bash
+uv run python -m mediastudio.sets.framing samples/sets/loc_saltmarsh_headland.set.json \
+    --breakdown samples/the_lamp_keeper.breakdown.json          # report only; add --fix to repair
+```
+
+On the sample script 14 of 26 shots failed at first and none after repair. The rules check
+framing, not taste: a shot that passes can still be a dull or cluttered composition.
+
 A second step builds the set in Blender, saves a `.blend`, renders a preview of every shot and
 marks shots whose camera is blocked. It needs Blender's Python module, which needs Python 3.11:
 

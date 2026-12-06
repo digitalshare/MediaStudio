@@ -107,3 +107,124 @@ def test_wrong_interior_flag_and_unbuilt_prop_are_rejected(breakdown, headland):
 def test_running_out_of_tokens_is_an_error(breakdown, headland):
     with pytest.raises(SetError, match="output tokens"):
         design_set(breakdown, HEADLAND, client=FakeClient([response(headland, stop="max_tokens")]))
+
+
+# ---- framing ----
+
+from mediastudio.sets import framing  # noqa: E402
+from mediastudio.sets.schema import ShotSetup  # noqa: E402
+
+ROOM = {
+    "location_id": "loc_room",
+    "name": "ROOM",
+    "interior": True,
+    "summary": "An empty floor with one pillar.",
+    "elements": [
+        {
+            "kind": "part",
+            "id": "floor",
+            "name": "floor",
+            "position": [0, 0, -0.1],
+            "shape": "box",
+            "size": [20, 20, 0.1],
+        },
+        {
+            "kind": "part",
+            "id": "pillar",
+            "name": "pillar",
+            "position": [0, -2, 0],
+            "shape": "box",
+            "size": [1, 1, 3],
+        },
+    ],
+    "shots": [],
+}
+
+
+def room_review(size: str, camera: dict, marks: list[dict], chars=("char_a",)):
+    spec = SetSpec.model_validate(ROOM)
+    reviewer = framing.Reviewer(spec)
+    shot = type("Shot", (), {"shot_size": size, "character_ids": list(chars)})()
+    reviewer.shots = {"s1": shot}
+    return reviewer.review(
+        ShotSetup.model_validate({"shot_id": "s1", "camera": camera, "marks": marks})
+    )
+
+
+A = {"character_id": "char_a", "position": [0, 0], "facing_deg": 90}
+
+
+def test_ray_hits_the_nearest_named_part():
+    reviewer = framing.Reviewer(SetSpec.model_validate(ROOM))
+    t, name = reviewer.tris.cast(np.array([0, -8, 1.0]), np.array([0, 1.0, 0]))
+    assert name == "pillar" and t == pytest.approx(5.5, abs=0.01)
+
+
+def test_good_medium_shot_passes():
+    r = room_review("MS", {"position": [2.3, 0, 1.57], "look_at": [0, 0, 1.57], "lens_mm": 50}, [A])
+    assert r.issues == []
+    assert r.seen[0].visible and r.seen[0].turned_deg < 5
+    assert r.seen[0].scale == pytest.approx(1.7 * 50 / (20.25 * 2.3), rel=0.01)
+
+
+def test_too_far_is_reported_with_the_distance_to_use():
+    r = room_review("MCU", {"position": [9, 0, 1.57], "look_at": [0, 0, 1.57], "lens_mm": 50}, [A])
+    assert len(r.issues) == 1 and "too small" in r.issues[0] and "about" in r.issues[0]
+
+
+def test_back_of_head_is_reported():
+    r = room_review(
+        "MS", {"position": [-2.3, 0, 1.57], "look_at": [0, 0, 1.57], "lens_mm": 50}, [A]
+    )
+    assert any("back of" in i for i in r.issues)
+
+
+def test_part_between_lens_and_head_is_named():
+    r = room_review("WS", {"position": [0, -8, 1.57], "look_at": [0, 0, 1.57], "lens_mm": 24}, [A])
+    assert r.seen[0].blocked_by == "pillar" and any("pillar" in i for i in r.issues)
+
+
+def test_head_out_of_frame_and_blocked_lens():
+    r = room_review(
+        "MS", {"position": [2.3, 0, 1.57], "look_at": [2.3, 9, 1.57], "lens_mm": 50}, [A]
+    )
+    assert any("out of frame" in i for i in r.issues)
+    r = room_review("WS", {"position": [0, -2.8, 1], "look_at": [0, 0, 1], "lens_mm": 24}, [A])
+    assert any("blocked" in i for i in r.issues)
+
+
+def test_sample_sets_have_no_framing_problems(breakdown):
+    for name in (HEADLAND, "loc_lighthouse_lantern_room"):
+        spec = SetSpec.model_validate_json((SAMPLES / "sets" / f"{name}.set.json").read_text())
+        assert [r.shot_id for r in framing.review_set(spec, breakdown) if r.issues] == []
+
+
+def test_fix_loop_keeps_only_improvements(breakdown, headland):
+    spec = SetSpec.model_validate(headland)
+    good = {s.shot_id: s.model_dump() for s in spec.shots}
+    bad = copy.deepcopy(headland)
+    broken = ["sh_001_020", "sh_001_050"]
+    index = {s["shot_id"]: k for k, s in enumerate(bad["shots"])}
+    for i in broken:
+        cam = bad["shots"][index[i]]["camera"]
+        cam["look_at"] = [cam["position"][0], cam["position"][1], 500]
+
+    def answer(shots, stop="tool_use"):
+        tool = {"toolUse": {"toolUseId": "t", "name": framing.TOOL_NAME, "input": {"shots": shots}}}
+        return {
+            "output": {"message": {"content": [tool]}},
+            "stopReason": stop,
+            "usage": {"totalTokens": 7},
+        }
+
+    # round 1 fixes one shot and returns the other unchanged; round 2 fixes the other
+    client = FakeClient(
+        [answer([good[broken[0]], bad["shots"][index[broken[1]]]]), answer([good[broken[1]]])]
+    )
+    result = framing.fix_framing(SetSpec.model_validate(bad), breakdown, client=client)
+    assert sum(bool(r.issues) for r in result.before) == 2
+    assert not any(r.issues for r in result.after)
+    assert result.rounds == 2 and result.usage["totalTokens"] == 14
+    assert result.spec.model_dump()["shots"] == spec.model_dump()["shots"]
+    sent = client.calls[1]["messages"][0]["content"][0]["text"]
+    assert broken[1] in sent and f'"id": "{broken[0]}"' not in sent

@@ -4,100 +4,100 @@
  "shots": [
   {
    "shot_id": "sh_002_010",
-   "render_s": 12.8,
+   "render_s": 27.8,
    "time_of_day": "NIGHT",
    "clear_m": 2.67,
    "blocked": false
   },
   {
    "shot_id": "sh_002_020",
-   "render_s": 11.6,
+   "render_s": 25.7,
    "time_of_day": "NIGHT",
    "clear_m": 1.95,
    "blocked": false
   },
   {
    "shot_id": "sh_002_030",
-   "render_s": 11.0,
+   "render_s": 25.4,
    "time_of_day": "NIGHT",
    "clear_m": 2.33,
    "blocked": false
   },
   {
    "shot_id": "sh_002_040",
-   "render_s": 12.6,
+   "render_s": 26.3,
    "time_of_day": "NIGHT",
-   "clear_m": 1.32,
+   "clear_m": 2.02,
    "blocked": false
   },
   {
    "shot_id": "sh_002_050",
-   "render_s": 12.0,
+   "render_s": 26.1,
    "time_of_day": "NIGHT",
    "clear_m": 1.57,
    "blocked": false
   },
   {
    "shot_id": "sh_002_060",
-   "render_s": 11.1,
+   "render_s": 25.0,
    "time_of_day": "NIGHT",
-   "clear_m": 2.42,
+   "clear_m": 2.27,
    "blocked": false
   },
   {
    "shot_id": "sh_002_070",
-   "render_s": 13.7,
+   "render_s": 24.3,
    "time_of_day": "NIGHT",
-   "clear_m": 1.2,
+   "clear_m": 1.19,
    "blocked": false
   },
   {
    "shot_id": "sh_002_080",
-   "render_s": 20.9,
+   "render_s": 32.9,
    "time_of_day": "NIGHT",
-   "clear_m": 0.35,
-   "blocked": true
+   "clear_m": 1.91,
+   "blocked": false
   },
   {
    "shot_id": "sh_002_090",
-   "render_s": 16.7,
+   "render_s": 12.4,
    "time_of_day": "NIGHT",
-   "clear_m": 1.17,
+   "clear_m": 1.15,
    "blocked": false
   },
   {
    "shot_id": "sh_002_100",
-   "render_s": 11.0,
+   "render_s": 12.8,
    "time_of_day": "NIGHT",
-   "clear_m": 1.47,
+   "clear_m": 0.87,
    "blocked": false
   },
   {
    "shot_id": "sh_002_110",
-   "render_s": 12.8,
+   "render_s": 13.9,
    "time_of_day": "NIGHT",
    "clear_m": 7.18,
    "blocked": false
   },
   {
    "shot_id": "sh_002_120",
-   "render_s": 11.4,
+   "render_s": 12.4,
    "time_of_day": "NIGHT",
-   "clear_m": 2.2,
+   "clear_m": 1.66,
    "blocked": false
   },
   {
    "shot_id": "sh_002_130",
-   "render_s": 12.4,
+   "render_s": 13.5,
    "time_of_day": "NIGHT",
    "clear_m": 1.7,
    "blocked": false
   },
   {
    "shot_id": "sh_002_140",
-   "render_s": 13.1,
+   "render_s": 17.6,
    "time_of_day": "NIGHT",
-   "clear_m": 2.59,
+   "clear_m": 2.42,
    "blocked": false
   }
  ]
