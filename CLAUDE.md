@@ -16,12 +16,12 @@ Databricks as the data layer and sponsor, Omnigent as the agent meta-harness, Pe
 
 ## Known working endpoints
 
-- Bedrock Claude: BLOCKED for this account until the Anthropic use-case form is submitted in the Bedrock
-  console (Model catalog -> a Claude model -> Request access). Every Claude model returns
-  "Model use case details have not been submitted for this account". The calls worked briefly on
-  2026-12-05 and then stopped. Intended default once unblocked: `us.anthropic.claude-sonnet-4-6`.
-- Bedrock Amazon (callable today): `us.amazon.ergo-1.0` (reasoning, open weights; use for the script
-  breakdown until Claude is unblocked), `us.amazon.nova-2-lite-v1:0`.
+- Project model: Amazon Ergo on Bedrock, `us.amazon.ergo-1.0` (the owner chose Ergo over Claude on
+  2026-12-06). It reasons before answering, so give it a generous `maxTokens`. Use it for all
+  model calls unless the owner says otherwise. `us.amazon.nova-2-lite-v1:0` also works but merged
+  scenes in breakdown tests.
+- Bedrock Claude models are not available to this account (the Anthropic use-case form has not been
+  submitted). Do not depend on them.
 - EC2 GPU quota (G and VT instances) is 0; an increase to 8 vCPUs was requested on 2026-12-05.
 - S3 artifacts bucket: `mediastudio-artifacts-572396339554-us-east-1`.
 - Databricks workspace `https://dbc-e3d2de81-e6ff.cloud.databricks.com`, SQL warehouse `b97ea276d344ab7d`

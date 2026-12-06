@@ -33,7 +33,7 @@ uv sync
 
 ## Run the breakdown
 
-The breakdown calls Claude on Amazon Bedrock (Converse API, `us-east-1`) with the AWS CLI
+The breakdown calls Amazon Ergo on Amazon Bedrock (Converse API, `us-east-1`) with the AWS CLI
 profile `media`. See `CLAUDE.md` for the account rules.
 
 ```
@@ -44,7 +44,7 @@ It prints the counts and the token usage, and writes the JSON.
 
 | Setting | Default | Override |
 | --- | --- | --- |
-| Model | `us.anthropic.claude-sonnet-4-6` | `--model` or `MEDIASTUDIO_MODEL` |
+| Model | `us.amazon.ergo-1.0` | `--model` or `MEDIASTUDIO_MODEL` |
 | AWS profile | `media` | `MEDIASTUDIO_AWS_PROFILE` |
 | Output token cap | 16000 | `--max-tokens` |
 
