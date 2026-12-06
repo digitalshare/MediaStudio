@@ -72,3 +72,7 @@ uv run pytest            # unit tests, no AWS
 uv run pytest -m live    # one real Bedrock call on the sample script
 uv run ruff check
 ```
+
+## Spikes
+
+- [`spikes/splat-cycles`](spikes/splat-cycles/README.md): Gaussian splats rendered in Blender Cycles next to CG objects.

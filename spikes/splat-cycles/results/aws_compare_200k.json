@@ -1,0 +1,14 @@
+{
+  "splats": 200000,
+  "resolution": [
+    768,
+    768
+  ],
+  "samples": 16,
+  "reference_linear_s": 10.8,
+  "cycles_linear_s": 1667.1,
+  "psnr_linear_db": 19.33,
+  "reference_raw_s": 10.9,
+  "cycles_raw_s": 1701.2,
+  "psnr_raw_db": 19.11
+}
