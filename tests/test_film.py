@@ -150,3 +150,10 @@ def test_critic_answer_parsing():
     }
     bad = parse("I cannot tell.")
     assert bad["score"] == 0.0 and not bad["people_ok"]
+
+
+def test_avoid_list_never_removes_the_cast():
+    from mediastudio.film.look import without_people
+
+    got = without_people("city, extra people, crowds, street lamps, a second woman, cars")
+    assert got == "city, street lamps, cars"

@@ -33,6 +33,18 @@ def emphasise_people(prompt: str, weight: float = 1.5) -> str:
     return PEOPLE.sub(rf"(\1:{weight})", prompt)
 
 
+PEOPLE_WORDS = re.compile(
+    r"\b(people|person|persons|crowds?|figures?|humans?|men|women|man|woman)\b", re.I
+)
+
+
+def without_people(avoid: str) -> str:
+    """Drop avoid-list terms about people: in a negative prompt they remove the cast too."""
+    return ", ".join(
+        t.strip() for t in avoid.split(",") if t.strip() and not PEOPLE_WORDS.search(t)
+    )
+
+
 def _png_b64(path: Path, size=(1280, 720)) -> str:
     from PIL import Image
 

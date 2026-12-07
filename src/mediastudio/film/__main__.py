@@ -138,7 +138,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if "looks" in stages:
         from .critic import Critic
-        from .look import Looker
+        from .look import Looker, without_people
 
         looker = Looker()
         critic = Critic() if a.candidates > 1 else None
@@ -148,8 +148,9 @@ def main(argv: list[str] | None = None) -> int:
             seed = zlib.crc32(s.scene_id.encode()) % 4_000_000_000
             first, last = looks / f"{s.id}_0.jpg", looks / f"{s.id}_1.jpg"
             scene = manifest.get("scenes", {}).get(s.scene_id, {})
-            prompt = f"{scene.get('setting', '')} {rec['image_prompt']}".strip()
-            avoid = scene.get("avoid", "")
+            # the image model weights the start of a prompt: people first, then where we are
+            prompt = f"{rec['image_prompt']} {scene.get('setting', '')}".strip()
+            avoid = without_people(scene.get("avoid", ""))
             if not first.exists():
                 people = [
                     f"{c.name.title()}: {c.description}"

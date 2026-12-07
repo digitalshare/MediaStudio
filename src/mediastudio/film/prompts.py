@@ -48,7 +48,7 @@ light streaks becomes a city street).
 
 avoid: a comma-separated list of things the image model might wrongly invent in this scene \
 (for a remote headland: city, town, buildings, pavement, street lamps, cars). Never list \
-anything the scene needs."""
+anything the scene needs, and never people or crowds: that removes the cast as well."""
 
 
 class ShotPrompt(BaseModel):
