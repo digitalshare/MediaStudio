@@ -17,6 +17,7 @@ shot tied to the script lines it came from.
 ```
 src/mediastudio/breakdown/   script breakdown (schema, screenplay parser, Bedrock client, CLI)
 src/mediastudio/sets/        set designer (schema, geometry, model call, Blender builder)
+src/mediastudio/film/        key frames, prompts, look frames, clips and the cut
 samples/                     sample screenplay, its breakdown and its sets
 tests/                       unit tests (no AWS) and one live Bedrock test
 web/index.html               static viewer: script on the left, scenes and shots on the right
@@ -100,6 +101,29 @@ PYTHONPATH=src .venv-blender/bin/python -m mediastudio.sets.blender \
 
 `samples/sets/` holds the two sets Amazon Ergo designed for the sample script and their preview
 sheets. Each took one model call of about 90 seconds and 35,000 to 45,000 output tokens.
+
+## Make the film
+
+`mediastudio.film` takes the breakdown and its built sets to a cut film, in five resumable stages:
+
+1. **keys**: render each shot's first frame from its 3D set, and its last frame when the camera
+   moves (the breakdown's camera move, such as "Slow push in", becomes a camera path).
+2. **prompts**: the framing measurements are turned into staging lines ("Mara: right of frame, in
+   the foreground, with her back to the camera") and the model writes, per scene, an image prompt
+   and a motion prompt for every shot.
+3. **looks**: Stability control-structure on Bedrock repaints each key frame as a film still.
+   Each scene's prompts open with a plain "where we are" sentence and carry a list of things to
+   avoid (without them the lantern room became a city street). Up to three candidates are made
+   per shot and a vision model (Kimi K3.1 on Bedrock) scores each against the shot's staging;
+   the best is kept. A moving shot's last frame is matched to its first with style transfer.
+4. **clips**: Luma Ray 2 on Bedrock animates each still, from its first and last frame.
+5. **cut**: ffmpeg trims every clip to its shot length and joins them after a title card.
+
+```bash
+MEDIASTUDIO_BLENDER_PYTHON=.venv-blender/bin/python uv run python -m mediastudio.film \
+    samples/the_lamp_keeper.breakdown.json --script samples/the_lamp_keeper.fountain \
+    --sets samples/sets -o out/film --upload
+```
 
 ## View a breakdown
 

@@ -30,6 +30,8 @@ Databricks as the data layer and sponsor, Omnigent as the agent meta-harness, Pe
   `mediastudio-video-572396339554-us-west-2` (stack `mediastudio-video`, `infra/video-bucket.yaml`).
 - Vision models that worked on previs frames: `us.moonshotai.kimi-k3.1`, `qwen.qwen3-vl-235b-a22b`,
   `us.amazon.nova-2-lite-v1:0`. OpenAI and GLM models are listed but not enabled for the account.
+- Film pipeline (`python -m mediastudio.film`): Stability on Bedrock throttles at 4 parallel
+  requests (use 2); Kimi K3.1 is the frame critic (about 3 s per frame).
 - S3 artifacts bucket: `mediastudio-artifacts-572396339554-us-east-1`.
 - Databricks workspace `https://dbc-e3d2de81-e6ff.cloud.databricks.com`, SQL warehouse `b97ea276d344ab7d`
   (token injected by the environment's network proxy; no env var holds it).

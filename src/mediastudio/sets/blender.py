@@ -21,6 +21,7 @@ from mathutils import Matrix, Vector
 from ..breakdown.schema import Breakdown
 from .geometry import Mesh, bounds, build_meshes
 from .schema import SetSpec
+from .sheet import contact_sheet
 
 # sky horizon / zenith colour, sky strength, key light colour, strength and direction it comes from
 LIGHTING = {
@@ -267,6 +268,8 @@ def build(spec: SetSpec, breakdown: Breakdown | None = None):
             {
                 "shot_id": setup.shot_id,
                 "camera": cam,
+                "eye": eye,
+                "target": tgt,
                 "people": people,
                 "time_of_day": tod,
                 "shot": shot,
@@ -294,24 +297,6 @@ def render(scene, path, res, samples):
     t = time.time()
     bpy.ops.render.render(write_still=True)
     return round(time.time() - t, 1)
-
-
-def contact_sheet(rows, out_path, res, columns=4):
-    from PIL import Image, ImageDraw, ImageFont
-
-    w, h = res
-    font = ImageFont.load_default(size=max(14, h // 16))
-    n = len(rows)
-    sheet = Image.new(
-        "RGB", (w * min(columns, n), h * ((n + columns - 1) // columns)), (12, 12, 14)
-    )
-    for k, (path, label) in enumerate(rows):
-        im = Image.open(path).convert("RGB")
-        d = ImageDraw.Draw(im)
-        d.rectangle([0, 0, d.textlength(label, font=font) + 16, font.size + 12], fill=(0, 0, 0))
-        d.text((8, 5), label, fill=(255, 255, 255), font=font)
-        sheet.paste(im, ((k % columns) * w, (k // columns) * h))
-    sheet.save(out_path, quality=90)
 
 
 def main(argv: list[str] | None = None) -> int:
