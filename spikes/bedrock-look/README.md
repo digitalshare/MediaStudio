@@ -54,3 +54,22 @@ Pegasus 1.5), and search over generated assets (Nova multimodal embeddings).
 `look.py` styles frames, `luma.py` and `luma2.py` start video jobs with one or two keyframes,
 `twoframes.py` renders two points on a shot's camera path (needs the Blender environment),
 `critic.py` asks vision models about a frame. All use the `media` profile.
+
+## Follow-up 2026-12-07: what made look frames work for all 26 shots
+
+Each change was measured with the vision critic (Kimi K3.1 scores each frame 0 to 10 against the
+shot's description and staging), on the whole film or on the shots that failed.
+
+| Change | Effect |
+|---|---|
+| Style transfer from one look reference per location | Rejected: faces became lamps; the style image wins over the people |
+| Control structure with Ergo's per-shot prompts | People appear and match across shots, but half the lantern room shots became city streets (the previs glass reads as town windows) |
+| Staging lines from the framing measurements ("Mara: right, foreground, back to camera") | Prompts say who is where; the image model follows them only loosely |
+| A "where we are" sentence first, plus an avoid list | Every shot in the right place, but people vanished from 8 shots (critic mean 3.8) |
+| Stronger or weaker layout hold (`control_strength` 0.3 to 0.85) | No effect on the missing people |
+| People first, setting last; no people-words in the avoid list ("extra people" removed the cast) | People back (critic mean 5.9); some places slip again |
+| Ages shown as visible features plus prompt weighting `(phrase:1.5)` | Mara reads as 60s instead of 40s |
+| Best of three candidates by critic score | Picks the right frame when one exists; cannot fix a systematic prompt fault |
+
+Still wrong: two-person staging (over-the-shoulder) is rarely right, three lantern room shots sit
+on a street, and props in the action (the notice, the wrench) are usually missing.
