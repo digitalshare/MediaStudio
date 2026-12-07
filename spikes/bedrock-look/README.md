@@ -73,3 +73,14 @@ shot's description and staging), on the whole film or on the shots that failed.
 
 Still wrong: two-person staging (over-the-shoulder) is rarely right, three lantern room shots sit
 on a street, and props in the action (the notice, the wrench) are usually missing.
+
+## First rough film (2026-12-07)
+
+`python -m mediastudio.film ... --stages clips,cut --upload`: 26 Luma clips, rendered one at a time
+(102 to 194 s each, 56 minutes in all), cut to 124 s at 1280x720, 24 fps. Uploaded to
+`s3://mediastudio-artifacts-572396339554-us-east-1/film/20261207-033738/film.mp4`.
+Strong: atmosphere, light and palette per location; the headland and lantern room read as places;
+camera moves follow the previs. Weak: the cast drifts between shots (Mara's age and hair, the
+young man's wardrobe), because each shot is generated on its own with no identity reference; a few
+shots still land on a town street; scale slips (the lighthouse becomes a hand lantern in the
+last shot).
