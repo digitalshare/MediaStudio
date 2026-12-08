@@ -149,3 +149,34 @@ For the other 6 the retry was no better. Lessons:
 
 Sound: Transcribe heard all 8 lines (0.8 to 1.0). Finish: MediaConvert 72 s, -17.2 LUFS,
 -1.1 dBTP.
+
+### Tobin's coat and the drifted clips (same run, second pass)
+
+The young man's coat changed between shots: a beige trench, and in the lantern room a naval
+uniform with brass buttons and gold braid. Three causes, all fixed:
+
+- "Navy serge jacket" in his costume reads as a ship's uniform to the image model. Costumes
+  are now written in plain civilian words (the cast writer is told so).
+- The costume was per scene, but he takes his coat off partway through scene 2. An outfit can
+  now start at a shot (`from_shot`).
+- The critic judged wardrobe against the portrait, not against what the shot calls for. It now
+  gets the shot's outfit; scored that way his old lantern-room frames got 0 to 4.
+
+13 of his 15 shots were remade (`--redo`). His wardrobe score on those went from 0 to 4 to
+3 to 10 (sh_002_120 2 to 10, sh_002_130 0 to 9, sh_002_140 4 to 10).
+
+Clips: every motion prompt now starts with the scene's place phrase, and 15 clips were rendered
+again (`--redo-clips` for Mara's two). Over all 22 clips with people, the clip's last frame:
+
+| Clip last frame | Before | After |
+|---|---|---|
+| Right kind of place | 16 / 22 | 21 / 22 |
+| Face (0 to 10) | 4.9 | 5.4 |
+| Wardrobe (0 to 10) | 4.9 | 6.2 |
+
+12 of the 15 still drifted on the first render and were rendered again. The second attempt was
+kept in 7 (sh_002_120 from 3.5 to 8.5, sh_002_130 from 4.0 to 9.0).
+
+Not fixed: still shot fit fell from 6.0 to 5.6. sh_001_040 and sh_002_040 still lose Tobin.
+sh_002_120 paints him twice, and sh_002_140 ends on the gears without either person. Both
+people are hard for one prompt: the model keeps the one it reads first.
