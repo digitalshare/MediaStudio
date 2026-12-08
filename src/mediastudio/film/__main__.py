@@ -305,7 +305,15 @@ def main(argv: list[str] | None = None) -> int:
                 {"file": image.name, "added": fixed, "before": best[1]["score"], **verdict}
             )
             log(f"looks: {s.id} painted in {fixed}: {best[1]['score']} -> {verdict['score']}")
-            return (image, verdict) if verdict["score"] > best[1]["score"] else best
+            better = verdict["score"] > best[1]["score"]
+            if len(s.character_ids) > 1:
+                # the portrait match cannot see who stands where (the image model often paints
+                # one person in the other's place); the staging score can
+                better = better or (
+                    verdict.get("shot_score", 0) > best[1].get("shot_score", 0)
+                    and verdict["score"] >= best[1]["score"] - 1
+                )
+            return (image, verdict) if better else best
 
         def one(s):
             rec = manifest["shots"][s.id]
