@@ -172,3 +172,33 @@ def test_clip_rank_prefers_the_right_place_over_a_closer_face():
     right_place = {"place_ok": True, "likeness": 3.0}
     assert clip_rank(right_place) > clip_rank(wrong_place)
     assert clip_rank({"place_ok": True, "likeness": 4.0}) > clip_rank(right_place)
+
+
+def test_outfit_changes_from_a_shot_within_the_scene():
+    from mediastudio.film.cast import Character
+
+    c = Character(
+        character_id="char_tobin",
+        token="TOBIN",
+        name="Tobin",
+        face="A 26-year-old man with short black hair and a notched eyebrow.",
+        brief="a 26-year-old man with short black hair",
+        short="the young man",
+        wardrobe=[
+            {
+                "scene_id": "sc_002",
+                "wardrobe": "A grey wool overcoat, open.",
+                "short": "a grey coat",
+            },
+            {
+                "scene_id": "sc_002",
+                "from_shot": "sh_002_120",
+                "wardrobe": "A white shirt with rolled sleeves.",
+                "short": "a white shirt",
+            },
+        ],
+    )
+    assert c.in_shot("sc_002", "sh_002_110").endswith("in a grey coat")
+    assert c.in_shot("sc_002", "sh_002_120").endswith("in a white shirt")
+    assert c.in_shot("sc_002", "sh_002_140").endswith("in a white shirt")
+    assert c.in_shot("sc_002").endswith("in a grey coat")  # no shot: the scene's first outfit

@@ -42,6 +42,14 @@ colour and material, the same garments in every scene unless the script changes 
 the script's details (an oilskin jacket stays an oilskin jacket). With it, "short": the outer \
 garment in 3 to 8 words, for example "a long dark brown oilskin jacket".
 
+Name garments in plain civilian words. Image models read some words as costume: "navy", \
+"serge", "brass buttons", "naval" or "officer" paint a ship's uniform with gold braid, so use \
+them only for a character who wears a uniform.
+
+If a character changes clothes during a scene (takes a coat off, puts one on), give that \
+scene two outfits: the first as before, and a second with "from_shot" set to the id of the \
+first shot that shows the change. Leave from_shot empty otherwise.
+
 token: the character's name in capitals, letters only."""
 
 
@@ -49,6 +57,9 @@ class Outfit(BaseModel):
     scene_id: str
     wardrobe: str = Field(min_length=10, max_length=300)
     short: str = Field(default="", max_length=80)
+    from_shot: str = Field(
+        default="", description="first shot of the scene in this outfit; empty from the start"
+    )
 
 
 class Character(BaseModel):
@@ -61,29 +72,31 @@ class Character(BaseModel):
     wardrobe: list[Outfit]
     portrait: str | None = None
 
-    def outfit(self, scene_id: str | None) -> str:
-        for o in self.wardrobe:
-            if o.scene_id == scene_id:
-                return o.wardrobe
-        return self.wardrobe[0].wardrobe if self.wardrobe else ""
+    def outfit(self, scene_id: str | None, shot_id: str = "") -> str:
+        o = self._outfit(scene_id, shot_id)
+        return o.wardrobe if o else ""
 
-    def _outfit(self, scene_id: str | None) -> Outfit | None:
-        return next((o for o in self.wardrobe if o.scene_id == scene_id), None) or (
-            self.wardrobe[0] if self.wardrobe else None
-        )
+    def _outfit(self, scene_id: str | None, shot_id: str = "") -> Outfit | None:
+        """The outfit worn in this scene and shot. Shot ids sort in film order, so the outfit
+        with the latest ``from_shot`` not after ``shot_id`` is the one worn."""
+        here = [o for o in self.wardrobe if o.scene_id == scene_id]
+        if not here:
+            return self.wardrobe[0] if self.wardrobe else None
+        started = [o for o in here if not o.from_shot or (shot_id and o.from_shot <= shot_id)]
+        return max(started or here[:1], key=lambda o: o.from_shot)
 
-    def in_shot(self, scene_id: str | None) -> str:
+    def in_shot(self, scene_id: str | None, shot_id: str = "") -> str:
         """The few words a shot prompt gets: who they are and their outer garment."""
-        o = self._outfit(scene_id)
+        o = self._outfit(scene_id, shot_id)
         if not self.brief:
-            return self.describe(scene_id)
+            return self.describe(scene_id, shot_id)
         return (
             f"{self.brief.rstrip('. ')}, in {o.short.rstrip('. ')}" if o and o.short else self.brief
         )
 
-    def describe(self, scene_id: str | None) -> str:
+    def describe(self, scene_id: str | None, shot_id: str = "") -> str:
         """The full description, for portraits and the critic."""
-        wear = self.outfit(scene_id)
+        wear = self.outfit(scene_id, shot_id)
         if not wear:
             return self.face
         return f"{self.face.rstrip('. ')}, wearing {wear[0].lower()}{wear[1:].rstrip('. ')}"
@@ -105,7 +118,12 @@ TOKEN = re.compile(r"\[([A-Z]+)\]")
 
 
 def image_prompt(
-    prompt: str, cast: Cast, scene_id: str, place: str = "", time_of_day: str = ""
+    prompt: str,
+    cast: Cast,
+    scene_id: str,
+    place: str = "",
+    time_of_day: str = "",
+    shot_id: str = "",
 ) -> str:
     """Put the weighted place (and time of day) first, then the prompt with each token
     replaced by the character's brief, weighted.
@@ -117,7 +135,7 @@ def image_prompt(
 
     def sub(m: re.Match) -> str:
         c = chars.get(m.group(1))
-        return f"({c.in_shot(scene_id)}:{PERSON_WEIGHT})" if c else m.group(0)
+        return f"({c.in_shot(scene_id, shot_id)}:{PERSON_WEIGHT})" if c else m.group(0)
 
     body = TOKEN.sub(sub, prompt)
     if not place:
@@ -146,6 +164,10 @@ def brief(breakdown: Breakdown, script: str | None) -> dict[str, Any]:
                 "characters": s.character_ids,
             }
             for s in breakdown.scenes
+        ],
+        "shots": [
+            {"id": s.id, "scene_id": s.scene_id, "description": s.description}
+            for s in breakdown.shots
         ],
     }
 

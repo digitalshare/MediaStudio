@@ -36,8 +36,10 @@ Reference portraits of the cast come first, one image each:
 
 The last image is a frame from the film. For each listed person who appears in it, compare \
 them with their portrait. Score the face (features, apparent age, hair colour and style) and \
-the wardrobe (the same garments and colours) separately; a person who is missing, unrecognisable \
-or has their face hidden scores 0 for face. Then judge only the kind of place, not its details: \
+the wardrobe separately. Judge the wardrobe against the clothes listed for them in this shot, \
+not against the portrait: costumes change between scenes. A uniform, gold braid or brass \
+buttons that are not listed are wrong. A person who is missing, unrecognisable or has their \
+face hidden scores 0 for face. Then judge only the kind of place, not its details: \
 is the frame plausibly set here? {setting} (A town street, a house interior or a city is wrong \
 for a remote lighthouse.)
 Answer with JSON only:
@@ -95,14 +97,15 @@ class Critic:
     def identity(self, image: Path, portraits: dict[str, tuple[Path, str]], setting: str) -> dict:
         """Compare the people in ``image`` with their reference portraits, and check the place.
 
-        ``portraits`` maps a label (for example "Mara") to (portrait path, short description)."""
+        ``portraits`` maps a label (for example "Mara") to (portrait path, what they wear in this
+        shot)."""
         content = []
         lines = []
         for k, (name, (path, desc)) in enumerate(portraits.items(), 1):
             content.append(
                 {"image": {"format": "jpeg", "source": {"bytes": _jpeg(path, (512, 512))}}}
             )
-            lines.append(f"Image {k}: {name}, {desc}")
+            lines.append(f"Image {k}: {name}, wearing in this shot: {desc}")
         content.append({"image": {"format": "jpeg", "source": {"bytes": _jpeg(image, (960, 540))}}})
         content.append(
             {

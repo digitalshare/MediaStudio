@@ -80,6 +80,8 @@ def main(argv: list[str] | None = None) -> int:
         type=float,
         help="first discard the look frames and clips of shots whose score is below this",
     )
+    ap.add_argument("--redo", help="comma-separated shots whose look frames and clips are remade")
+    ap.add_argument("--redo-clips", help="comma-separated shots whose clips are rendered again")
     ap.add_argument("--good-enough", type=float, default=8.0, help="critic score that stops trying")
     ap.add_argument("--upload", action="store_true", help="copy the film to the artifacts bucket")
     ap.add_argument(
@@ -226,21 +228,36 @@ def main(argv: list[str] | None = None) -> int:
                 )
         save()
 
-    if a.redo_below is not None:
-        for s in shots:
-            rec = manifest["shots"][s.id]
-            score = rec.get("critic", {}).get("score")
-            if score is None or score >= a.redo_below:
-                continue
-            for d, pattern in ((looks, f"{s.id}_*.jpg"), (clips, f"{s.id}.mp4")):
-                (d / "old").mkdir(exist_ok=True)
-                for f in d.glob(pattern):
-                    f.replace(d / "old" / f.name)
-            rec.setdefault("history", []).append(
-                {k: rec.pop(k) for k in ("critic", "candidates", "job", "clip_s") if k in rec}
-            )
-            log(f"redo: {s.id} scored {score}")
-        save()
+    def discard(s, what: tuple[str, ...], why: str) -> None:
+        """Move a shot's files to old/<n>/ and keep its scores in the shot's history."""
+        rec = manifest["shots"][s.id]
+        n = len(rec.get("history", []))
+        dirs = {"looks": looks, "clips": clips}
+        for name in what:
+            d = dirs[name]
+            keep = d / "old" / str(n)
+            keep.mkdir(parents=True, exist_ok=True)
+            for f in d.glob(f"{s.id}[._]*"):
+                if f.is_file():
+                    f.replace(keep / f.name)
+        keys_ = ("critic", "candidates", "prompt_sent") if "looks" in what else ()
+        keys_ += ("job", "clip_s", "clip_check", "clip_checks")
+        rec.setdefault("history", []).append(
+            {"why": why, **{k: rec.pop(k) for k in keys_ if k in rec}}
+        )
+        log(f"redo: {s.id} {'+'.join(what)} ({why})")
+
+    redo = set(a.redo.split(",")) if a.redo else set()
+    redo_clips = set(a.redo_clips.split(",")) if a.redo_clips else set()
+    for s in shots:
+        score = manifest["shots"][s.id].get("critic", {}).get("score")
+        if s.id in redo:
+            discard(s, ("looks", "clips"), "asked")
+        elif a.redo_below is not None and score is not None and score < a.redo_below:
+            discard(s, ("looks", "clips"), f"scored {score}")
+        elif s.id in redo_clips:
+            discard(s, ("clips",), "clip asked")
+    save()
 
     if "looks" in stages:
         from .cast import image_prompt
@@ -254,7 +271,7 @@ def main(argv: list[str] | None = None) -> int:
         def score(s, rec, cand, people, scene) -> dict:
             v = critic.judge(cand, s.description, rec.get("staging", []), people)
             portraits = {
-                chars[c].name: (Path(chars[c].portrait), chars[c].short)
+                chars[c].name: (Path(chars[c].portrait), chars[c].outfit(s.scene_id, s.id))
                 for c in s.character_ids
                 if c in chars and chars[c].portrait
             }
@@ -296,7 +313,7 @@ def main(argv: list[str] | None = None) -> int:
                     "",
                 )
                 prompt = (
-                    f"(a person: {c.in_shot(s.scene_id)}:1.5), {where} one person, "
+                    f"(a person: {c.in_shot(s.scene_id, s.id)}:1.5), {where} one person, "
                     "photorealistic film still, 35mm film grain"
                 )
                 out = looks / f"{s.id}_0_fix{len(fixed)}.jpg"
@@ -337,6 +354,7 @@ def main(argv: list[str] | None = None) -> int:
                     s.scene_id,
                     scene.get("place", ""),
                     scene_of[s.scene_id].time_of_day,
+                    s.id,
                 )
             else:
                 prompt = f"{rec['image_prompt']} {scene.get('setting', '')}".strip()
@@ -403,6 +421,12 @@ def main(argv: list[str] | None = None) -> int:
             """One Luma job for shot ``s``; returns True when ``dest`` was written."""
             first, last = looks / f"{s.id}_0.jpg", looks / f"{s.id}_1.jpg"
             motion = motion_prompt(rec["motion_prompt"], cast) if cast else rec["motion_prompt"]
+            # Luma drifts to a house or a ship's deck when the camera holds or turns away:
+            # name the place first, as in the image prompts
+            place = manifest.get("scenes", {}).get(s.scene_id, {}).get("place", "")
+            if place:
+                motion = f"{place[0].upper()}{place[1:].rstrip('. ')}. {motion}"
+            rec["motion_sent"] = motion
             arn = rec.get("job") or anim.start(
                 s.id if attempt == 0 else f"{s.id}_r{attempt}",
                 motion,
@@ -425,7 +449,7 @@ def main(argv: list[str] | None = None) -> int:
         def drift(s, rec, clip) -> dict | None:
             """Check the last frame the audience sees against the portraits and the place."""
             portraits = {
-                chars[c].name: (Path(chars[c].portrait), chars[c].short)
+                chars[c].name: (Path(chars[c].portrait), chars[c].outfit(s.scene_id, s.id))
                 for c in s.character_ids
                 if c in chars and chars[c].portrait
             }
