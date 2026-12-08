@@ -108,3 +108,44 @@ Sound: all 8 lines heard by Transcribe (word match 0.8 to 1.0). MediaConvert: 82
 Still wrong: in two-person shots the image model usually paints one person (sh_001_040,
 sh_002_040, sh_002_060); one Luma clip turns Mara's grey braid blond as she turns away; the gate
 pillars are concrete blocks because the previs gate is two boxes.
+
+## Third film (2026-12-08): better previs, person repair, clip drift check
+
+Run `20261208-043548`. Three changes over the second film:
+
+1. Previs: mannequin figures, a real gate and a prism lens, a little surface texture, darker
+   figures and a headlight set back 1.5 m (a near back of the head used to blow out to a white
+   blob that the image model painted as a lamp). The gate and the brass lantern room now come
+   through in the frames.
+2. Missing people: Blender renders a flat-colour mask per figure (Cycles emission; Workbench
+   needs libEGL, which the container lacks). When the critic says someone is missing, every
+   person is inpainted into their own mask (`stable-image-inpaint`, person-only prompt). A repair
+   is kept only if it scores higher, or for two-person shots if it fits the staging better and
+   loses at most 1 point, and never if it loses the place.
+3. Clip drift: Kimi checks each clip's last frame against the portraits and the place. If
+   likeness drops by 3 or more, or the place is lost, the clip is rendered once more.
+
+| Critic measure (Kimi K3.1, 26 shots) | Second film | Third film |
+|---|---|---|
+| Frames in the right kind of place | 26 / 26 | 26 / 26 |
+| Face matches (0 to 10) | 7.4 | 7.45 |
+| Wardrobe matches (0 to 10) | 6.7 | 5.4 |
+| Fit to the shot (0 to 10) | 5.7 | 6.0 |
+
+Person repair: sh_002_140 went from 5.75 to 7.5 (Tobin painted in). sh_002_040 stayed at 3.0
+with Tobin missing.
+
+Clip drift (first measurement; the second film had none): the last frames of the 22 clips with
+people average face 4.9 and wardrobe 4.9, against 7.45 and 5.4 for the stills they started from,
+and 16 of 22 keep the place. 10 clips drifted and were rendered again. In 4 of them the retry was
+better and was kept (sh_001_060 from 4.0 to 7.0, sh_002_080 from 5.5 to 8.5 with the place back).
+For the other 6 the retry was no better. Lessons:
+
+- Luma drifts most when the camera turns away or the move is long. The usual failure is the
+  room turning into a wooden house interior or a ship's deck. One retry fixes about 40%.
+- Kimi is noisy on hidden faces. Scored a second time, a retry it had rejected went from 2.5 or
+  less to 4.0. The rule now prefers a clip that keeps the place over a closer face, and records
+  every attempt (the first version saved only the first attempt's score).
+
+Sound: Transcribe heard all 8 lines (0.8 to 1.0). Finish: MediaConvert 72 s, -17.2 LUFS,
+-1.1 dBTP.

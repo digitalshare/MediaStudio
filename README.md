@@ -122,7 +122,12 @@ resumable stages:
    (Kimi K3.1 on Bedrock) twice: against the shot's staging, and against the reference
    portraits for face, wardrobe and place. A frame in the wrong kind of place scores at most 3.
    `--redo-below N` discards shots scoring under N and remakes them with fresh seeds.
-5. **clips**: Luma Ray 2 on Bedrock animates each still, from its first and last frame.
+   When the best frame is missing someone, each person is inpainted into their stand-in's
+   mask (the keys stage renders one flat-colour mask per figure, `keys/masks.json`).
+5. **clips**: Luma Ray 2 on Bedrock animates each still, from its first and last frame. The
+   critic checks each clip's last frame against the portraits and the place; a clip that drifts
+   (likeness down by 3 or more, or the place lost) is rendered again (`--clip-retries`). The
+   attempt that keeps the place, then the closer likeness, is kept.
 6. **cut**: ffmpeg trims every clip to its shot length and joins them after a title card.
 7. **sound**: Amazon Polly (generative voices) speaks the script's dialogue, placed in its shots
    over a synthesized ambience bed per scene (gale, rain inside, calm sea); Amazon Transcribe

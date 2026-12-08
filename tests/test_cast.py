@@ -163,3 +163,12 @@ def test_likeness_ignores_the_face_of_a_back_to_camera():
     v = {"face": 0.0, "wardrobe": 7.0}
     assert likeness(v, ["Mara: right of frame, with her back to the camera."]) == 7.0
     assert likeness(v, ["Mara: centre, facing the camera."]) == 3.5
+
+
+def test_clip_rank_prefers_the_right_place_over_a_closer_face():
+    from mediastudio.film.__main__ import clip_rank
+
+    wrong_place = {"place_ok": False, "likeness": 5.5}
+    right_place = {"place_ok": True, "likeness": 3.0}
+    assert clip_rank(right_place) > clip_rank(wrong_place)
+    assert clip_rank({"place_ok": True, "likeness": 4.0}) > clip_rank(right_place)

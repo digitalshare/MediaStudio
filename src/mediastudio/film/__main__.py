@@ -45,6 +45,11 @@ ARTIFACTS = "mediastudio-artifacts-572396339554-us-east-1"
 SRC = Path(__file__).resolve().parents[2]
 
 
+def clip_rank(check: dict) -> tuple[bool, float]:
+    """Order clip attempts: keeping the place beats a closer likeness in the wrong place."""
+    return (bool(check.get("place_ok", True)), check.get("likeness", 0.0))
+
+
 def likeness(idv: dict, staging: list[str]) -> float:
     """Face and wardrobe agreement with the portraits; a back staged to the camera has no face
     to judge, so it counts the wardrobe only."""
@@ -468,8 +473,12 @@ def main(argv: list[str] | None = None) -> int:
                 if not render_clip(s, rec, again, attempt):
                     break
                 check2 = drift(s, rec, again)
-                rec.setdefault("clip_checks", []).append({"attempt": attempt - 1, **check})
-                if check2 and check2["likeness"] > check["likeness"]:
+                tries = rec.setdefault("clip_checks", [])
+                if not tries:
+                    tries.append({"attempt": 0, **check})
+                if check2:
+                    tries.append({"attempt": attempt, **check2})
+                if check2 and clip_rank(check2) > clip_rank(check):
                     dest.replace(clips / f"{s.id}_r{attempt}_rejected_first.mp4")
                     again.replace(dest)
                     check = check2
