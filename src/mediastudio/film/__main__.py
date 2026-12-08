@@ -6,6 +6,8 @@ usage: python -m mediastudio.film <breakdown.json> --script <script> --sets <dir
 Stages, each skipped for files that already exist, so a run can be resumed:
   keys     render each shot's first (and, if the camera moves, last) frame from its 3D set.
            Needs Blender's Python: --blender-python or MEDIASTUDIO_BLENDER_PYTHON.
+  cast     the model writes one fixed description per character (face, clothes per scene);
+           Stability paints a reference portrait of each over their previs close-up.
   prompts  the model writes each shot's image and motion prompts, told who is where in frame.
   looks    Stability control-structure repaints the key frames as film stills.
   clips    Luma Ray 2 animates them (us-west-2, one at a time).
@@ -31,7 +33,7 @@ from ..sets.schema import SetSpec
 from . import staging as staging_mod
 from .moves import parse
 
-STAGES = ["keys", "prompts", "looks", "clips", "cut"]
+STAGES = ["keys", "cast", "prompts", "looks", "clips", "cut"]
 VIDEO_BUCKET = "mediastudio-video-572396339554-us-west-2"
 ARTIFACTS = "mediastudio-artifacts-572396339554-us-east-1"
 SRC = Path(__file__).resolve().parents[2]
@@ -53,7 +55,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--no-end-frames", action="store_true", help="animate from the first frame only"
     )
-    ap.add_argument("--candidates", type=int, default=3, help="look frames tried per shot")
+    ap.add_argument("--candidates", type=int, default=4, help="look frames tried per shot")
+    ap.add_argument(
+        "--redo-below",
+        type=float,
+        help="first discard the look frames and clips of shots whose score is below this",
+    )
     ap.add_argument("--good-enough", type=float, default=8.0, help="critic score that stops trying")
     ap.add_argument("--upload", action="store_true", help="copy the film to the artifacts bucket")
     a = ap.parse_args(argv)
@@ -62,7 +69,8 @@ def main(argv: list[str] | None = None) -> int:
     script = a.script.read_text(encoding="utf-8") if a.script else None
     out = a.output
     keys, looks, clips = out / "keys", out / "looks", out / "clips"
-    for d in (keys, looks, clips):
+    castdir = out / "cast"
+    for d in (keys, looks, clips, castdir):
         d.mkdir(parents=True, exist_ok=True)
     mpath = out / "manifest.json"
     manifest = json.loads(mpath.read_text()) if mpath.exists() else {"shots": {}, "usage": {}}
@@ -110,22 +118,78 @@ def main(argv: list[str] | None = None) -> int:
                 stdout=subprocess.DEVNULL,
             )
 
-    if "prompts" in stages and not all("image_prompt" in manifest["shots"][s.id] for s in shots):
-        from .prompts import write_all
-
+    def staging_lines() -> dict[str, list[str]]:
         staging: dict[str, list[str]] = {}
         for _, (_, spec) in sets.items():
             reviewer = framing.Reviewer(spec, bd)
             for setup in spec.shots:
                 staging[setup.shot_id] = staging_mod.describe(reviewer.review(setup), bd)
+        return staging
+
+    from .cast import Cast
+
+    cast = Cast.model_validate(manifest["cast"]) if "cast" in manifest else None
+
+    if "cast" in stages:
+        from .cast import portrait_shot, write_cast
+
+        if cast is None:
+            from ..breakdown.bedrock import BedrockClient
+
+            log("cast: asking the model for the cast bible")
+            cast, usage = write_cast(bd, script, BedrockClient())
+            manifest["usage"]["cast"] = usage
+            manifest["cast"] = cast.model_dump()
+            save()
+        missing = [c for c in cast.characters if not (castdir / f"{c.token.lower()}.jpg").exists()]
+        if missing:
+            from .critic import Critic
+            from .look import Looker
+
+            looker, critic, staging = Looker(), Critic(), staging_lines()
+            for c in missing:
+                shot = portrait_shot(bd, c.character_id, staging)
+                if not shot or not (keys / f"{shot}_0.png").exists():
+                    log(f"cast: no close-up key for {c.name}, no portrait")
+                    continue
+                first_scene = next(
+                    (x.id for x in bd.scenes if c.character_id in x.character_ids), None
+                )
+                looks_like = c.describe(first_scene)
+                prompt = (
+                    f"{looks_like}, head-and-shoulders portrait, soft overcast light, plain dark "
+                    "background, photorealistic film still, 85mm lens"
+                )
+                best = None
+                for k, seed in enumerate((11, 22, 33)):
+                    f = castdir / f"{c.token.lower()}_c{k}.jpg"
+                    f.write_bytes(looker.structure(keys / f"{shot}_0.png", prompt, seed))
+                    v = critic.judge(
+                        f,
+                        f"A head-and-shoulders portrait of {looks_like}",
+                        ["One person, head and shoulders, facing the camera."],
+                    )
+                    if best is None or v["score"] > best[1]:
+                        best = (f, v["score"])
+                shutil.copyfile(best[0], castdir / f"{c.token.lower()}.jpg")
+                c.portrait = str(castdir / f"{c.token.lower()}.jpg")
+                log(f"cast: {c.name} portrait from {shot} ({best[1]:.0f}/10)")
+            manifest["cast"] = cast.model_dump()
+            save()
+
+    if "prompts" in stages and not all("image_prompt" in manifest["shots"][s.id] for s in shots):
+        from .prompts import write_all
+
+        staging = staging_lines()
         log("prompts: asking the model, one call per scene")
-        scenes, usage = write_all(bd, staging, script)
+        scenes, usage = write_all(bd, staging, script, cast=cast)
         manifest["usage"]["prompts"] = usage
         for sid, sp in scenes.items():
             manifest.setdefault("scenes", {})[sid] = {
                 "look": sp.scene_look,
                 "setting": sp.setting,
                 "avoid": sp.avoid,
+                "place": sp.place,
             }
             for p in sp.shots:
                 rec = manifest["shots"].setdefault(p.shot_id, {})
@@ -136,12 +200,45 @@ def main(argv: list[str] | None = None) -> int:
                 )
         save()
 
+    if a.redo_below is not None:
+        for s in shots:
+            rec = manifest["shots"][s.id]
+            score = rec.get("critic", {}).get("score")
+            if score is None or score >= a.redo_below:
+                continue
+            for d, pattern in ((looks, f"{s.id}_*.jpg"), (clips, f"{s.id}.mp4")):
+                (d / "old").mkdir(exist_ok=True)
+                for f in d.glob(pattern):
+                    f.replace(d / "old" / f.name)
+            rec.setdefault("history", []).append(
+                {k: rec.pop(k) for k in ("critic", "candidates", "job", "clip_s") if k in rec}
+            )
+            log(f"redo: {s.id} scored {score}")
+        save()
+
     if "looks" in stages:
+        from .cast import image_prompt
         from .critic import Critic
         from .look import Looker, without_people
 
         looker = Looker()
         critic = Critic() if a.candidates > 1 else None
+        chars = cast.by_id() if cast else {}
+
+        def score(s, rec, cand, people, scene) -> dict:
+            v = critic.judge(cand, s.description, rec.get("staging", []), people)
+            portraits = {
+                chars[c].name: (Path(chars[c].portrait), chars[c].short)
+                for c in s.character_ids
+                if c in chars and chars[c].portrait
+            }
+            idv = critic.identity(cand, portraits, scene.get("setting", ""))
+            total = v["score"]
+            if portraits:
+                total = (total + (idv["face"] + idv["wardrobe"]) / 2) / 2
+            if not idv["place_ok"]:
+                total = min(total, 3.0)
+            return {**v, "shot_score": v["score"], **idv, "score": round(total, 2)}
 
         def one(s):
             rec = manifest["shots"][s.id]
@@ -149,7 +246,11 @@ def main(argv: list[str] | None = None) -> int:
             first, last = looks / f"{s.id}_0.jpg", looks / f"{s.id}_1.jpg"
             scene = manifest.get("scenes", {}).get(s.scene_id, {})
             # the image model weights the start of a prompt: people first, then where we are
-            prompt = f"{rec['image_prompt']} {scene.get('setting', '')}".strip()
+            if cast is not None:
+                prompt = image_prompt(rec["image_prompt"], cast, s.scene_id, scene.get("place", ""))
+            else:
+                prompt = f"{rec['image_prompt']} {scene.get('setting', '')}".strip()
+            rec["prompt_sent"] = prompt
             avoid = without_people(scene.get("avoid", ""))
             if not first.exists():
                 people = [
@@ -165,11 +266,7 @@ def main(argv: list[str] | None = None) -> int:
                             keys / f"{s.id}_0.png", prompt, seed + 7919 * k, avoid=avoid
                         )
                     )
-                    verdict = (
-                        critic.judge(cand, s.description, rec.get("staging", []), people)
-                        if critic
-                        else {"score": 0.0}
-                    )
+                    verdict = score(s, rec, cand, people, scene) if critic else {"score": 0.0}
                     rec.setdefault("candidates", []).append({"file": cand.name, **verdict})
                     if best is None or verdict["score"] > best[1]["score"]:
                         best = (cand, verdict)
@@ -198,6 +295,7 @@ def main(argv: list[str] | None = None) -> int:
             contact_sheet(contact, out / "looks_sheet.jpg", (480, 270))
 
     if "clips" in stages:
+        from .cast import motion_prompt
         from .video import Animator
 
         run = manifest.setdefault("run", time.strftime("%Y%m%d-%H%M%S"))
@@ -208,9 +306,10 @@ def main(argv: list[str] | None = None) -> int:
             if dest.exists() or not first.exists():
                 continue
             t = time.time()
+            motion = motion_prompt(rec["motion_prompt"], cast) if cast else rec["motion_prompt"]
             arn = rec.get("job") or anim.start(
                 s.id,
-                rec["motion_prompt"],
+                motion,
                 first,
                 last if last.exists() and not a.no_end_frames else None,
                 int(s.duration_s + 0.99),

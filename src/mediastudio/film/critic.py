@@ -30,6 +30,31 @@ location). Answer with JSON only:
 {{"score": <0-10>, "people_ok": <true|false>, "problems": "<one short sentence>"}}"""
 
 
+IDENTITY = """\
+Reference portraits of the cast come first, one image each:
+{cast}
+
+The last image is a frame from the film. For each listed person who appears in it, compare \
+them with their portrait. Score the face (features, apparent age, hair colour and style) and \
+the wardrobe (the same garments and colours) separately; a person who is missing, unrecognisable \
+or has their face hidden scores 0 for face. Then judge only the kind of place, not its details: \
+is the frame plausibly set here? {setting} (A town street, a house interior or a city is wrong \
+for a remote lighthouse.)
+Answer with JSON only:
+{{"face": <0-10>, "wardrobe": <0-10>, "place_ok": <true|false>, \
+"problems": "<one short sentence>"}}"""
+
+
+def _jpeg(path: Path, size: tuple[int, int]) -> bytes:
+    from PIL import Image
+
+    im = Image.open(path).convert("RGB")
+    im.thumbnail(size)
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=90)
+    return buf.getvalue()
+
+
 class Critic:
     def __init__(self, profile: str = "media", model: str = MODEL):
         self.model = model
@@ -65,6 +90,54 @@ class Critic:
         )
         out = " ".join(b.get("text", "") for b in r["output"]["message"]["content"])
         return parse(out)
+
+    def identity(self, image: Path, portraits: dict[str, tuple[Path, str]], setting: str) -> dict:
+        """Compare the people in ``image`` with their reference portraits, and check the place.
+
+        ``portraits`` maps a label (for example "Mara") to (portrait path, short description)."""
+        content = []
+        lines = []
+        for k, (name, (path, desc)) in enumerate(portraits.items(), 1):
+            content.append(
+                {"image": {"format": "jpeg", "source": {"bytes": _jpeg(path, (512, 512))}}}
+            )
+            lines.append(f"Image {k}: {name}, {desc}")
+        content.append({"image": {"format": "jpeg", "source": {"bytes": _jpeg(image, (960, 540))}}})
+        content.append(
+            {
+                "text": IDENTITY.format(
+                    cast="\n".join(lines),
+                    setting=setting or "anywhere",
+                )
+            }
+        )
+        r = self.rt.converse(
+            modelId=self.model,
+            messages=[{"role": "user", "content": content}],
+            inferenceConfig={"maxTokens": 4000},
+        )
+        out = " ".join(b.get("text", "") for b in r["output"]["message"]["content"])
+        return parse_identity(out)
+
+
+def parse_identity(text: str) -> dict:
+    m = re.search(r"\{.*\}", text, re.S)
+    try:
+        data = json.loads(m.group(0)) if m else {}
+    except json.JSONDecodeError:
+        data = {}
+
+    def num(key: str) -> float:
+        v = data.get(key)
+        return float(v) if isinstance(v, int | float) else 0.0
+
+    return {
+        "face": num("face"),
+        "wardrobe": num("wardrobe"),
+        "identity": min(num("face"), num("wardrobe")),
+        "place_ok": bool(data.get("place_ok", False)),
+        "problems": str(data.get("problems", text[:200] if not data else "")),
+    }
 
 
 def parse(text: str) -> dict:

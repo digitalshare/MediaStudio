@@ -51,6 +51,21 @@ avoid: a comma-separated list of things the image model might wrongly invent in 
 anything the scene needs, and never people or crowds: that removes the cast as well."""
 
 
+CAST_RULES = """
+
+The cast list gives each character a token such as [MARA]. Fixed descriptions of their face and \
+clothes replace the tokens before the image model sees the prompt, so every shot shows the same \
+people. Therefore:
+- Start image_prompt with the people in frame, each written as their token followed by where \
+they are, which way they face and what they do, for example "[MARA], seen from behind on the \
+right in the foreground, sets a brass oil lamp down on the bench". Never describe their face, \
+age, hair or clothes yourself (say "coat off, shirt sleeves" only when the action changes it).
+- Use tokens the same way in motion_prompt.
+- place: a short phrase (at most 15 words) naming the kind of place, for example "inside the \
+round glass lantern room at the top of a lighthouse". It is weighted and put right after the \
+people, so the image model cannot turn the previs shapes into a street or a house."""
+
+
 class ShotPrompt(BaseModel):
     shot_id: str
     image_prompt: str = Field(min_length=20, max_length=900)
@@ -58,25 +73,13 @@ class ShotPrompt(BaseModel):
 
 
 class ScenePrompts(BaseModel):
+    """Record the scene look and the prompts for every shot."""
+
     scene_look: str
     setting: str = Field(min_length=10, max_length=300)
+    place: str = Field(default="", max_length=140)
     avoid: str = Field(max_length=400)
     shots: list[ShotPrompt]
-
-
-def tool_config() -> dict[str, Any]:
-    return {
-        "tools": [
-            {
-                "toolSpec": {
-                    "name": TOOL_NAME,
-                    "description": "Record the scene look and the prompts for every shot.",
-                    "inputSchema": {"json": ScenePrompts.model_json_schema()},
-                }
-            }
-        ],
-        "toolChoice": {"tool": {"name": TOOL_NAME}},
-    }
 
 
 def scene_brief(
@@ -128,26 +131,39 @@ def scene_brief(
     }
 
 
-def write_scene(
-    breakdown: Breakdown,
-    scene_id: str,
-    staging: dict[str, list[str]],
-    script: str | None,
+def ask_tool(
     client: Any,
-) -> tuple[ScenePrompts, dict[str, int]]:
-    brief = scene_brief(breakdown, scene_id, staging, script)
-    want = {s["id"] for s in brief["shots"]}
+    system: str,
+    payload: Any,
+    model: type[BaseModel],
+    name: str,
+    check: Any = None,
+    rounds: int = MAX_ROUNDS,
+) -> tuple[Any, dict[str, int]]:
+    """Ask the model to call tool ``name`` with input valid for ``model``.
+
+    ``check(out)`` returns a problem string, or "" when the answer is acceptable; problems are
+    sent back for another round."""
     messages: list[dict[str, Any]] = [
-        {"role": "user", "content": [{"text": json.dumps(brief, indent=1)}]}
+        {"role": "user", "content": [{"text": json.dumps(payload, indent=1)}]}
     ]
+    config = {
+        "tools": [
+            {
+                "toolSpec": {
+                    "name": name,
+                    "description": model.__doc__ or name,
+                    "inputSchema": {"json": model.model_json_schema()},
+                }
+            }
+        ],
+        "toolChoice": {"tool": {"name": name}},
+    }
     usage: dict[str, int] = {}
     problem = ""
-    for _ in range(MAX_ROUNDS):
+    for _ in range(rounds):
         r = client.converse(
-            messages=messages,
-            system=SYSTEM_PROMPT,
-            tool_config=tool_config(),
-            max_tokens=MAX_TOKENS,
+            messages=messages, system=system, tool_config=config, max_tokens=MAX_TOKENS
         )
         for k, v in (r.get("usage") or {}).items():
             if isinstance(v, int):
@@ -156,23 +172,21 @@ def write_scene(
             (
                 b["toolUse"]
                 for b in r.get("output", {}).get("message", {}).get("content", [])
-                if b.get("toolUse", {}).get("name") == TOOL_NAME
+                if b.get("toolUse", {}).get("name") == name
             ),
             None,
         )
         if tool is None:
-            problem = f"no {TOOL_NAME} call (stopReason={r.get('stopReason')})"
+            problem = f"no {name} call (stopReason={r.get('stopReason')})"
             continue
         try:
-            out = ScenePrompts.model_validate(tool.get("input"))
+            out = model.model_validate(tool.get("input"))
         except ValidationError as exc:
             problem = str(exc)
         else:
-            got = {s.shot_id for s in out.shots}
-            if want <= got:
-                out.shots = [s for s in out.shots if s.shot_id in want]
+            problem = check(out) if check else ""
+            if not problem:
                 return out, usage
-            problem = f"missing shots: {sorted(want - got)}"
         messages += [
             r["output"]["message"],
             {
@@ -181,14 +195,54 @@ def write_scene(
                     {
                         "toolResult": {
                             "toolUseId": tool["toolUseId"],
-                            "content": [{"text": f"Rejected: {problem}. Call {TOOL_NAME} again."}],
+                            "content": [{"text": f"Rejected: {problem}. Call {name} again."}],
                             "status": "error",
                         }
                     }
                 ],
             },
         ]
-    raise RuntimeError(f"{scene_id}: {problem}")
+    raise RuntimeError(problem)
+
+
+def write_scene(
+    breakdown: Breakdown,
+    scene_id: str,
+    staging: dict[str, list[str]],
+    script: str | None,
+    client: Any,
+    cast: Any = None,
+) -> tuple[ScenePrompts, dict[str, int]]:
+    brief = scene_brief(breakdown, scene_id, staging, script)
+    shots = {s.id: s for s in breakdown.shots}
+    tokens = {}
+    if cast is not None:
+        brief["cast"] = [
+            {"token": f"[{c.token}]", "name": c.name, "looks": c.describe(scene_id)}
+            for c in cast.characters
+        ]
+        tokens = {c.character_id: (c.name, f"[{c.token}]") for c in cast.characters}
+    want = set(s["id"] for s in brief["shots"])
+
+    def check(out: ScenePrompts) -> str:
+        got = {s.shot_id for s in out.shots}
+        if not want <= got:
+            return f"missing shots: {sorted(want - got)}"
+        out.shots = [s for s in out.shots if s.shot_id in want]
+        bad = []
+        for p in out.shots:
+            seen = " ".join(staging.get(p.shot_id, []))
+            for cid in shots[p.shot_id].character_ids:
+                name, tok = tokens.get(cid, (None, None))
+                if tok and name.lower() in seen.lower() and tok not in p.image_prompt:
+                    bad.append(f"{p.shot_id} image_prompt lacks {tok}")
+        return "; ".join(bad)
+
+    system = SYSTEM_PROMPT + (CAST_RULES if cast is not None else "")
+    try:
+        return ask_tool(client, system, brief, ScenePrompts, TOOL_NAME, check)
+    except RuntimeError as exc:
+        raise RuntimeError(f"{scene_id}: {exc}") from exc
 
 
 def write_all(
@@ -196,11 +250,14 @@ def write_all(
     staging: dict[str, list[str]],
     script: str | None,
     client: Any | None = None,
+    cast: Any = None,
 ) -> tuple[dict[str, ScenePrompts], dict[str, int]]:
     client = client or BedrockClient()
     ids = [s.id for s in breakdown.scenes]
     with ThreadPoolExecutor(max_workers=len(ids) or 1) as pool:
-        results = list(pool.map(lambda i: write_scene(breakdown, i, staging, script, client), ids))
+        results = list(
+            pool.map(lambda i: write_scene(breakdown, i, staging, script, client, cast), ids)
+        )
     usage: dict[str, int] = {}
     for _, u in results:
         for k, v in u.items():
