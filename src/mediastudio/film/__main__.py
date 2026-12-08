@@ -249,12 +249,20 @@ def main(argv: list[str] | None = None) -> int:
 
         def one(s):
             rec = manifest["shots"][s.id]
+            # a redone shot gets fresh seeds, or it would repaint the same candidates
             seed = zlib.crc32(s.scene_id.encode()) % 4_000_000_000
+            seed += 104_729 * len(rec.get("history", []))
             first, last = looks / f"{s.id}_0.jpg", looks / f"{s.id}_1.jpg"
             scene = manifest.get("scenes", {}).get(s.scene_id, {})
             # the image model weights the start of a prompt: people first, then where we are
             if cast is not None:
-                prompt = image_prompt(rec["image_prompt"], cast, s.scene_id, scene.get("place", ""))
+                prompt = image_prompt(
+                    rec["image_prompt"],
+                    cast,
+                    s.scene_id,
+                    scene.get("place", ""),
+                    scene_of[s.scene_id].time_of_day,
+                )
             else:
                 prompt = f"{rec['image_prompt']} {scene.get('setting', '')}".strip()
             rec["prompt_sent"] = prompt

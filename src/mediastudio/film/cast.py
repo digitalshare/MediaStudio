@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field
 from ..breakdown.schema import Breakdown
 
 TOOL_NAME = "record_cast"
-PERSON_WEIGHT = 1.4
+PERSON_WEIGHT = 1.2
 PLACE_WEIGHT = 1.3
 
 SYSTEM_PROMPT = """\
@@ -30,12 +30,17 @@ wrinkles, weathered skin and grey or white hair named outright), face shape, eye
 length and style, build, one distinctive feature. Concrete visual words only; no personality, \
 no name.
 
+brief (8 to 16 words): the same person in a few words for shot prompts, where a long \
+description would drown the rest of the shot: age and sex, hair, the one most recognisable \
+feature. Example: "a 67-year-old woman with a long iron-grey braid and a deeply lined face".
+
 short (4 to 8 words): how a video model should refer to them, for example "the old woman with \
 the grey braid".
 
 wardrobe: for every scene the character is in, 12 to 30 words naming each garment with its \
 colour and material, the same garments in every scene unless the script changes them. Follow \
-the script's details (an oilskin jacket stays an oilskin jacket).
+the script's details (an oilskin jacket stays an oilskin jacket). With it, "short": the outer \
+garment in 3 to 8 words, for example "a long dark brown oilskin jacket".
 
 token: the character's name in capitals, letters only."""
 
@@ -43,6 +48,7 @@ token: the character's name in capitals, letters only."""
 class Outfit(BaseModel):
     scene_id: str
     wardrobe: str = Field(min_length=10, max_length=300)
+    short: str = Field(default="", max_length=80)
 
 
 class Character(BaseModel):
@@ -50,6 +56,7 @@ class Character(BaseModel):
     token: str = Field(pattern=r"^[A-Z]+$")
     name: str
     face: str = Field(min_length=20, max_length=400)
+    brief: str = Field(default="", max_length=140)
     short: str = Field(min_length=4, max_length=80)
     wardrobe: list[Outfit]
     portrait: str | None = None
@@ -60,7 +67,22 @@ class Character(BaseModel):
                 return o.wardrobe
         return self.wardrobe[0].wardrobe if self.wardrobe else ""
 
+    def _outfit(self, scene_id: str | None) -> Outfit | None:
+        return next((o for o in self.wardrobe if o.scene_id == scene_id), None) or (
+            self.wardrobe[0] if self.wardrobe else None
+        )
+
+    def in_shot(self, scene_id: str | None) -> str:
+        """The few words a shot prompt gets: who they are and their outer garment."""
+        o = self._outfit(scene_id)
+        if not self.brief:
+            return self.describe(scene_id)
+        return (
+            f"{self.brief.rstrip('. ')}, in {o.short.rstrip('. ')}" if o and o.short else self.brief
+        )
+
     def describe(self, scene_id: str | None) -> str:
+        """The full description, for portraits and the critic."""
         wear = self.outfit(scene_id)
         if not wear:
             return self.face
@@ -82,28 +104,26 @@ class Cast(BaseModel):
 TOKEN = re.compile(r"\[([A-Z]+)\]")
 
 
-def image_prompt(prompt: str, cast: Cast, scene_id: str, place: str = "") -> str:
-    """Replace tokens with the weighted fixed descriptions and put the weighted place right
-    after the people, ahead of everything else the prompt says."""
+def image_prompt(
+    prompt: str, cast: Cast, scene_id: str, place: str = "", time_of_day: str = ""
+) -> str:
+    """Put the weighted place (and time of day) first, then the prompt with each token
+    replaced by the character's brief, weighted.
+
+    Measured on the sample film: with the place after the people, or at the end, the image
+    model reads the previs shapes as streets, houses and workshops in daylight; with long
+    weighted character descriptions it paints portraits and ignores the shot."""
     chars = cast.by_token()
-    last = None
-    for m in TOKEN.finditer(prompt):
-        if m.group(1) in chars:
-            last = m
-    if place:
-        tag = f"({place.rstrip('. ')}:{PLACE_WEIGHT})."
-        if last is None:
-            prompt = f"{tag} {prompt}"
-        else:
-            end = re.search(r"[.;](\s|$)", prompt[last.end() :])
-            cut = last.end() + end.end() if end else len(prompt)
-            prompt = f"{prompt[:cut].rstrip()} {tag} {prompt[cut:].lstrip()}".strip()
 
     def sub(m: re.Match) -> str:
         c = chars.get(m.group(1))
-        return f"({c.describe(scene_id)}:{PERSON_WEIGHT})" if c else m.group(0)
+        return f"({c.in_shot(scene_id)}:{PERSON_WEIGHT})" if c else m.group(0)
 
-    return TOKEN.sub(sub, prompt)
+    body = TOKEN.sub(sub, prompt)
+    if not place:
+        return body
+    when = f", {time_of_day.lower()}" if time_of_day else ""
+    return f"({place.rstrip('. ')}{when}:{PLACE_WEIGHT}). {body}"
 
 
 def motion_prompt(prompt: str, cast: Cast) -> str:

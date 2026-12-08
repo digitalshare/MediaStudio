@@ -49,10 +49,11 @@ TOBIN = {
     "token": "TOBIN",
     "name": "Tobin",
     "face": "A 27-year-old man with short black hair.",
+    "brief": "a 27-year-old man with short black hair",
     "short": "the young man with the satchel",
     "wardrobe": [
         outfit("sc_001", "Charcoal city coat."),
-        outfit("sc_002", "Navy sweater, coat off."),
+        {**outfit("sc_002", "Navy sweater, coat off."), "short": "a navy wool sweater"},
         outfit("sc_003", "Coat over one shoulder."),
     ],
 }
@@ -63,21 +64,20 @@ def tool(name, payload):
     return {"output": {"message": {"role": "assistant", "content": [use]}}, "usage": {}}
 
 
-def test_tokens_become_weighted_descriptions_and_place_follows_the_people():
+def test_place_comes_first_and_tokens_become_weighted_briefs():
     cast = Cast.model_validate({"characters": [MARA, TOBIN]})
     p = "[MARA], back to camera, right; [TOBIN] holds out a notice. Brass and rain, 50mm."
-    out = image_prompt(p, cast, "sc_002", "inside a lighthouse lantern room")
-    assert out.startswith(
-        "(A 67-year-old woman with deep wrinkles and a grey braid, wearing dark oilskin"
-    )
-    assert (
-        "(A 27-year-old man with short black hair, wearing navy sweater, coat off:1.4) holds" in out
-    )
-    assert out.index("(inside a lighthouse lantern room:1.3).") < out.index("Brass and rain")
+    out = image_prompt(p, cast, "sc_002", "inside a lighthouse lantern room", "NIGHT")
+    assert out.startswith("(inside a lighthouse lantern room, night:1.3). (A 67-year-old")
+    # no brief: the full description; with a brief: only the brief and the outer garment
+    assert "(A 67-year-old woman with deep wrinkles and a grey braid, wearing dark" in out
+    assert "(a 27-year-old man with short black hair, in a navy wool sweater:1.2) holds" in out
+    full = Cast.model_validate({"characters": [TOBIN]}).characters[0].describe("sc_002")
+    assert full == "A 27-year-old man with short black hair, wearing navy sweater, coat off"
     assert "[" not in out
 
 
-def test_place_goes_first_without_people_and_motion_uses_short_names():
+def test_place_alone_and_motion_uses_short_names():
     cast = Cast.model_validate({"characters": [MARA]})
     assert image_prompt("A dark lens.", cast, "sc_002", "in a lantern room") == (
         "(in a lantern room:1.3). A dark lens."
