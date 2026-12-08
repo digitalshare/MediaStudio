@@ -143,12 +143,23 @@ def test_portrait_comes_from_the_tightest_shot_that_shows_the_face(breakdown):
 
 
 def test_identity_answer_parsing():
-    r = parse_identity('ok {"face": 8, "wardrobe": 3, "place_ok": false, "problems": "street"}')
+    r = parse_identity(
+        'ok {"face": 8, "wardrobe": 3, "place_ok": false, "missing": ["Tobin"], "problems": "x"}'
+    )
     assert r == {
         "face": 8.0,
         "wardrobe": 3.0,
         "identity": 3.0,
         "place_ok": False,
-        "problems": "street",
+        "missing": ["Tobin"],
+        "problems": "x",
     }
     assert parse_identity("no json")["identity"] == 0.0
+
+
+def test_likeness_ignores_the_face_of_a_back_to_camera():
+    from mediastudio.film.__main__ import likeness
+
+    v = {"face": 0.0, "wardrobe": 7.0}
+    assert likeness(v, ["Mara: right of frame, with her back to the camera."]) == 7.0
+    assert likeness(v, ["Mara: centre, facing the camera."]) == 3.5

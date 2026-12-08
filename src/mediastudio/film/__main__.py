@@ -45,6 +45,14 @@ ARTIFACTS = "mediastudio-artifacts-572396339554-us-east-1"
 SRC = Path(__file__).resolve().parents[2]
 
 
+def likeness(idv: dict, staging: list[str]) -> float:
+    """Face and wardrobe agreement with the portraits; a back staged to the camera has no face
+    to judge, so it counts the wardrobe only."""
+    if any("back to the camera" in ln for ln in staging):
+        return idv.get("wardrobe", 0.0)
+    return (idv.get("face", 0.0) + idv.get("wardrobe", 0.0)) / 2
+
+
 def log(msg: str) -> None:
     print(time.strftime("%H:%M:%S"), msg, flush=True)
 
@@ -69,6 +77,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("--good-enough", type=float, default=8.0, help="critic score that stops trying")
     ap.add_argument("--upload", action="store_true", help="copy the film to the artifacts bucket")
+    ap.add_argument(
+        "--clip-retries",
+        type=int,
+        default=1,
+        help="render a clip again when its last frame drifts from the cast or the place",
+    )
     ap.add_argument("--voices", help="Polly voices by character token, e.g. MARA=Amy,TOBIN=Brian")
     a = ap.parse_args(argv)
     stages = a.stages.split(",")
@@ -242,13 +256,50 @@ def main(argv: list[str] | None = None) -> int:
             idv = critic.identity(cand, portraits, scene.get("setting", ""))
             total = v["score"]
             if portraits:
-                # a back staged to the camera has no face to judge: count the wardrobe only
-                backs = any("back to the camera" in ln for ln in rec.get("staging", []))
-                likeness = idv["wardrobe"] if backs else (idv["face"] + idv["wardrobe"]) / 2
-                total = (total + likeness) / 2
+                total = (total + likeness(idv, rec.get("staging", []))) / 2
             if not idv["place_ok"]:
                 total = min(total, 3.0)
             return {**v, "shot_score": v["score"], **idv, "score": round(total, 2)}
+
+        def add_missing(s, rec, best, people, scene, seed, avoid):
+            """Paint each person the critic found missing into their stand-in's place, from
+            the key's flat figure mask, and keep the result if it scores better."""
+            from .look import person_mask
+
+            colours = json.loads((keys / "masks.json").read_text()).get(s.id, {})
+            by_name = {c.name.lower(): c for c in cast.characters}
+            image, fixed = best[0], []
+            for name in best[1]["missing"]:
+                c = by_name.get(name.strip().lower())
+                if c is None or c.character_id not in colours:
+                    continue
+                mask = person_mask(keys / f"{s.id}_0_people.png", colours[c.character_id])
+                if mask is None:
+                    continue
+                where = next(
+                    (
+                        ln.split(":", 1)[1].strip()
+                        for ln in rec.get("staging", [])
+                        if ln.lower().startswith(c.name.lower())
+                    ),
+                    "",
+                )
+                prompt = (
+                    f"(a person: {c.in_shot(s.scene_id)}:1.5), {where} one person, "
+                    "photorealistic film still, 35mm film grain"
+                )
+                out = looks / f"{s.id}_0_fix{len(fixed)}.jpg"
+                out.write_bytes(looker.inpaint(image, mask, prompt, seed, avoid=avoid))
+                image = out
+                fixed.append(c.name)
+            if not fixed:
+                return best
+            verdict = score(s, rec, image, people, scene)
+            rec.setdefault("repairs", []).append(
+                {"file": image.name, "added": fixed, "before": best[1]["score"], **verdict}
+            )
+            log(f"looks: {s.id} painted in {fixed}: {best[1]['score']} -> {verdict['score']}")
+            return (image, verdict) if verdict["score"] > best[1]["score"] else best
 
         def one(s):
             rec = manifest["shots"][s.id]
@@ -290,6 +341,8 @@ def main(argv: list[str] | None = None) -> int:
                         best = (cand, verdict)
                     if verdict["score"] >= a.good_enough:
                         break
+                if critic and cast is not None and best[1].get("missing"):
+                    best = add_missing(s, rec, best, people, scene, seed, avoid)
                 shutil.copyfile(best[0], first)
                 rec["critic"] = best[1]
             k1 = keys / f"{s.id}_1.png"
@@ -318,15 +371,19 @@ def main(argv: list[str] | None = None) -> int:
 
         run = manifest.setdefault("run", time.strftime("%Y%m%d-%H%M%S"))
         anim = Animator(VIDEO_BUCKET, f"film/{run}")
-        for s in shots:
-            rec, dest = manifest["shots"][s.id], clips / f"{s.id}.mp4"
+        checker = None
+        if cast is not None and a.clip_retries:
+            from .critic import Critic
+
+            checker = Critic()
+        chars = cast.by_id() if cast else {}
+
+        def render_clip(s, rec, dest, attempt):
+            """One Luma job for shot ``s``; returns True when ``dest`` was written."""
             first, last = looks / f"{s.id}_0.jpg", looks / f"{s.id}_1.jpg"
-            if dest.exists() or not first.exists():
-                continue
-            t = time.time()
             motion = motion_prompt(rec["motion_prompt"], cast) if cast else rec["motion_prompt"]
             arn = rec.get("job") or anim.start(
-                s.id,
+                s.id if attempt == 0 else f"{s.id}_r{attempt}",
                 motion,
                 first,
                 last if last.exists() and not a.no_end_frames else None,
@@ -335,13 +392,73 @@ def main(argv: list[str] | None = None) -> int:
             rec["job"] = arn
             save()
             job = anim.wait(arn)
+            rec.pop("job")
             if job["status"] != "Completed":
                 log(f"clips: {s.id} {job['status']}: {job.get('failureMessage')}")
-                rec.pop("job")
                 rec["clip_error"] = job.get("failureMessage")
                 save()
-                continue
+                return False
             anim.fetch(job, dest)
+            return True
+
+        def drift(s, rec, clip) -> dict | None:
+            """Check the last frame the audience sees against the portraits and the place."""
+            portraits = {
+                chars[c].name: (Path(chars[c].portrait), chars[c].short)
+                for c in s.character_ids
+                if c in chars and chars[c].portrait
+            }
+            if checker is None or not portraits:
+                return None
+            frame = clip.with_suffix(".end.jpg")
+            subprocess.run(
+                [
+                    "ffmpeg",
+                    "-hide_banner",
+                    "-loglevel",
+                    "error",
+                    "-y",
+                    "-ss",
+                    f"{max(s.duration_s - 0.2, 0):.2f}",
+                    "-i",
+                    str(clip),
+                    "-frames:v",
+                    "1",
+                    str(frame),
+                ],
+                check=True,
+            )
+            scene = manifest.get("scenes", {}).get(s.scene_id, {})
+            v = checker.identity(frame, portraits, scene.get("setting", ""))
+            v["likeness"] = likeness(v, rec.get("staging", []))
+            look = rec.get("critic", {})
+            v["drop"] = round(likeness(look, rec.get("staging", [])) - v["likeness"], 2)
+            v["bad"] = v["drop"] >= 3 or (look.get("place_ok", True) and not v["place_ok"])
+            return v
+
+        for s in shots:
+            rec, dest = manifest["shots"][s.id], clips / f"{s.id}.mp4"
+            if dest.exists() or not (looks / f"{s.id}_0.jpg").exists():
+                continue
+            t = time.time()
+            if not render_clip(s, rec, dest, 0):
+                continue
+            check = drift(s, rec, dest)
+            for attempt in range(1, a.clip_retries + 1):
+                if not check or not check["bad"]:
+                    break
+                log(f"clips: {s.id} drifted ({check['problems']}); rendering again")
+                again = clips / f"{s.id}_r{attempt}.mp4"
+                if not render_clip(s, rec, again, attempt):
+                    break
+                check2 = drift(s, rec, again)
+                rec.setdefault("clip_checks", []).append({"attempt": attempt - 1, **check})
+                if check2 and check2["likeness"] > check["likeness"]:
+                    dest.replace(clips / f"{s.id}_r{attempt}_rejected_first.mp4")
+                    again.replace(dest)
+                    check = check2
+            if check:
+                rec["clip_check"] = check
             rec["clip_s"] = round(time.time() - t)
             save()
             log(f"clips: {s.id} in {rec['clip_s']} s")

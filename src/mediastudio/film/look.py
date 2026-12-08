@@ -16,6 +16,7 @@ from botocore.exceptions import ClientError
 REGION = "us-east-1"
 STRUCTURE = "us.stability.stable-image-control-structure-v1:0"
 STYLE_TRANSFER = "us.stability.stable-style-transfer-v1:0"
+INPAINT = "us.stability.stable-image-inpaint-v1:0"
 NEGATIVE = (
     "cartoon, illustration, 3d render, toy, low poly, mannequin, faceless, deformed hands, "
     "extra limbs, blurry, text, caption, watermark, logo"
@@ -51,6 +52,25 @@ def _png_b64(path: Path, size=(1280, 720)) -> str:
     buf = io.BytesIO()
     Image.open(path).convert("RGB").resize(size, Image.LANCZOS).save(buf, "PNG")
     return base64.b64encode(buf.getvalue()).decode()
+
+
+def person_mask(mask_png: Path, rgb, grow_px: int = 24, size=(1280, 720)) -> bytes | None:
+    """White where the stand-in of colour ``rgb`` is in the key's flat mask, grown by
+    ``grow_px`` so the painted person may be a little larger or offset; black elsewhere.
+    None when the person is not in frame."""
+    import numpy as np
+    from PIL import Image, ImageFilter
+
+    a = np.asarray(Image.open(mask_png).convert("RGB").resize(size, Image.NEAREST), np.int16)
+    hit = (np.abs(a - np.array(rgb, np.int16)).sum(-1) < 60).astype(np.uint8) * 255
+    if hit.sum() < 255 * 50:
+        return None
+    im = Image.fromarray(hit, "L")
+    if grow_px:
+        im = im.filter(ImageFilter.MaxFilter(grow_px * 2 + 1))
+    buf = io.BytesIO()
+    im.convert("RGB").save(buf, "PNG")
+    return buf.getvalue()
 
 
 class Looker:
@@ -92,6 +112,21 @@ class Looker:
                 "prompt": emphasise_people(prompt),
                 "negative_prompt": f"{NEGATIVE}, {avoid}" if avoid else NEGATIVE,
                 "control_strength": strength,
+                "seed": seed,
+                "output_format": "jpeg",
+            },
+        )
+
+    def inpaint(self, image: Path, mask: bytes, prompt: str, seed: int, avoid: str = "") -> bytes:
+        """Repaint only the white part of ``mask`` in ``image`` as the prompt describes."""
+        return self._invoke(
+            INPAINT,
+            {
+                "image": _png_b64(image),
+                "mask": base64.b64encode(mask).decode(),
+                "prompt": prompt,
+                "negative_prompt": f"{NEGATIVE}, {avoid}" if avoid else NEGATIVE,
+                "grow_mask": 8,
                 "seed": seed,
                 "output_format": "jpeg",
             },

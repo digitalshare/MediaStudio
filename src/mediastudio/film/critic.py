@@ -42,6 +42,7 @@ is the frame plausibly set here? {setting} (A town street, a house interior or a
 for a remote lighthouse.)
 Answer with JSON only:
 {{"face": <0-10>, "wardrobe": <0-10>, "place_ok": <true|false>, \
+"missing": [<names of listed people not visible at all>], \
 "problems": "<one short sentence>"}}"""
 
 
@@ -136,6 +137,7 @@ def parse_identity(text: str) -> dict:
         "wardrobe": num("wardrobe"),
         "identity": min(num("face"), num("wardrobe")),
         "place_ok": bool(data.get("place_ok", False)),
+        "missing": [str(n) for n in data.get("missing") or [] if isinstance(n, str)],
         "problems": str(data.get("problems", text[:200] if not data else "")),
     }
 

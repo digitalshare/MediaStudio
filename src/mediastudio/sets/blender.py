@@ -193,16 +193,35 @@ def add_camera(name, eye, target, lens_mm):
 
 
 def add_mannequin(name, pos, facing_deg, color):
-    """A plain figure, 1.7 m tall, with a nose so its facing reads."""
+    """A plain human figure, 1.7 m tall: legs, a torso flatter front to back, shoulders, arms,
+    a head and a nose so its facing reads. Image models take a figure from its silhouette, so
+    it needs a human outline, not a post."""
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*color, 1)
     parts = []
-    bpy.ops.mesh.primitive_cylinder_add(radius=0.19, depth=1.42, location=(0, 0, 0.71))
+
+    def cyl(r, depth, loc, scale=(1, 1, 1), top=None):
+        if top is None:
+            bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=depth, location=loc, vertices=20)
+        else:
+            bpy.ops.mesh.primitive_cone_add(
+                radius1=r, radius2=top, depth=depth, location=loc, vertices=20
+            )
+        ob = bpy.context.object
+        ob.scale = scale
+        parts.append(ob)
+
+    for x in (-0.1, 0.1):  # legs
+        cyl(0.075, 0.82, (x, 0, 0.41))
+    cyl(0.16, 0.62, (0, 0, 1.1), scale=(1, 0.62, 1), top=0.2)  # torso, wider at the chest
+    cyl(0.06, 0.08, (0, 0, 1.44))  # neck
+    for x in (-0.25, 0.25):  # arms
+        cyl(0.05, 0.62, (x, 0, 1.08))
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.115, location=(0, 0, 1.57))
+    bpy.context.object.scale = (0.9, 1, 1.15)
     parts.append(bpy.context.object)
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.13, location=(0, 0, 1.57))
-    parts.append(bpy.context.object)
-    bpy.ops.mesh.primitive_cube_add(size=0.07, location=(0, 0.14, 1.57))
+    bpy.ops.mesh.primitive_cube_add(size=0.06, location=(0, 0.12, 1.56))
     parts.append(bpy.context.object)
     root = bpy.data.objects.new(name, None)
     bpy.context.scene.collection.objects.link(root)
@@ -276,6 +295,124 @@ def build(spec: SetSpec, breakdown: Breakdown | None = None):
             }
         )
     return scene, ground, meshes, table
+
+
+def previs_style():
+    """Make a set readable as structure for an image model, which takes shapes from the key
+    frame and light and mood from the prompt: stand-ins in a light grey that reads against dark
+    rooms, a fine bump on rough matte surfaces so stone does not read as smooth concrete, and
+    frosted glass so a glass object shows its form instead of the dark behind it. (Stand-ins
+    are lightened per shot with ``figures_lit``.)"""
+    for mat in bpy.data.materials:
+        if not mat.use_nodes or "Principled BSDF" not in mat.node_tree.nodes:
+            continue
+        nt = mat.node_tree
+        b = nt.nodes["Principled BSDF"]
+        glass = b.inputs["Transmission Weight"].default_value > 0.5
+        if glass:
+            b.inputs["Transmission Weight"].default_value = 0.55
+            b.inputs["Roughness"].default_value = 0.3
+            continue
+        if (
+            b.inputs["Roughness"].default_value >= 0.6
+            and b.inputs["Metallic"].default_value < 0.5
+            and b.inputs["Emission Strength"].default_value == 0
+            and "bump" not in nt.nodes
+        ):
+            noise = nt.nodes.new("ShaderNodeTexNoise")
+            noise.inputs["Scale"].default_value = 18.0
+            noise.inputs["Detail"].default_value = 8.0
+            bump = nt.nodes.new("ShaderNodeBump")
+            bump.name = "bump"
+            bump.inputs["Strength"].default_value = 0.35
+            nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
+            nt.links.new(bump.outputs["Normal"], b.inputs["Normal"])
+
+
+def figures_lit(people, color=(0.55, 0.5, 0.45)):
+    for ob in people:
+        for slot in getattr(ob, "material_slots", []):
+            if slot.material:
+                bsdf = slot.material.node_tree.nodes["Principled BSDF"]
+                bsdf.inputs["Base Color"].default_value = (*color, 1)
+
+
+def headlight(scene, eye, power_w):
+    """A soft light at the camera so every shape in the key frame is readable."""
+    ob = bpy.data.objects.get("Headlight")
+    if ob is None:
+        ob = bpy.data.objects.new("Headlight", bpy.data.lights.new("Headlight", "POINT"))
+        scene.collection.objects.link(ob)
+    ob.location = eye
+    ob.data.energy, ob.data.shadow_soft_size = power_w, 1.5
+    return ob
+
+
+def _flat(name, rgb):
+    mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = (*rgb, 1)
+    em.inputs["Strength"].default_value = 1.0
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    nt.links.new(em.outputs[0], out.inputs["Surface"])
+    return mat
+
+
+def people_mask(scene, path, people_by_id: dict, res):
+    """Render a flat mask with Cycles (no GPU needed): each character's stand-in in its own pure
+    colour, everything else black but still hiding what is behind it, and no lights or sky.
+    Returns {character_id: (r, g, b)} in 0..255."""
+    palette = [(255, 0, 0), (0, 255, 0), (0, 0, 255), (255, 255, 0), (255, 0, 255)]
+    black = _flat("mask_black", (0, 0, 0))
+    saved = {}
+    for ob in scene.objects:
+        if ob.type == "MESH" and not ob.hide_render:
+            saved[ob.name] = [sl.material for sl in ob.material_slots]
+            for sl in ob.material_slots:
+                sl.material = black
+    colors = {}
+    for k, (cid, obs) in enumerate(people_by_id.items()):
+        rgb = palette[k % len(palette)]
+        colors[cid] = rgb
+        mat = _flat(f"mask_{k}", tuple(c / 255 for c in rgb))
+        for ob in obs:
+            for sl in getattr(ob, "material_slots", []):
+                sl.material = mat
+    lights = [ob for ob in scene.objects if ob.type == "LIGHT" and not ob.hide_render]
+    for ob in lights:
+        ob.hide_render = True
+    world = scene.world
+    scene.world = bpy.data.worlds.get("mask_world") or bpy.data.worlds.new("mask_world")
+    scene.world.use_nodes = False
+    scene.world.color = (0, 0, 0)
+    keep = (
+        scene.view_settings.exposure,
+        scene.cycles.samples,
+        scene.cycles.use_denoising,
+        scene.cycles.filter_width,
+    )
+    scene.view_settings.exposure = 0
+    scene.cycles.samples, scene.cycles.use_denoising, scene.cycles.filter_width = 1, False, 0.01
+    scene.render.resolution_x, scene.render.resolution_y = res
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.filepath = str(path)
+    bpy.ops.render.render(write_still=True)
+    (
+        scene.view_settings.exposure,
+        scene.cycles.samples,
+        scene.cycles.use_denoising,
+        scene.cycles.filter_width,
+    ) = keep
+    scene.world = world
+    for ob in lights:
+        ob.hide_render = False
+    for name, mats in saved.items():
+        for sl, m in zip(scene.objects[name].material_slots, mats, strict=True):
+            sl.material = m
+    return colors
 
 
 def clear_distance(scene, camera, max_dist=1000.0) -> float:
