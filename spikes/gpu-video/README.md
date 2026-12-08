@@ -64,11 +64,19 @@ portraits, the outfit for that shot, and the scene's place. Motion is the mean f
 | variant | likeness | wardrobe | face | place ok | actors missing | motion |
 |---|---|---|---|---|---|---|
 | Luma Ray 2 (film3) | 3.8 | 3.9 | 4.1 | 3/4 | 2 | 7.2 |
+| Wan 2.2 I2V, Luma's keyframes and prompt | 4.8 | 4.8 | 5.1 | 3/4 | 1 | 6.2 |
 | VACE, pose + reference sheet | 6.7 | 6.8 | 4.8 | 3/4 | 1 | 4.7 |
-| VACE, re-lit still pinned | **7.1** | **8.3** | 4.0 | **4/4** | **0** | 7.4 |
+| VACE, re-lit still pinned (final picks) | **7.6** | **8.0** | 4.4 | **4/4** | **0** | 7.4 |
 
 Face is 0 for any shot where the actor faces away (sh_002_110, by design), which drags every row
-down. Per shot:
+down. The critic is noisy: the same clip scored up to 1 point apart between runs, so read
+differences under 1 as ties.
+
+**Wan I2V given exactly what Luma gets is about as good as Luma** (same look, acts the story beats,
+same drift: Tobin walks out of 110, a different man in 060). So an open model can replace Luma
+like for like on our own GPU; the gain comes from the control video, not from the model swap.
+
+Per shot (final picks; `out/bake/variants/vace_pinned`):
 
 - **sh_002_040** (two-hander, static): the best clip of the spike. Rainy night, the lamp as the
   practical, both actors right, framing exactly the previs. Faults: the duplicate Mara the
@@ -78,8 +86,19 @@ down. Per shot:
 - **sh_001_020** (track): at strength 0.5 a convincing coastal path, gate and lighthouse, with
   the camera move. Tobin stands rather than walks, because **the previs has no character
   blocking**: only the camera moves in `control.py`.
-- **sh_002_060** (pan-tilt, two people): layout and move right, but without the reference sheet
-  Mara turns into a younger woman as she grows in frame.
+- **sh_002_060** (pan-tilt, two people): layout and move right. Without the reference sheet Mara
+  turns into a younger woman as she grows in frame; with it (pinned + reference, strength 0.5)
+  she keeps her age and braid.
+
+What did not work: a layout pass with no reference sheet (sh_002_040, seed 7) came out as a
+cartoon with Mara turned the wrong way, and its re-light then pinned a floating head. The
+reference sheet is what keeps VACE photoreal; its cost is an occasional extra copy of a person,
+which the re-light does not remove.
+
+## Finishing
+
+SeedVR2 at 1080p visibly sharpens hair, lens rings and rain over a plain upscale; the 24 fps
+cut is smooth. The finished clips are `out/bake/<shot>/*_x1080_24fps.mp4`.
 
 ## What it takes to look like a film
 
