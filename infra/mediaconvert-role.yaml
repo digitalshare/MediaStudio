@@ -1,0 +1,43 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: MediaStudio - role MediaConvert assumes to read cuts and write finished films in the artifacts bucket
+
+Parameters:
+  ArtifactsBucket:
+    Type: String
+    Default: mediastudio-artifacts-572396339554-us-east-1
+
+Resources:
+  MediaConvertRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: mediastudio-mediaconvert
+      Description: MediaStudio finishing jobs - read film inputs and write finished outputs
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: mediaconvert.amazonaws.com
+            Action:
+              - sts:AssumeRole
+              - sts:TagSession
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+      Policies:
+        - PolicyName: film-objects
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: ReadInputs
+                Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub arn:${AWS::Partition}:s3:::${ArtifactsBucket}/film/*
+              - Sid: WriteOutputs
+                Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub arn:${AWS::Partition}:s3:::${ArtifactsBucket}/film/*
+
+Outputs:
+  RoleArn:
+    Value: !GetAtt MediaConvertRole.Arn

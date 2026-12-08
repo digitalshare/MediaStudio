@@ -12,6 +12,12 @@ Stages, each skipped for files that already exist, so a run can be resumed:
   looks    Stability control-structure repaints the key frames as film stills.
   clips    Luma Ray 2 animates them (us-west-2, one at a time).
   cut      ffmpeg trims every clip to its shot length and joins them, with a title card.
+  sound    Polly voices the script's dialogue; ffmpeg lays it over an ambience bed per scene
+           and muxes it with the cut as film_sound.mp4; Amazon Transcribe checks every line
+           is heard.
+  finish   AWS Elemental MediaConvert makes the deliverables in the artifacts bucket: a
+           loudness-normalised MP4, an HLS ladder and poster frames (role from
+           infra/mediaconvert-role.yaml).
 """
 
 from __future__ import annotations
@@ -33,7 +39,7 @@ from ..sets.schema import SetSpec
 from . import staging as staging_mod
 from .moves import parse
 
-STAGES = ["keys", "cast", "prompts", "looks", "clips", "cut"]
+STAGES = ["keys", "cast", "prompts", "looks", "clips", "cut", "sound", "finish"]
 VIDEO_BUCKET = "mediastudio-video-572396339554-us-west-2"
 ARTIFACTS = "mediastudio-artifacts-572396339554-us-east-1"
 SRC = Path(__file__).resolve().parents[2]
@@ -63,6 +69,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("--good-enough", type=float, default=8.0, help="critic score that stops trying")
     ap.add_argument("--upload", action="store_true", help="copy the film to the artifacts bucket")
+    ap.add_argument("--voices", help="Polly voices by character token, e.g. MARA=Amy,TOBIN=Brian")
     a = ap.parse_args(argv)
     stages = a.stages.split(",")
     bd = Breakdown.model_validate_json(a.breakdown.read_text(encoding="utf-8"))
@@ -342,12 +349,81 @@ def main(argv: list[str] | None = None) -> int:
         manifest["film"] = {"path": str(film), "seconds": round(length, 1), "missing": missing}
         save()
         log(f"cut: {film} {length:.1f} s, missing {missing}")
-        if a.upload:
-            import boto3
+    if "sound" in stages and (out / "film.mp4").exists():
+        from . import sound
 
-            key = f"film/{manifest.get('run', 'local')}/film.mp4"
-            boto3.Session(profile_name="media").client("s3").upload_file(str(film), ARTIFACTS, key)
-            log(f"uploaded s3://{ARTIFACTS}/{key}")
+        if not script:
+            sys.exit("sound stage: give --script")
+        voices = dict(v.split("=") for v in a.voices.split(",")) if a.voices else {}
+        names = {c.id: c.name.upper() for c in bd.characters}
+        faces = {c.character_id: c.face for c in cast.characters} if cast else {}
+        audio = out / "audio"
+        audio.mkdir(exist_ok=True)
+        lines = sound.dialogue(bd, script)
+        voice = sound.Voice()
+        for k, ln in enumerate(lines):
+            token = names[ln.character_id]
+            vid = voices.get(token) or sound.default_voice(faces.get(ln.character_id, ""))
+            ln.file = str(audio / f"{k:02d}_{ln.shot_id}_{token.lower()}.wav")
+            ln.seconds = voice.say(ln.text, vid, Path(ln.file))
+        starts = sound.timeline(bd, lines)
+        sound.mix(bd, lines, starts, audio / "mix.wav")
+        sound.mux(out / "film.mp4", audio / "mix.wav", out / "film_sound.mp4")
+        manifest["sound"] = {
+            "lines": [vars(ln) for ln in lines],
+            "late": {
+                ln.shot_id: round(ln.start - starts[ln.shot_id], 2)
+                for ln in lines
+                if ln.start > starts[ln.shot_id] + 0.31
+            },
+        }
+        from . import listen
+
+        run = manifest.setdefault("run", time.strftime("%Y%m%d-%H%M%S"))
+        transcript = listen.transcribe(audio / "mix.wav", ARTIFACTS, f"film/{run}/listen")
+        manifest["sound"]["heard"] = listen.heard(manifest["sound"]["lines"], transcript)
+        save()
+        worst = min((h["match"] for h in manifest["sound"]["heard"]), default=1.0)
+        log(f"sound: {len(lines)} lines voiced, film_sound.mp4; Transcribe heard >= {worst:.0%}")
+
+    if a.upload:
+        import boto3
+
+        s3 = boto3.Session(profile_name="media").client("s3")
+        for name in ("film.mp4", "film_sound.mp4"):
+            if (out / name).exists():
+                key = f"film/{manifest.get('run', 'local')}/{name}"
+                s3.upload_file(str(out / name), ARTIFACTS, key)
+                log(f"uploaded s3://{ARTIFACTS}/{key}")
+    if "finish" in stages and (out / "film_sound.mp4").exists():
+        import boto3
+
+        from .finish import Finisher
+
+        run = manifest.setdefault("run", time.strftime("%Y%m%d-%H%M%S"))
+        session = boto3.Session(profile_name="media")
+        src_key = f"film/{run}/film_sound.mp4"
+        session.client("s3").upload_file(str(out / "film_sound.mp4"), ARTIFACTS, src_key)
+        dest = f"s3://{ARTIFACTS}/film/{run}/finished/"
+        log("finish: MediaConvert job")
+        t = time.time()
+        job = Finisher().run(f"s3://{ARTIFACTS}/{src_key}", dest)
+        manifest["finish"] = {
+            "job": job["Id"],
+            "status": job["Status"],
+            "error": job.get("ErrorMessage"),
+            "seconds": round(time.time() - t),
+            "outputs": dest,
+            "hls": f"{dest}hls/film_sound.m3u8",
+        }
+        save()
+        if job["Status"] == "COMPLETE":
+            session.client("s3").download_file(
+                ARTIFACTS,
+                f"film/{run}/finished/mp4/film_sound_finished.mp4",
+                str(out / "film_finished.mp4"),
+            )
+        log(f"finish: {job['Status']} in {manifest['finish']['seconds']} s, {dest}")
     save()
     return 0
 
