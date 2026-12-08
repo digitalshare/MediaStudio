@@ -60,6 +60,26 @@ def still_prompt(
 ) -> str:
     r, scene_id = m["shots"][sid], next(s for s in m["scenes"] if sid.startswith(f"sh_{s[3:]}"))
     sc = m["scenes"][scene_id]
+    if layout == "frame":
+        names = ", ".join(c["name"] for c in people)
+        lines = [
+            "Image 1 is a frame from a film. Re-light and re-grade it as a finished 35mm cinema "
+            "still: keep the exact camera angle, framing, set, and every listed person with the "
+            "same pose, place and size. Remove anyone who is not listed. "
+            f"The only people in the shot are: {names}, and each appears exactly once: if "
+            "anyone appears twice, remove the second copy and fill in the set behind them.",
+            f"It is: {sc['setting']} {sc['look']}",
+            "Low-key, motivated light from the practical sources; deep shadows, real night beyond "
+            "the glass, rain on the panes. Anamorphic film look, natural grain, shallow depth of "
+            "field.",
+        ]
+        for k, c in enumerate(people):
+            lines.append(
+                f"{c['name']} ({where(c['x'])}) looks like the person in image {first_ref + k}: "
+                f"{c['face']} Wearing {outfit(c, scene_id, sid)}"
+            )
+        lines.append("No text.")
+        return "\n".join(lines)
     lines = [
         (
             "Turn image 1, a grey 3D layout, into a photorealistic 35mm film still. Keep the exact "
@@ -81,10 +101,17 @@ def still_prompt(
     return "\n".join(lines)
 
 
-def run_still(sid: str, seed: int, layout: str = "key") -> Path:
+def run_still(sid: str, seed: int, layout: str = "key", source: Path | None = None) -> Path:
     m = manifest()
     people = people_left_to_right(sid, m["cast"])
-    if layout == "key":
+    if layout == "frame":  # frame 0 of a layout-true clip, to re-light
+        import subprocess
+
+        key = OUT / sid / f"{sid}_{source.stem}_f0.png"
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-y", "-i", source, "-frames:v", "1", key], check=True
+        )
+    elif layout == "key":
         key = FILM / "keys" / f"{sid}_0.png"
     else:  # the first depth frame, at the key's size, under a name of its own
         key = OUT / sid / f"{sid}_depth0.png"
@@ -100,7 +127,7 @@ def run_still(sid: str, seed: int, layout: str = "key") -> Path:
         lora="Qwen-Image-Edit-2511-Lightning-8steps-V1.0-bf16.safetensors",
     )
     dest = OUT / sid
-    name = f"{sid}_still_{layout}_{seed}"
+    name = f"{sid}_still_{layout}_{seed}" + (f"_{source.stem[-5:]}" if source else "")
     res = graphs.run_job(name, graph, [key, *portraits], dest)
     out = dest / f"{name}__{res['files'][0]}"
     (dest / f"{name}.txt").write_text(prompt)
@@ -163,6 +190,10 @@ def control_frame(sid: str, i: int, mode: str) -> Image.Image:
         .convert("L")
         .point(lambda v: 255 if v > 20 else 0)
     )
+    if mode == "lead":  # the skeleton places the actor; after that the area around them is free
+        mode = "pose" if i < 8 else "grey"
+        if mode == "grey":
+            people = people.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MaxFilter(61))
     people = people.filter(ImageFilter.MaxFilter(9))
     fill = Image.new("RGB", depth.size, (0, 0, 0) if mode == "pose" else (127, 127, 127))
     out = Image.composite(fill, depth, people)
@@ -180,6 +211,7 @@ def run_vace(
     use_reference: bool,
     keep_first: bool,
     mode: str = "depth",
+    strength: float = 1.0,
 ) -> Path:
     m = manifest()
     people = people_left_to_right(sid, m["cast"])
@@ -191,6 +223,8 @@ def run_vace(
     depth = [control_frame(sid, i, mode) for i in range(n)]
     first = Image.open(still).convert("RGB").resize((W, H), Image.LANCZOS) if keep_first else None
     tag = f"vace_{mode}_{'ref' if use_reference else 'noref'}_{'first' if keep_first else 'free'}_{seed}"
+    if strength != 1.0:
+        tag += f"_s{int(strength * 100)}"
     control = frames_to_video(
         ([first] + depth[1:]) if keep_first else depth, dest / f"{tag}_control.mp4", 16
     )
@@ -210,7 +244,15 @@ def run_vace(
     for c in m["cast"]["characters"]:
         prompt = prompt.replace(f"[{c['token']}]", c["name"])
     graph = graphs.wan_vace(
-        control.name, masks.name, ref.name if ref else None, prompt, seed, W, H, n
+        control.name,
+        masks.name,
+        ref.name if ref else None,
+        prompt,
+        seed,
+        W,
+        H,
+        n,
+        strength=strength,
     )
     inputs = [control, masks] + ([ref] if ref else [])
     res = graphs.run_job(f"{sid}_{tag}", graph, inputs, dest, timeout_s=5400)
@@ -220,20 +262,92 @@ def run_vace(
     return out
 
 
+def run_i2v(sid: str, seed: int) -> Path:
+    """Baseline: Wan 2.2 I2V from the same keyframes and motion prompt Luma got (first frame,
+    and the end key if the shot has one)."""
+    m = manifest()
+    r = m["shots"][sid]
+    dest = OUT / sid
+    dest.mkdir(parents=True, exist_ok=True)
+    keys = []
+    for k in (0, 1):
+        src = FILM / "looks" / f"{sid}_{k}.jpg"
+        if src.exists():
+            fit = dest / f"i2v_key{k}.png"
+            Image.open(src).convert("RGB").resize((W, H), Image.LANCZOS).save(fit)
+            keys.append(fit)
+    prompt = r.get("motion_sent") or r["motion_prompt"]
+    for c in m["cast"]["characters"]:
+        prompt = prompt.replace(f"[{c['token']}]", c["name"])
+    prompt += " Photorealistic 35mm film."
+    tag = f"i2v_{'flf' if len(keys) > 1 else 'first'}_{seed}"
+    graph = graphs.wan_flf2v(keys[0].name, keys[1].name if len(keys) > 1 else None, prompt, seed)
+    res = graphs.run_job(f"{sid}_{tag}", graph, keys, dest, timeout_s=5400)
+    out = dest / f"{sid}_{tag}__{res['files'][0]}"
+    (dest / f"{tag}.txt").write_text(f"{prompt}\n\n{res}")
+    print(f"{out} in {res['seconds']} s")
+    return out
+
+
+def run_finish(clip: Path, resolution: int, multiplier: int) -> Path:
+    """Upscale (SeedVR2) and interpolate (RIFE) a clip on the machine, then make a 24 fps cut."""
+    import subprocess
+
+    tag = f"{clip.stem}_x{resolution}"
+    graph = graphs.finish(clip.name, resolution=resolution, multiplier=multiplier)
+    res = graphs.run_job(tag, graph, [clip], clip.parent, timeout_s=5400)
+    raw = clip.parent / f"{tag}__{res['files'][0]}"
+    out = clip.parent / f"{tag}_24fps.mp4"
+    keep = ["-vf", "fps=24"] if multiplier == 3 else []
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-y",
+            "-i",
+            raw,
+            *keep,
+            "-c:v",
+            "libx264",
+            "-crf",
+            "14",
+            "-preset",
+            "slow",
+            "-pix_fmt",
+            "yuv420p",
+            out,
+        ],
+        check=True,
+    )
+    print(f"{out} in {res['seconds']} s")
+    return out
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["still", "vace"])
-    ap.add_argument("shot")
+    ap.add_argument("what", choices=["still", "vace", "i2v", "finish"])
+    ap.add_argument("shot", help="shot id, or the clip for finish")
+    ap.add_argument("--resolution", type=int, default=1080)
+    ap.add_argument("--multiplier", type=int, default=3)
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--still", type=Path, help="first frame for vace")
     ap.add_argument(
-        "--layout", choices=["key", "depth"], default="key", help="image 1 for the still"
+        "--layout", choices=["key", "depth", "frame"], default="key", help="image 1 for the still"
     )
+    ap.add_argument("--source", type=Path, help="clip whose first frame --layout frame re-lights")
     ap.add_argument("--no-reference", action="store_true")
     ap.add_argument("--free-first", action="store_true", help="do not pin the first frame")
-    ap.add_argument("--control", choices=["depth", "pose", "grey"], default="depth")
+    ap.add_argument("--strength", type=float, default=1.0, help="VACE control strength")
+    ap.add_argument("--control", choices=["depth", "pose", "grey", "lead"], default="depth")
     a = ap.parse_args()
-    if a.what == "still":
-        run_still(a.shot, a.seed, a.layout)
+    if a.what == "i2v":
+        run_i2v(a.shot, a.seed)
+    elif a.what == "finish":
+        run_finish(Path(a.shot), a.resolution, a.multiplier)
+    elif a.what == "still":
+        run_still(a.shot, a.seed, a.layout, a.source)
     else:
-        run_vace(a.shot, a.still, a.seed, not a.no_reference, not a.free_first, a.control)
+        run_vace(
+            a.shot, a.still, a.seed, not a.no_reference, not a.free_first, a.control, a.strength
+        )

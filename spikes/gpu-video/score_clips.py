@@ -38,6 +38,16 @@ def frame(clip: Path, t: float, dest: Path, size: tuple[int, int] | None = None)
     return dest
 
 
+def length(clip: Path) -> float:
+    out = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(clip)],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return float(out.stdout.strip())
+
+
 def motion(clip: Path, seconds: float, tmp: Path) -> float:
     diffs, prev = [], None
     t = 0.0
@@ -83,8 +93,9 @@ def main() -> None:
         setting = m["scenes"][s.scene_id]["setting"]
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
-            out = {"motion": motion(clip, s.duration_s, tmp), "frames": []}
-            for k, t in enumerate((s.duration_s / 3, 2 * s.duration_s / 3)):
+            secs = min(s.duration_s, length(clip))  # open models make 5 s clips
+            out = {"motion": motion(clip, secs, tmp), "frames": [], "seconds": round(secs, 2)}
+            for k, t in enumerate((secs / 3, 2 * secs / 3)):
                 f = frame(clip, t, tmp / f"f{k}.jpg")
                 if portraits:
                     v = critic.identity(f, portraits, setting)

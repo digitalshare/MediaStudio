@@ -140,34 +140,48 @@ def wan_vace(
         strength=strength,
         **extra,
     )
-    models = []
-    for name, lora in (
-        ("high", "wan2.2_t2v_lightx2v_4steps_lora_v1.1_high_noise.safetensors"),
-        ("low", "wan2.2_t2v_lightx2v_4steps_lora_v1.1_low_noise.safetensors"),
-    ):
-        m = g.add(
-            "UNETLoader",
-            unet_name=f"wan2.2_fun_vace_{name}_noise_14B_fp8_scaled.safetensors",
-            weight_dtype="default",
-        )
-        m = g.add("LoraLoaderModelOnly", model=o(m), lora_name=lora, strength_model=1.0)
-        models.append(g.add("ModelSamplingSD3", model=o(m), shift=8.0))
-    common = dict(
-        cfg=1.0, sampler_name="euler", scheduler="simple", positive=o(vace, 0), negative=o(vace, 1)
+    s2 = two_experts(
+        g,
+        "wan2.2_fun_vace_{}_noise_14B_fp8_scaled.safetensors",
+        "wan2.2_t2v_lightx2v_4steps_lora_v1.1_{}_noise.safetensors",
+        o(vace, 0),
+        o(vace, 1),
+        o(vace, 2),
+        seed,
+        steps,
+        switch,
     )
+    trim = g.add("TrimVideoLatent", samples=o(s2), trim_amount=o(vace, 3))
+    img = g.add("VAEDecode", samples=o(trim), vae=o(vae))
+    save_video(g, img, fps)
+    return g.nodes
+
+
+def two_experts(g, unet, lora, pos, neg, latent, seed, steps, switch) -> str:
+    """Wan 2.2 A14B: the high-noise expert for the first ``switch`` steps, then the low-noise one.
+    ``unet`` and ``lora`` are file names with ``{}`` for high/low."""
+    o = Graph.out
+    models = []
+    for name in ("high", "low"):
+        m = g.add("UNETLoader", unet_name=unet.format(name), weight_dtype="default")
+        m = g.add(
+            "LoraLoaderModelOnly", model=o(m), lora_name=lora.format(name), strength_model=1.0
+        )
+        models.append(g.add("ModelSamplingSD3", model=o(m), shift=8.0))
+    common = dict(cfg=1.0, sampler_name="euler", scheduler="simple", positive=pos, negative=neg)
     s1 = g.add(
         "KSamplerAdvanced",
         model=o(models[0]),
         add_noise="enable",
         noise_seed=seed,
         steps=steps,
-        latent_image=o(vace, 2),
+        latent_image=latent,
         start_at_step=0,
         end_at_step=switch,
         return_with_leftover_noise="enable",
         **common,
     )
-    s2 = g.add(
+    return g.add(
         "KSamplerAdvanced",
         model=o(models[1]),
         add_noise="disable",
@@ -179,9 +193,124 @@ def wan_vace(
         return_with_leftover_noise="disable",
         **common,
     )
-    trim = g.add("TrimVideoLatent", samples=o(s2), trim_amount=o(vace, 3))
-    img = g.add("VAEDecode", samples=o(trim), vae=o(vae))
+
+
+def wan_flf2v(
+    first: str,
+    last: str | None,
+    prompt: str,
+    seed: int,
+    width: int = 832,
+    height: int = 480,
+    length: int = 81,
+    fps: int = 16,
+    steps: int = 4,
+    switch: int = 2,
+) -> dict:
+    """Wan 2.2 I2V A14B from a first frame (and a last frame, if given): the same inputs Luma
+    gets, so it is the like-for-like baseline. 4-step lightx2v I2V LoRAs, cfg 1."""
+    g, o = Graph(), Graph.out
+    clip = g.add(
+        "CLIPLoader",
+        clip_name="umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+        type="wan",
+        device="default",
+    )
+    vae = g.add("VAELoader", vae_name="wan_2.1_vae.safetensors")
+    pos = g.add("CLIPTextEncode", clip=o(clip), text=prompt)
+    neg = g.add("CLIPTextEncode", clip=o(clip), text=WAN_NEGATIVE)
+    extra = {"start_image": o(g.add("LoadImage", image=first))}
+    if last:
+        extra["end_image"] = o(g.add("LoadImage", image=last))
+    cond = g.add(
+        "WanFirstLastFrameToVideo",
+        positive=o(pos),
+        negative=o(neg),
+        vae=o(vae),
+        width=width,
+        height=height,
+        length=length,
+        batch_size=1,
+        **extra,
+    )
+    s2 = two_experts(
+        g,
+        "wan2.2_i2v_{}_noise_14B_fp8_scaled.safetensors",
+        "wan2.2_i2v_lightx2v_4steps_lora_v1_{}_noise.safetensors",
+        o(cond, 0),
+        o(cond, 1),
+        o(cond, 2),
+        seed,
+        steps,
+        switch,
+    )
+    img = g.add("VAEDecode", samples=o(s2), vae=o(vae))
     save_video(g, img, fps)
+    return g.nodes
+
+
+def finish(
+    clip: str,
+    seed: int = 42,
+    resolution: int = 1080,
+    multiplier: int = 3,
+    fps_in: float = 16,
+    dit: str = "seedvr2_ema_7b_sharp_fp8_e4m3fn_mixed_block35_fp16.safetensors",
+    batch: int = 21,
+) -> dict:
+    """Finishing: SeedVR2 restores and upscales the clip (short edge ``resolution``), then RIFE
+    interpolates ``multiplier`` times. 16 fps x 3 = 48 fps, which plays as 24 fps by taking every
+    other frame (done with ffmpeg after download)."""
+    g, o = Graph(), Graph.out
+    frames = load_video(g, clip)
+    d = g.add(
+        "SeedVR2LoadDiTModel",
+        model=dit,
+        device="cuda:0",
+        blocks_to_swap=0,
+        offload_device="cpu",
+        cache_model=False,
+    )
+    v = g.add(
+        "SeedVR2LoadVAEModel",
+        model="ema_vae_fp16.safetensors",
+        device="cuda:0",
+        encode_tiled=True,
+        encode_tile_size=1024,
+        encode_tile_overlap=128,
+        decode_tiled=True,
+        decode_tile_size=1024,
+        decode_tile_overlap=128,
+        offload_device="cpu",
+        cache_model=False,
+    )
+    up = g.add(
+        "SeedVR2VideoUpscaler",
+        image=o(frames),
+        dit=o(d),
+        vae=o(v),
+        seed=seed,
+        resolution=resolution,
+        max_resolution=0,
+        batch_size=batch,
+        uniform_batch_size=True,
+        color_correction="lab",
+    )
+    if multiplier > 1:
+        up = g.add(
+            "RIFE VFI",
+            ckpt_name="rife49.pth",
+            frames=o(up),
+            clear_cache_after_n_frames=10,
+            multiplier=multiplier,
+            fast_mode=False,
+            ensemble=True,
+            scale_factor=0.5,
+            dtype="float16",
+            torch_compile=False,
+            batch_size=1,
+        )
+    save_video(g, up, fps_in * multiplier, "finish")
     return g.nodes
 
 
