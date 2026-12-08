@@ -1,0 +1,94 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  MediaStudio GPU lab - role, security group and launch template for one GPU machine for
+  open-weight image and video models, driven through Systems Manager Run Command. No inbound
+  access. The machine stops itself after MaxHours of uptime; its disk (models) survives a stop.
+  GPU capacity is scarce, so spikes/gpu-video/lab.py launch tries zones and types in turn.
+Parameters:
+  ImageId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/deeplearning/ami/x86_64/base-oss-nvidia-driver-gpu-ubuntu-24.04/latest/ami-id
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+  ArtifactsBucket:
+    Type: String
+    Default: mediastudio-artifacts-572396339554-us-east-1
+  DiskGiB:
+    Type: Number
+    Default: 600
+  MaxHours:
+    Type: Number
+    Default: 8
+    Description: Uptime after each boot before the machine stops itself.
+Resources:
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - { Effect: Allow, Principal: { Service: ec2.amazonaws.com }, Action: sts:AssumeRole }
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+      Policies:
+        - PolicyName: gpu-lab-artifacts
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [s3:GetObject, s3:PutObject]
+                Resource:
+                  - !Sub arn:aws:s3:::${ArtifactsBucket}/gpu-lab/*
+                  - !Sub arn:aws:s3:::${ArtifactsBucket}/film/*
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !Sub arn:aws:s3:::${ArtifactsBucket}
+                Condition:
+                  StringLike: { "s3:prefix": ["gpu-lab/*", "film/*"] }
+      Tags:
+        - { Key: Project, Value: mediastudio }
+  Profile:
+    Type: AWS::IAM::InstanceProfile
+    Properties: { Roles: [!Ref Role] }
+  SecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: MediaStudio GPU lab - no inbound access, managed through SSM
+      VpcId: !Ref VpcId
+      Tags:
+        - { Key: Project, Value: mediastudio }
+  LaunchTemplate:
+    Type: AWS::EC2::LaunchTemplate
+    Properties:
+      LaunchTemplateName: mediastudio-gpu-lab
+      LaunchTemplateData:
+        ImageId: !Ref ImageId
+        IamInstanceProfile: { Arn: !GetAtt Profile.Arn }
+        SecurityGroupIds: [!Ref SecurityGroup]
+        InstanceInitiatedShutdownBehavior: stop
+        MetadataOptions: { HttpTokens: required, HttpEndpoint: enabled }
+        BlockDeviceMappings:
+          - DeviceName: /dev/sda1
+            Ebs: { VolumeSize: !Ref DiskGiB, VolumeType: gp3, Iops: 6000, Throughput: 500, Encrypted: true, DeleteOnTermination: true }
+        TagSpecifications:
+          - ResourceType: instance
+            Tags:
+              - { Key: Name, Value: mediastudio-gpu-lab }
+              - { Key: Project, Value: mediastudio }
+          - ResourceType: volume
+            Tags:
+              - { Key: Name, Value: mediastudio-gpu-lab }
+              - { Key: Project, Value: mediastudio }
+        UserData:
+          Fn::Base64: !Sub |
+            #!/bin/bash
+            # Every boot: stop the machine after MaxHours, whatever is running.
+            cat > /var/lib/cloud/scripts/per-boot/00-stop-guard.sh <<'EOF'
+            #!/bin/bash
+            shutdown -h +$(( ${MaxHours} * 60 )) "gpu lab uptime limit"
+            EOF
+            chmod +x /var/lib/cloud/scripts/per-boot/00-stop-guard.sh
+            /var/lib/cloud/scripts/per-boot/00-stop-guard.sh
+Outputs:
+  LaunchTemplateId: { Value: !Ref LaunchTemplate }
+  RoleName: { Value: !Ref Role }

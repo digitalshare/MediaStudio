@@ -74,6 +74,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--no-end-frames", action="store_true", help="animate from the first frame only"
     )
+    ap.add_argument(
+        "--hold-static",
+        action="store_true",
+        help="give a locked-off shot its first frame as the end frame too",
+    )
     ap.add_argument("--candidates", type=int, default=4, help="look frames tried per shot")
     ap.add_argument(
         "--redo-below",
@@ -431,7 +436,7 @@ def main(argv: list[str] | None = None) -> int:
                 s.id if attempt == 0 else f"{s.id}_r{attempt}",
                 motion,
                 first,
-                last if last.exists() and not a.no_end_frames else None,
+                end_frame(rec, first, last),
                 int(s.duration_s + 0.99),
             )
             rec["job"] = arn
@@ -445,6 +450,15 @@ def main(argv: list[str] | None = None) -> int:
                 return False
             anim.fetch(job, dest)
             return True
+
+        def end_frame(rec, first, last):
+            """The frame Luma must land on. A locked-off shot with no end key can hold on its
+            first frame (--hold-static), which stops Luma wandering into another place."""
+            if a.no_end_frames:
+                return None
+            if last.exists():
+                return last
+            return first if a.hold_static and rec.get("move") == "static" else None
 
         def drift(s, rec, clip) -> dict | None:
             """Check the last frame the audience sees against the portraits and the place."""
