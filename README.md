@@ -21,7 +21,7 @@ src/mediastudio/film/        key frames, prompts, look frames, clips and the cut
 samples/                     sample screenplay, its breakdown and its sets
 tests/                       unit tests (no AWS) and one live Bedrock test
 web/index.html               static viewer: script on the left, scenes and shots on the right
-infra/                       AWS CDK stacks (placeholder)
+infra/                       CloudFormation: video bucket (us-west-2), MediaConvert role
 spikes/                      experiments
 ```
 
@@ -104,26 +104,49 @@ sheets. Each took one model call of about 90 seconds and 35,000 to 45,000 output
 
 ## Make the film
 
-`mediastudio.film` takes the breakdown and its built sets to a cut film, in five resumable stages:
+`mediastudio.film` takes the breakdown and its built sets to a finished film, in eight
+resumable stages:
 
 1. **keys**: render each shot's first frame from its 3D set, and its last frame when the camera
    moves (the breakdown's camera move, such as "Slow push in", becomes a camera path).
-2. **prompts**: the framing measurements are turned into staging lines ("Mara: right of frame, in
+2. **cast**: the model writes a cast bible: one fixed description per character (face, and
+   clothes per scene), plus a short brief for shot prompts. Stability paints a reference
+   portrait of each character over their previs close-up.
+3. **prompts**: the framing measurements are turned into staging lines ("Mara: right of frame, in
    the foreground, with her back to the camera") and the model writes, per scene, an image prompt
-   and a motion prompt for every shot.
-3. **looks**: Stability control-structure on Bedrock repaints each key frame as a film still.
-   Each scene's prompts open with a plain "where we are" sentence and carry a list of things to
-   avoid (without them the lantern room became a city street). Up to three candidates are made
-   per shot and a vision model (Kimi K3.1 on Bedrock) scores each against the shot's staging;
-   the best is kept. A moving shot's last frame is matched to its first with style transfer.
-4. **clips**: Luma Ray 2 on Bedrock animates each still, from its first and last frame.
-5. **cut**: ffmpeg trims every clip to its shot length and joins them after a title card.
+   and a motion prompt for every shot, naming people by token (`[MARA]`) instead of describing
+   them, and a short place phrase.
+4. **looks**: Stability control-structure on Bedrock repaints each key frame as a film still.
+   The prompt starts with the weighted place and time of day, then each token is replaced by
+   the character's weighted brief. Up to four candidates per shot are scored by a vision model
+   (Kimi K3.1 on Bedrock) twice: against the shot's staging, and against the reference
+   portraits for face, wardrobe and place. A frame in the wrong kind of place scores at most 3.
+   `--redo-below N` discards shots scoring under N and remakes them with fresh seeds.
+5. **clips**: Luma Ray 2 on Bedrock animates each still, from its first and last frame.
+6. **cut**: ffmpeg trims every clip to its shot length and joins them after a title card.
+7. **sound**: Amazon Polly (generative voices) speaks the script's dialogue, placed in its shots
+   over a synthesized ambience bed per scene (gale, rain inside, calm sea); Amazon Transcribe
+   listens to the mix and scores how much of each line it hears.
+8. **finish**: AWS Elemental MediaConvert makes the deliverables in the artifacts bucket: an MP4
+   normalised to -16 LKFS, a three-rung HLS ladder (720p, 540p, 360p) and poster frames. Its
+   role comes from `infra/mediaconvert-role.yaml` (stack `mediastudio-mediaconvert`).
+
+What made the look frames work, measured with the critic on the sample film:
+
+- Long weighted character descriptions give consistent faces but paint portraits that ignore
+  the shot. Short briefs keep the faces and leave room for the shot.
+- The place phrase must come first: after the people, or at the end, the abstract previs
+  shapes become streets, houses and workshops in daylight.
+- Never list people in the negative prompt: "extra people" removes the cast too.
 
 ```bash
 MEDIASTUDIO_BLENDER_PYTHON=.venv-blender/bin/python uv run python -m mediastudio.film \
     samples/the_lamp_keeper.breakdown.json --script samples/the_lamp_keeper.fountain \
     --sets samples/sets -o out/film --upload
 ```
+
+Stages can be run on their own (`--stages sound,finish`), and `--shots` limits a run to some
+shots. Voices default to Amy and Brian (British English); set them with `--voices MARA=Amy,TOBIN=Brian`.
 
 ## View a breakdown
 

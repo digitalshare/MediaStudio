@@ -32,6 +32,12 @@ Databricks as the data layer and sponsor, Omnigent as the agent meta-harness, Pe
   `us.amazon.nova-2-lite-v1:0`. OpenAI and GLM models are listed but not enabled for the account.
 - Film pipeline (`python -m mediastudio.film`): Stability on Bedrock throttles at 4 parallel
   requests (use 2); Kimi K3.1 is the frame critic (about 3 s per frame).
+- Bedrock text-to-image Stability models (Ultra, Core, SD3.5) are Legacy for this account and refuse
+  calls; only the image-to-image services (control-structure, style transfer, inpaint, ...) work.
+- Polly generative voices work (`Amy`, `Brian` en-GB); PCM output stops at 16 kHz, so ask for MP3.
+- MediaConvert: role `mediastudio-mediaconvert` (stack of the same name, `infra/mediaconvert-role.yaml`),
+  regional endpoint `https://mediaconvert.us-east-1.amazonaws.com`; a 2-minute film finishes in ~80 s.
+- Transcribe works on files in the artifacts bucket (language en-GB).
 - S3 artifacts bucket: `mediastudio-artifacts-572396339554-us-east-1`.
 - Databricks workspace `https://dbc-e3d2de81-e6ff.cloud.databricks.com`, SQL warehouse `b97ea276d344ab7d`
   (token injected by the environment's network proxy; no env var holds it).
