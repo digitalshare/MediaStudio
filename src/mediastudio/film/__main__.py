@@ -262,14 +262,20 @@ def main(argv: list[str] | None = None) -> int:
             return {**v, "shot_score": v["score"], **idv, "score": round(total, 2)}
 
         def add_missing(s, rec, best, people, scene, seed, avoid):
-            """Paint each person the critic found missing into their stand-in's place, from
-            the key's flat figure mask, and keep the result if it scores better."""
+            """Paint each person the critic found missing (in a two-person shot, everyone) into
+            their stand-in's place, from the key's flat figure mask, and keep the result if it
+            scores better."""
             from .look import person_mask
 
             colours = json.loads((keys / "masks.json").read_text()).get(s.id, {})
             by_name = {c.name.lower(): c for c in cast.characters}
             image, fixed = best[0], []
-            for name in best[1]["missing"]:
+            # with two or more people the image model also swaps who stands where, so paint
+            # every person into their own stand-in, the missing ones and the rest
+            names = best[1]["missing"]
+            if len(s.character_ids) > 1:
+                names = [c.name for c in cast.characters if c.character_id in s.character_ids]
+            for name in names:
                 c = by_name.get(name.strip().lower())
                 if c is None or c.character_id not in colours:
                     continue

@@ -67,7 +67,7 @@ def main(argv: list[str] | None = None) -> int:
             scene.camera = B.add_camera(f"key_{sid}_{k}", eye, tgt, row["shot"].lens_mm or 35)
             if not path.exists():
                 if not a.plain:
-                    B.headlight(scene, eye, 60.0 if spec.interior else 0.0)
+                    B.headlight(scene, eye, 60.0 if spec.interior else 0.0, tgt)
                 B.render(scene, path, res, a.samples)
             if by_id:
                 masks[sid] = {

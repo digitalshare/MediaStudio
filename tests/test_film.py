@@ -157,3 +157,22 @@ def test_avoid_list_never_removes_the_cast():
 
     got = without_people("city, extra people, crowds, street lamps, a second woman, cars")
     assert got == "city, street lamps, cars"
+
+
+def test_person_mask_takes_one_stand_in_and_grows_it(tmp_path):
+    import io
+
+    from PIL import Image
+
+    from mediastudio.film.look import person_mask
+
+    a = np.zeros((72, 128, 3), np.uint8)
+    a[20:50, 10:20] = (255, 0, 0)  # first person
+    a[20:50, 90:100] = (0, 255, 0)  # second person
+    a[0:5, :] = (60, 60, 60)  # grey: neither
+    path = tmp_path / "people.png"
+    Image.fromarray(a).save(path)
+    m = np.asarray(Image.open(io.BytesIO(person_mask(path, (255, 0, 0), 2, (128, 72)))))[..., 0]
+    assert m[30, 15] == 255 and m[30, 95] == 0 and m[2, 15] == 0
+    assert m[30, 21] == 255  # grown by two pixels
+    assert person_mask(path, (0, 0, 255), 2, (128, 72)) is None  # not in frame

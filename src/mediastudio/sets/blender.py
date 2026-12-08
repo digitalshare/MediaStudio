@@ -329,7 +329,7 @@ def previs_style():
             nt.links.new(bump.outputs["Normal"], b.inputs["Normal"])
 
 
-def figures_lit(people, color=(0.55, 0.5, 0.45)):
+def figures_lit(people, color=(0.32, 0.3, 0.28)):
     for ob in people:
         for slot in getattr(ob, "material_slots", []):
             if slot.material:
@@ -337,12 +337,17 @@ def figures_lit(people, color=(0.55, 0.5, 0.45)):
                 bsdf.inputs["Base Color"].default_value = (*color, 1)
 
 
-def headlight(scene, eye, power_w):
-    """A soft light at the camera so every shape in the key frame is readable."""
+def headlight(scene, eye, power_w, target=None, back_m=1.5):
+    """A soft light just behind the camera so every shape in the key frame is readable; set
+    back so a stand-in close to the lens is not blown out to a white blob (which the image
+    model paints as a lamp)."""
     ob = bpy.data.objects.get("Headlight")
     if ob is None:
         ob = bpy.data.objects.new("Headlight", bpy.data.lights.new("Headlight", "POINT"))
         scene.collection.objects.link(ob)
+    if target is not None:
+        d = np.array(eye, float) - np.array(target, float)
+        eye = tuple(np.array(eye, float) + d / (np.linalg.norm(d) or 1) * back_m)
     ob.location = eye
     ob.data.energy, ob.data.shadow_soft_size = power_w, 1.5
     return ob
