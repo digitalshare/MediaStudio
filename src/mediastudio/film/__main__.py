@@ -242,7 +242,10 @@ def main(argv: list[str] | None = None) -> int:
             idv = critic.identity(cand, portraits, scene.get("setting", ""))
             total = v["score"]
             if portraits:
-                total = (total + (idv["face"] + idv["wardrobe"]) / 2) / 2
+                # a back staged to the camera has no face to judge: count the wardrobe only
+                backs = any("back to the camera" in ln for ln in rec.get("staging", []))
+                likeness = idv["wardrobe"] if backs else (idv["face"] + idv["wardrobe"]) / 2
+                total = (total + likeness) / 2
             if not idv["place_ok"]:
                 total = min(total, 3.0)
             return {**v, "shot_score": v["score"], **idv, "score": round(total, 2)}
