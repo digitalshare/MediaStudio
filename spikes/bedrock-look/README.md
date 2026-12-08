@@ -84,3 +84,27 @@ camera moves follow the previs. Weak: the cast drifts between shots (Mara's age 
 young man's wardrobe), because each shot is generated on its own with no identity reference; a few
 shots still land on a town street; scale slips (the lighthouse becomes a hand lantern in the
 last shot).
+
+## Second film (2026-12-08): same faces, right places, sound, finishing
+
+Run `20261208-014155`: cast bible plus reference portraits, place-first prompts, critic checks
+for face, wardrobe and place, Polly dialogue, ambience, a Transcribe check, and MediaConvert.
+
+| Critic measure (Kimi K3.1, 26 shots) | First film | Second film |
+|---|---|---|
+| Frames in the right kind of place | 8 / 26 | 26 / 26 |
+| Face matches the reference portrait (0 to 10, shots with people) | 6.4 | 7.4 |
+| Wardrobe matches (0 to 10) | 5.4 | 6.7 |
+| Fit to the shot description and staging (0 to 10) | 5.9 | 5.7 |
+
+Dead end on the way: pasting the full 60-word character description at weight 1.4 gave the
+same faces (face 8.3) but turned every shot into a front-on portrait on a plain wall, in the
+wrong place and light (place 8 / 26). A short brief at weight 1.2, with the place phrase first,
+fixed it.
+
+Sound: all 8 lines heard by Transcribe (word match 0.8 to 1.0). MediaConvert: 82 s for the MP4
+(-17.1 LUFS integrated, -1.1 dBTP), a 720p/540p/360p HLS ladder and poster frames.
+
+Still wrong: in two-person shots the image model usually paints one person (sh_001_040,
+sh_002_040, sh_002_060); one Luma clip turns Mara's grey braid blond as she turns away; the gate
+pillars are concrete blocks because the previs gate is two boxes.
