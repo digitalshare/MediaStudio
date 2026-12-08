@@ -4,6 +4,7 @@
     python spikes/gpu-video/lab.py put local.png gpu-lab/in/  # copy a file to S3 for the machine
     python spikes/gpu-video/lab.py get gpu-lab/out/x.mp4 dir/ # copy a result back
     python spikes/gpu-video/lab.py launch [g6e.2xlarge,...]   # create the machine (retries zones)
+    python spikes/gpu-video/lab.py up [g6e.2xlarge,...]       # start it as the first type with room
     python spikes/gpu-video/lab.py start | stop | status
 
 The machine has no inbound access. Files travel through the artifacts bucket under gpu-lab/.
@@ -32,7 +33,10 @@ def instance_id() -> str:
     r = SESSION.client("ec2").describe_instances(
         Filters=[
             {"Name": "tag:Name", "Values": ["mediastudio-gpu-lab"]},
-            {"Name": "instance-state-name", "Values": ["pending", "running", "stopping", "stopped"]},
+            {
+                "Name": "instance-state-name",
+                "Values": ["pending", "running", "stopping", "stopped"],
+            },
         ]
     )
     ids = [i["InstanceId"] for res in r["Reservations"] for i in res["Instances"]]
@@ -79,6 +83,31 @@ def launch(types: list[str] = TYPES, rounds: int = 30, wait_s: int = 120) -> str
                 return iid
         time.sleep(wait_s)
     raise SystemExit("no GPU capacity")
+
+
+def up(types: list[str] = TYPES, rounds: int = 60, wait_s: int = 60) -> str:
+    """Start the stopped lab machine as the first type that has capacity in its zone (its disk
+    stays in that zone). The type can only change while the machine is stopped."""
+    ec2 = SESSION.client("ec2")
+    iid = instance_id()
+    for n in range(rounds):
+        for t in types:
+            cur = ec2.describe_instances(InstanceIds=[iid])["Reservations"][0]["Instances"][0]
+            if cur["State"]["Name"] == "running":
+                return f"{iid} running as {cur['InstanceType']}"
+            if cur["InstanceType"] != t:
+                ec2.modify_instance_attribute(InstanceId=iid, InstanceType={"Value": t})
+            try:
+                ec2.start_instances(InstanceIds=[iid])
+            except ec2.exceptions.ClientError as exc:
+                if exc.response["Error"]["Code"] != "InsufficientInstanceCapacity":
+                    raise
+                print(f"round {n} {t}: no capacity", flush=True)
+                continue
+            ec2.get_waiter("instance_status_ok").wait(InstanceIds=[iid])
+            return f"{iid} running as {t}"
+        time.sleep(wait_s)
+    raise SystemExit("no GPU capacity in the machine's zone")
 
 
 def run(cmd: str, timeout_s: int = 3600, quiet: bool = False) -> tuple[int, str, str]:
@@ -150,6 +179,8 @@ if __name__ == "__main__":
         print(put(args[0], args[1]))
     elif verb == "get":
         print(get(args[0], args[1]))
+    elif verb == "up":
+        print(up(args[0].split(",") if args else TYPES))
     elif verb == "launch":
         print(launch(args[0].split(",") if args else TYPES))
     elif verb in ("start", "stop", "status"):

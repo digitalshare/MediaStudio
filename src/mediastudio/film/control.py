@@ -28,6 +28,101 @@ from ..sets import blender as B
 from ..sets.schema import SetSpec
 from .moves import end_pose, parse
 
+# OpenPose body keypoints (COCO 18) on the stand-in, in its own frame: metres, facing +Y,
+# its right hand on +X (see blender.add_mannequin).
+KEYPOINTS = {
+    0: (0, 0.11, 1.56),  # nose
+    1: (0, 0, 1.42),  # neck
+    2: (0.22, 0, 1.38),
+    3: (0.25, 0, 1.08),
+    4: (0.25, 0, 0.8),  # right shoulder, elbow, wrist
+    5: (-0.22, 0, 1.38),
+    6: (-0.25, 0, 1.08),
+    7: (-0.25, 0, 0.8),  # left
+    8: (0.1, 0, 0.84),
+    9: (0.1, 0, 0.43),
+    10: (0.1, 0, 0.04),  # right hip, knee, ankle
+    11: (-0.1, 0, 0.84),
+    12: (-0.1, 0, 0.43),
+    13: (-0.1, 0, 0.04),  # left
+    14: (0.04, 0.1, 1.6),
+    15: (-0.04, 0.1, 1.6),  # right eye, left eye
+    16: (0.1, 0.02, 1.58),
+    17: (-0.1, 0.02, 1.58),  # right ear, left ear
+}
+FACE = {0, 14, 15}
+LIMBS = [
+    (1, 2),
+    (1, 5),
+    (2, 3),
+    (3, 4),
+    (5, 6),
+    (6, 7),
+    (1, 8),
+    (8, 9),
+    (9, 10),
+    (1, 11),
+    (11, 12),
+    (12, 13),
+    (1, 0),
+    (0, 14),
+    (14, 16),
+    (0, 15),
+    (15, 17),
+]
+COLORS = [
+    (255, 0, 0),
+    (255, 85, 0),
+    (255, 170, 0),
+    (255, 255, 0),
+    (170, 255, 0),
+    (85, 255, 0),
+    (0, 255, 0),
+    (0, 255, 85),
+    (0, 255, 170),
+    (0, 255, 255),
+    (0, 170, 255),
+    (0, 85, 255),
+    (0, 0, 255),
+    (85, 0, 255),
+    (170, 0, 255),
+    (255, 0, 255),
+    (255, 0, 85),
+    (255, 0, 170),
+]
+
+
+def pose_image(scene, cam, roots, res) -> Image.Image:
+    """The stand-ins as OpenPose skeletons on black: video models read this as people, where a
+    smooth mannequin in a depth map can come out as a lamp or a statue. Face points are left
+    out when the figure faces away from the camera, as a pose estimator would."""
+    from bpy_extras.object_utils import world_to_camera_view
+    from mathutils import Vector
+    from PIL import ImageDraw
+
+    img = Image.new("RGB", res, "black")
+    draw = ImageDraw.Draw(img)
+    w, h = res
+    cam_pos = cam.matrix_world.translation
+    for root in roots:
+        m = root.matrix_world
+        facing = (m.to_3x3() @ Vector((0, 1, 0))).normalized()
+        away = facing.dot((m.translation - cam_pos).normalized()) > 0.2
+        pts = {}
+        for k, local in KEYPOINTS.items():
+            if away and k in FACE:
+                continue
+            co = world_to_camera_view(scene, cam, m @ Vector(local))
+            if co.z > 0:
+                pts[k] = (co.x * w, (1 - co.y) * h)
+        size = max(2, int(0.004 * w))
+        for (a, b), color in zip(LIMBS, COLORS, strict=False):
+            if a in pts and b in pts:
+                draw.line([pts[a], pts[b]], fill=tuple(int(c * 0.6) for c in color), width=size * 2)
+        for k, p in pts.items():
+            draw.ellipse([p[0] - size, p[1] - size, p[0] + size, p[1] + size], fill=COLORS[k])
+    return img
+
 
 def ease(t: float) -> float:
     """Camera moves start and stop gently, as on a dolly."""
@@ -135,12 +230,22 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--fps", type=int, default=16)
     ap.add_argument("--res", default="832x480")
     ap.add_argument("--seconds", type=float, help="length to render (default: the shot's)")
+    ap.add_argument(
+        "--clay",
+        type=int,
+        default=0,
+        metavar="SAMPLES",
+        help="also render the lit previs (grey clay) for every frame, with this many samples",
+    )
+    ap.add_argument("--no-depth", action="store_true", help="skip depth and masks")
     a = ap.parse_args(argv)
     spec = SetSpec.model_validate_json(a.set.read_text(encoding="utf-8"))
     bd = Breakdown.model_validate_json(a.breakdown.read_text(encoding="utf-8"))
     res = tuple(map(int, a.res.split("x")))
     wanted = set(a.shots.split(","))
     scene, _, _, table = B.build(spec, bd)
+    if a.clay:
+        B.previs_style()
     done = {}
     for row in table:
         sid = row["shot_id"]
@@ -158,14 +263,25 @@ def main(argv: list[str] | None = None) -> int:
         for ob in row["people"]:
             root = ob if ob.parent is None else ob.parent
             by_id.setdefault(root.name.removeprefix(f"{sid}_"), []).append(ob)
+        if a.clay:
+            B.figures_lit(row["people"])
+            B.set_lighting(scene, row["time_of_day"], spec.interior)
         depths, colors = [], {}
         for i, (eye, tgt) in enumerate(path(move, row["eye"], row["target"], lens, n)):
             scene.camera = B.add_camera(f"ctl_{sid}_{i}", eye, tgt, lens)
-            depths.append(render_depth(scene, out / f"depth_{i:04d}.exr", res))
-            if by_id:
-                colors = B.people_mask(scene, out / f"people_{i:04d}.png", by_id, res)
+            if a.clay and not (out / f"clay_{i:04d}.png").exists():
+                B.headlight(scene, eye, 60.0 if spec.interior else 0.0, tgt)
+                B.render(scene, out / f"clay_{i:04d}.png", res, a.clay)
+            if not a.no_depth:
+                depths.append(render_depth(scene, out / f"depth_{i:04d}.exr", res))
+                if by_id:
+                    colors = B.people_mask(scene, out / f"people_{i:04d}.png", by_id, res)
+                    roots = [
+                        obs[0] if obs[0].parent is None else obs[0].parent for obs in by_id.values()
+                    ]
+                    pose_image(scene, scene.camera, roots, res).save(out / f"pose_{i:04d}.png")
             bpy.data.objects.remove(scene.camera)
-        for i, d in enumerate(to_inverse_depth(depths)):
+        for i, d in enumerate(to_inverse_depth(depths) if depths else []):
             Image.fromarray(d).convert("RGB").save(out / f"depth_{i:04d}.png")
         for ob in row["people"]:
             ob.hide_render = ob.hide_viewport = True

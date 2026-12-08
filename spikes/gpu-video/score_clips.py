@@ -57,7 +57,9 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("film", type=Path, help="film folder with manifest.json (cast, scenes)")
     ap.add_argument("clips", nargs="+", type=Path, help="folders of <shot>.mp4 to score")
-    ap.add_argument("--breakdown", type=Path, default=Path("samples/the_lamp_keeper.breakdown.json"))
+    ap.add_argument(
+        "--breakdown", type=Path, default=Path("samples/the_lamp_keeper.breakdown.json")
+    )
     ap.add_argument("--shots", required=True)
     ap.add_argument("-o", "--output", type=Path)
     a = ap.parse_args()

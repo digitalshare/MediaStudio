@@ -1,0 +1,153 @@
+"""Runs on the GPU lab machine: download model sets from Hugging Face into ComfyUI's folders.
+
+    /opt/comfy/venv/bin/python models.py wan_vace qwen_edit seedvr2
+    /opt/comfy/venv/bin/python models.py --list Comfy-Org/Qwen-Image   # what a repo holds
+
+Files land in /opt/comfy/hf (the download cache) and are linked into ComfyUI/models/<kind>/.
+Only ungated repos work without a token; LTX-2.5 needs HF_TOKEN from an account that accepted
+the LTX-2 community licence.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+from huggingface_hub import HfApi, hf_hub_download
+
+MODELS = Path("/opt/comfy/ComfyUI/models")
+CACHE = Path("/opt/comfy/hf")
+
+W22 = "Comfy-Org/Wan-2.2"
+SETS: dict[str, list[tuple[str, str, str]]] = {
+    # Wan 2.2 VACE-Fun A14B (Apache 2.0): control video (depth, pose...) + reference images +
+    # first frame. Two experts (high noise, then low noise), fp8; 4-step distill LoRAs.
+    "wan_vace": [
+        (
+            W22,
+            "split_files/diffusion_models/wan2.2_fun_vace_high_noise_14B_fp8_scaled.safetensors",
+            "diffusion_models",
+        ),
+        (
+            W22,
+            "split_files/diffusion_models/wan2.2_fun_vace_low_noise_14B_fp8_scaled.safetensors",
+            "diffusion_models",
+        ),
+        (W22, "split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors", "text_encoders"),
+        (W22, "split_files/vae/wan_2.1_vae.safetensors", "vae"),
+        (
+            W22,
+            "split_files/loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_high_noise.safetensors",
+            "loras",
+        ),
+        (
+            W22,
+            "split_files/loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_low_noise.safetensors",
+            "loras",
+        ),
+    ],
+    # Wan 2.2 I2V A14B: first and last frame to video, the open counterpart of Luma's keyframes.
+    "wan_i2v": [
+        (
+            W22,
+            "split_files/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+            "diffusion_models",
+        ),
+        (
+            W22,
+            "split_files/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+            "diffusion_models",
+        ),
+        (
+            W22,
+            "split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors",
+            "loras",
+        ),
+        (
+            W22,
+            "split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors",
+            "loras",
+        ),
+    ],
+    # Qwen-Image-Edit-2511 (Apache 2.0): several input images (layout + portraits) to one still.
+    "qwen_edit": [
+        (
+            "Comfy-Org/Qwen-Image-Edit",
+            "split_files/diffusion_models/qwen_image_edit_2511_fp8mixed.safetensors",
+            "diffusion_models",
+        ),
+        (
+            "Comfy-Org/Qwen-Image",
+            "split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors",
+            "text_encoders",
+        ),
+        ("Comfy-Org/Qwen-Image", "split_files/vae/qwen_image_vae.safetensors", "vae"),
+        (
+            "lightx2v/Qwen-Image-Edit-2511-Lightning",
+            "Qwen-Image-Edit-2511-Lightning-8steps-V1.0-bf16.safetensors",
+            "loras",
+        ),
+    ],
+    # SeedVR2 (Apache 2.0): video restoration and upscaling, 720p to 1080p.
+    "seedvr2": [
+        (
+            "Comfy-Org/SeedVR2",
+            "diffusion_models/seedvr2_7b_sharp_fp8_e4m3fn.safetensors",
+            "diffusion_models",
+        ),
+        ("Comfy-Org/SeedVR2", "vae/seedvr2_ema_vae_fp16.safetensors", "vae"),
+    ],
+    # LTX-2.5 22B with the Layout-To-Render IC-LoRA (gated: needs HF_TOKEN).
+    "ltx": [
+        (
+            "Lightricks/LTX-2.5",
+            "diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+            "diffusion_models",
+        ),
+        (
+            "Lightricks/LTX-2.5",
+            "text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+            "text_encoders",
+        ),
+        ("Lightricks/LTX-2.5", "vae/ltx-2.5-video-vae-bf16.safetensors", "vae"),
+        ("Lightricks/LTX-2.5", "vae/ltx-2.5-audio-vae-bf16.safetensors", "vae"),
+        (
+            "Lightricks/LTX-2.5",
+            "latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
+            "latent_upscale_models",
+        ),
+        (
+            "Lightricks/LTX-2.5-22b-IC-LoRA-Layout-To-Render",
+            "ltx-2.5-22b-ic-lora-layout-to-render-1.0.safetensors",
+            "loras",
+        ),
+        (
+            "Lightricks/LTX-2.5-22b-IC-LoRA-Layout-To-Render",
+            "LTX-2.5_ICLoRA_Layout_To_Render_Two_Stage_Distilled.json",
+            "../workflows",
+        ),
+    ],
+}
+
+
+def fetch(repo: str, path: str, kind: str) -> Path:
+    local = Path(
+        hf_hub_download(repo, path, local_dir=CACHE / repo, token=os.environ.get("HF_TOKEN"))
+    )
+    dest = MODELS / kind / Path(path).name
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if not dest.exists():
+        dest.symlink_to(local)
+    print(f"{dest}  {local.stat().st_size / 1e9:.1f} GB", flush=True)
+    return dest
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "--list":
+        for s in HfApi().model_info(sys.argv[2], files_metadata=True).siblings:
+            print(f"{s.rfilename}  {(s.size or 0) / 1e9:.1f} GB")
+        sys.exit(0)
+    for name in sys.argv[1:]:
+        for repo, path, kind in SETS[name]:
+            fetch(repo, path, kind)

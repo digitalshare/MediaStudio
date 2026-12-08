@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import time
 from pathlib import Path
 
@@ -81,6 +82,13 @@ def reset():
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
+    if os.environ.get("MEDIASTUDIO_CYCLES_GPU"):  # "OPTIX" or "CUDA" on an NVIDIA machine
+        prefs = bpy.context.preferences.addons["cycles"].preferences
+        prefs.compute_device_type = os.environ["MEDIASTUDIO_CYCLES_GPU"]
+        prefs.get_devices()
+        for d in prefs.devices:
+            d.use = d.type != "CPU"
+        scene.cycles.device = "GPU"
     scene.world = bpy.data.worlds.new("World")
     scene.view_settings.view_transform = "Standard"
     return scene
