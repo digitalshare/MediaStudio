@@ -313,6 +313,8 @@ def main(argv: list[str] | None = None) -> int:
                     verdict.get("shot_score", 0) > best[1].get("shot_score", 0)
                     and verdict["score"] >= best[1]["score"] - 1
                 )
+            if best[1].get("place_ok") and not verdict.get("place_ok"):
+                better = False  # never trade the right place for the right staging
             return (image, verdict) if better else best
 
         def one(s):
