@@ -14,8 +14,12 @@ feed the Blender previs in as a control video.
   SSM only, S3 `gpu-lab/` for files, a 600 GB gp3 disk, and it stops itself after `MaxHours`.
 - `lab.py launch|up|run|put|get|stop|status`. `up` starts the stopped instance as the first type
   that has capacity (g6e.2xlarge L40S 48 GB, then g6.2xlarge, then g5.2xlarge A10G 24 GB). Our G
-  quota is 8 vCPU in us-east-1; g6e capacity was not available, so everything here ran on a
-  **g5.2xlarge (A10G 24 GB, 32 GB RAM)**.
+  quota is 8 vCPU in us-east-1. Round 1 ran on a **g5.2xlarge (A10G 24 GB, 32 GB RAM)**; round 2
+  got a **g6e.2xlarge (L40S 46 GB, 61 GB RAM)** in us-east-1d.
+- The Hugging Face token (for gated repos such as LTX-2.5) is in Secrets Manager
+  `mediastudio/gpu-lab/hf-token` under its own KMS key; only the instance role can read it, and
+  `models.py` fetches it on the machine. Hugging Face tokens cannot be rotated by AWS: replace the
+  secret value by hand when the token changes.
 - `setup.sh` installs ComfyUI as the `comfy` service on 127.0.0.1:8188 with VideoHelperSuite,
   KJNodes, Frame-Interpolation and SeedVR2. A 32 GB machine needs swap for the 14B models: make a
   64 GB swapfile on the instance store (`/opt/dlami/nvme`), which is wiped on every stop.
@@ -115,3 +119,76 @@ cut is smooth. The finished clips are `out/bake/<shot>/*_x1080_24fps.mp4`.
   3. A g6e (L40S 48 GB): no swap, 720p or 1080p native passes, and no fp8 compromise.
   4. Identity: keep the reference sheet but crop it to faces, or a per-actor LoRA, so faces hold
      when a pinned frame is used.
+
+## Round 2: blocked previs, every model from the same still (7 shots)
+
+What changed:
+
+- **Character blocking** (`python -m mediastudio.sets.blocking`): Ergo writes timed beats per
+  actor (position, facing, gesture) for every shot from the script, the marks and the set;
+  `state_at` samples them per frame. The previs (`film.control`) now moves the stand-ins, gives
+  the OpenPose skeleton a walk cycle and gestures (hand out, point, look down...), and pans or
+  tracks the camera to follow the actor who walks. Controls are rendered at 24 fps for the full
+  shot length (`out/control24`). Depth no longer reads a missed ray (sky) as near.
+- **One still per shot for everyone**: the re-lit still (`bake.py still`) is the first frame for
+  all six models, with the same prompt (`bake.py shot_prompt`: who, outfit, the blocked action,
+  the setting, the look). `race.sh` runs the GPU models, `luma_race.py` runs Luma from the same
+  still, `race_dirs.sh` gathers the clips, `race_reel.sh` builds the comparison reel
+  (`out/race/reel.mp4`, 3x2 grid per shot).
+- **The critic judges the action too**: `score_clips.py --control out/control24` shows Kimi six
+  frames across the clip with the blocking notes and asks for `action` (does the clip perform
+  the blocked action, 0-10) and `physics` (bodies, hands, duplicates, sliding, 0-10).
+
+| model | likeness | wardrobe | face | action | physics | motion | GPU s per shot (L40S) |
+|---|---|---|---|---|---|---|---|
+| **LTX-2.5 22B distilled, i2v** (1216x704, 24 fps, full shot length) | **8.07** | **8.43** | **7.57** | **6.71** | **8.71** | 7.4 | 150 to 250 |
+| HunyuanVideo 1.5 720p i2v (1248x720, 5 s) | 7.32 | 7.50 | 7.14 | 6.29 | 8.43 | 8.2 | 325 to 765 |
+| Wan 2.2 I2V A14B (832x480) | 7.57 | 8.21 | 6.86 | 6.29 | 8.71 | 7.2 | 100 to 205 |
+| Wan 2.2 VACE, pinned still + blocked pose control | 7.07 | 6.79 | 6.21 | 5.57 | 6.00 | 7.7 | 105 to 180 |
+| Luma Ray 2 on Bedrock, same still and prompt | 6.79 | 7.36 | 5.50 | 4.43 | 8.14 | 9.7 | (Bedrock) |
+| Wan 2.2 Fun Control, still + blocked pose control | 5.82 | 6.29 | 5.36 | 4.29 | 8.71 | 4.2 | 100 to 280 |
+
+Seven shots each, one seed, scores in `out/race/scores.json`. The critic is noisy (Luma's
+likeness moved 1.4 points between two runs of the same clips), so read differences under about
+1 point as ties: LTX, Hunyuan and Wan I2V are close; VACE, Luma and Fun Control are behind.
+
+What we saw:
+
+- **LTX-2.5 is the best all-rounder and the fastest of the good ones.** It renders the whole
+  shot (up to 10 s) at 24 fps in one pass, with sound latents, and keeps faces and clothes from
+  the still. Tobin holds out the notice on cue in sh_002_040; it walks Tobin away in sh_003_050.
+  Its fault is camera wandering: in sh_002_140 it drifts off the actors to the lens.
+- **HunyuanVideo 1.5 moves most naturally** (sh_002_040: Tobin reads, lifts and offers the
+  letter, action 9, tied with LTX and Wan I2V) but is 3 to 5 times slower than LTX
+  and also wanders (sh_002_140 ends on a close-up of the lamp).
+- **Image-to-video models act; control models hold the frame.** VACE and Fun Control keep the
+  previs camera and layout exactly (the pan following Tobin down the path in sh_003_050 is right
+  only in these two), but they under-act: the skeleton gesture is too subtle a signal, so the
+  hand-out in sh_002_040 never happens (Fun 2/10). VACE also lost or added people when the still
+  and the control disagreed (physics 6.0).
+- **Luma drifts most when given a still**: it pushes in or cuts to a close-up (sh_002_040,
+  sh_003_050 became a close-up of a different man), scoring lowest on action despite the most
+  motion.
+- **The still decides a lot.** Every model inherits its faults: the duplicate Mara in
+  sh_002_040 and the second man in sh_002_110 are in all six clips. The `--layout frame` re-light
+  reframed sh_003_050 into a portrait; `--layout depth` kept the wide shot. Check the still's
+  people count and framing before spending GPU time on it.
+- sh_002_110 (Tobin lowers a notice in the first second, then holds) scored low for every model;
+  the action is too small to judge from six frames.
+
+Best clip per shot (LTX for 001_020, 002_020, 002_060, 003_050; Hunyuan for 002_040, 002_110;
+Wan I2V for 002_140) finished with SeedVR2 at 1080p: `out/bake2/<shot>/*_x1080_24fps.mp4`.
+
+Next:
+
+1. **LTX-2.5 Layout-To-Render IC-LoRA**: LTX's quality with the previs as the control, which is
+   what the race says we need (i2v acting plus control framing). Each LTX IC-LoRA repo on Hugging
+   Face is gated separately; accepting the LTX-2.5 base licence did not open them. Accept
+   `Lightricks/LTX-2.5-22b-IC-LoRA-Layout-To-Render` (and Ingredients, Refine-Details,
+   Pixel-Spatial-Upscaler), then `models.py ltx_layout` and
+   `bake.py ltx <shot> --still X --lora ltx-2.5-22b-ic-lora-layout-to-render-1.0.safetensors`.
+2. Lock the camera in the i2v prompt ("static camera", "the camera pans right with him") from the
+   shot's camera move, to stop LTX and Hunyuan wandering.
+3. Gate stills automatically: count people and compare the layout with the previs people mask
+   before the race.
+4. Identity: face-cropped reference sheet or per-actor LoRA (the LTX Ingredients LoRA may do this).
