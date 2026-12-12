@@ -1,0 +1,649 @@
+{
+ "location_id": "loc_lighthouse_lantern_room",
+ "shots": [
+  {
+   "shot_id": "sh_002_020",
+   "notes": "Tobin takes the last step up out of the spiral stair, turns into the lantern room and walks two steps toward the retreating camera, then stops with his head down, catching his breath.",
+   "actors": [
+    {
+     "character_id": "char_tobin",
+     "beats": [
+      {
+       "at_s": 0.0,
+       "position": [
+        -1.05,
+        -1.3
+       ],
+       "facing_deg": 45.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 0.9,
+       "position": [
+        -0.85,
+        -1.1
+       ],
+       "facing_deg": 45.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 1.5,
+       "position": [
+        -0.85,
+        -1.1
+       ],
+       "facing_deg": 160.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 2.3,
+       "position": [
+        -0.49,
+        -2.08
+       ],
+       "facing_deg": 160.0,
+       "gesture": "look_down"
+      },
+      {
+       "at_s": 3.0,
+       "position": [
+        -0.49,
+        -2.08
+       ],
+       "facing_deg": 160.0,
+       "gesture": "look_down"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_002_030",
+   "notes": "Mara stays at her mark for the close-up, reaching in to lower the burning lamp onto the workbench beside the logbook. She releases it and withdraws her hand, leaving the lamp in place.",
+   "actors": [
+    {
+     "character_id": "char_mara",
+     "beats": [
+      {
+       "at_s": 0.0,
+       "position": [
+        2.0,
+        1.0
+       ],
+       "facing_deg": 90.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 0.4,
+       "position": [
+        2.0,
+        1.0
+       ],
+       "facing_deg": 90.0,
+       "gesture": "hand_out"
+      },
+      {
+       "at_s": 1.3,
+       "position": [
+        2.0,
+        1.0
+       ],
+       "facing_deg": 90.0,
+       "gesture": "both_hands_forward"
+      },
+      {
+       "at_s": 2.2,
+       "position": [
+        2.0,
+        1.0
+       ],
+       "facing_deg": 90.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 4.0,
+       "position": [
+        2.0,
+        1.0
+       ],
+       "facing_deg": 90.0,
+       "gesture": "none"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_002_040",
+   "notes": "Tobin remains on his mark, delivers the announcement, then extends the notice toward Mara. Mara stays still and does not take it.",
+   "actors": [
+    {
+     "character_id": "char_tobin",
+     "beats": [
+      {
+       "at_s": 0.0,
+       "position": [
+        0.6,
+        -1.65
+       ],
+       "facing_deg": 28.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 5.2,
+       "position": [
+        0.6,
+        -1.65
+       ],
+       "facing_deg": 28.0,
+       "gesture": "hand_out"
+      },
+      {
+       "at_s": 7.0,
+       "position": [
+        0.6,
+        -1.65
+       ],
+       "facing_deg": 28.0,
+       "gesture": "hand_out"
+      }
+     ]
+    },
+    {
+     "character_id": "char_mara",
+     "beats": [
+      {
+       "at_s": 0.0,
+       "position": [
+        1.25,
+        -0.45
+       ],
+       "facing_deg": 208.0,
+       "gesture": "none"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_002_050",
+   "notes": "Mara holds her mark in the static medium close-up, delivering the line: “Forty-one years. Every night written down.”",
+   "actors": [
+    {
+     "character_id": "char_mara",
+     "beats": [
+      {
+       "at_s": 0.0,
+       "position": [
+        1.25,
+        -0.45
+       ],
+       "facing_deg": 208.0,
+       "gesture": "none"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_002_060",
+   "notes": "Mara stays at her mark and turns the logbook toward Tobin with a sustained offering gesture. Tobin holds his ground, drops his gaze to the dense pages, then turns toward the dead lens and looks up at it.",
+   "actors": [
+    {
+     "character_id": "char_mara",
+     "beats": [
+      {
+       "at_s": 0.0,
+       "position": [
+        2.0,
+        0.55
+       ],
+       "facing_deg": 108.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 0.3,
+       "position": [
+        2.0,
+        0.55
+       ],
+       "facing_deg": 108.0,
+       "gesture": "hand_out"
+      }
+     ]
+    },
+    {
+     "character_id": "char_tobin",
+     "beats": [
+      {
+       "at_s": 0.0,
+       "position": [
+        1.65,
+        -0.65
+       ],
+       "facing_deg": 52.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 0.8,
+       "position": [
+        1.65,
+        -0.65
+       ],
+       "facing_deg": 20.0,
+       "gesture": "look_down"
+      },
+      {
+       "at_s": 2.2,
+       "position": [
+        1.65,
+        -0.65
+       ],
+       "facing_deg": 20.0,
+       "gesture": "look_down"
+      },
+      {
+       "at_s": 2.7,
+       "position": [
+        1.65,
+        -0.65
+       ],
+       "facing_deg": 291.0,
+       "gesture": "look_up"
+      },
+      {
+       "at_s": 5.0,
+       "position": [
+        1.65,
+        -0.65
+       ],
+       "facing_deg": 291.0,
+       "gesture": "look_up"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_002_070",
+   "notes": "Tobin holds his mark, looking toward the dark lens as he quietly observes, \"It isn't even lit.\"",
+   "actors": [
+    {
+     "character_id": "char_tobin",
+     "beats": [
+      {
+       "at_s": 0.0,
+       "position": [
+        0.6,
+        -1.65
+       ],
+       "facing_deg": 335.0,
+       "gesture": "none"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_002_080",
+   "notes": "Mara stays on her mark for the static MCU. She glances toward the seized mechanism, then makes a small explanatory hand gesture and a two-handed carrying gesture as she describes moving the lamp by hand.",
+   "actors": [
+    {
+     "character_id": "char_mara",
+     "beats": [
+      {
+       "at_s": 0.0,
+       "position": [
+        1.25,
+        -0.45
+       ],
+       "facing_deg": 208.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 0.7,
+       "position": [
+        1.25,
+        -0.45
+       ],
+       "facing_deg": 208.0,
+       "gesture": "look_right"
+      },
+      {
+       "at_s": 2.4,
+       "position": [
+        1.25,
+        -0.45
+       ],
+       "facing_deg": 208.0,
+       "gesture": "hand_out"
+      },
+      {
+       "at_s": 3.8,
+       "position": [
+        1.25,
+        -0.45
+       ],
+       "facing_deg": 208.0,
+       "gesture": "both_hands_forward"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_002_090",
+   "notes": "Tobin remains still on his mark and delivers the quiet question, holding his gaze toward the woman.",
+   "actors": [
+    {
+     "character_id": "char_tobin",
+     "beats": [
+      {
+       "at_s": 0.0,
+       "position": [
+        0.6,
+        -1.65
+       ],
+       "facing_deg": 28.0,
+       "gesture": "none"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_002_100",
+   "notes": "Mara remains still at her close-up mark, facing slightly off camera, and delivers the line matter-of-factly.",
+   "actors": [
+    {
+     "character_id": "char_mara",
+     "beats": [
+      {
+       "at_s": 0.0,
+       "position": [
+        1.25,
+        -0.45
+       ],
+       "facing_deg": 208.0,
+       "gesture": "none"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_002_110",
+   "notes": "Tobin stays on his foreground OTS mark, beginning with his gaze lowered to the notice. He lowers it out of his sightline by about 1.2 seconds, then holds still as the rack focus carries attention through the glass to the distant ship's light.",
+   "actors": [
+    {
+     "character_id": "char_tobin",
+     "beats": [
+      {
+       "at_s": 0.0,
+       "position": [
+        1.0,
+        -1.65
+       ],
+       "facing_deg": 330.0,
+       "gesture": "look_down"
+      },
+      {
+       "at_s": 1.2,
+       "position": [
+        1.0,
+        -1.65
+       ],
+       "facing_deg": 330.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 5.0,
+       "position": [
+        1.0,
+        -1.65
+       ],
+       "facing_deg": 330.0,
+       "gesture": "none"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_002_120",
+   "notes": "Tobin lowers the satchel at his feet, turns slightly toward the camera to work off his coat, then faces the bench, steps in and takes the wrench, pausing as its weight settles.",
+   "actors": [
+    {
+     "character_id": "char_tobin",
+     "beats": [
+      {
+       "at_s": 0.0,
+       "position": [
+        1.95,
+        -0.25
+       ],
+       "facing_deg": 90.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 0.25,
+       "position": [
+        1.95,
+        -0.25
+       ],
+       "facing_deg": 90.0,
+       "gesture": "look_down"
+      },
+      {
+       "at_s": 0.95,
+       "position": [
+        1.95,
+        -0.25
+       ],
+       "facing_deg": 90.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 1.15,
+       "position": [
+        1.95,
+        -0.25
+       ],
+       "facing_deg": 180.0,
+       "gesture": "both_hands_forward"
+      },
+      {
+       "at_s": 2.75,
+       "position": [
+        1.95,
+        -0.25
+       ],
+       "facing_deg": 180.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 3.05,
+       "position": [
+        1.95,
+        -0.25
+       ],
+       "facing_deg": 90.0,
+       "gesture": "look_down"
+      },
+      {
+       "at_s": 3.45,
+       "position": [
+        2.08,
+        -0.25
+       ],
+       "facing_deg": 90.0,
+       "gesture": "both_hands_forward"
+      },
+      {
+       "at_s": 4.25,
+       "position": [
+        2.08,
+        -0.25
+       ],
+       "facing_deg": 90.0,
+       "gesture": "look_down"
+      },
+      {
+       "at_s": 4.8,
+       "position": [
+        2.08,
+        -0.25
+       ],
+       "facing_deg": 90.0,
+       "gesture": "none"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_002_130",
+   "notes": "Tobin remains at his mark, holding the wrench. As he asks Mara to show him the seizure, he makes a small open-handed invitation, then settles his hand.",
+   "actors": [
+    {
+     "character_id": "char_tobin",
+     "beats": [
+      {
+       "at_s": 0.0,
+       "position": [
+        1.85,
+        -0.35
+       ],
+       "facing_deg": 40.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 0.45,
+       "position": [
+        1.85,
+        -0.35
+       ],
+       "facing_deg": 40.0,
+       "gesture": "hand_out"
+      },
+      {
+       "at_s": 1.55,
+       "position": [
+        1.85,
+        -0.35
+       ],
+       "facing_deg": 40.0,
+       "gesture": "none"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_002_140",
+   "notes": "Mara studies Tobin, then hurries around the plinth to lift the lamp from the workbench. She carries it back to the gearwork and holds it close to the seized mechanism; Tobin remains still.",
+   "actors": [
+    {
+     "character_id": "char_tobin",
+     "beats": [
+      {
+       "at_s": 0.0,
+       "position": [
+        0.725,
+        -0.85
+       ],
+       "facing_deg": 240.0,
+       "gesture": "none"
+      }
+     ]
+    },
+    {
+     "character_id": "char_mara",
+     "beats": [
+      {
+       "at_s": 0.0,
+       "position": [
+        -0.75,
+        -0.75
+       ],
+       "facing_deg": 120.0,
+       "gesture": "look_left"
+      },
+      {
+       "at_s": 0.8,
+       "position": [
+        -0.75,
+        -0.75
+       ],
+       "facing_deg": 94.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 1.0,
+       "position": [
+        -0.75,
+        -0.75
+       ],
+       "facing_deg": null,
+       "gesture": "none"
+      },
+      {
+       "at_s": 1.22,
+       "position": [
+        -0.55,
+        -1.15
+       ],
+       "facing_deg": null,
+       "gesture": "none"
+      },
+      {
+       "at_s": 2.0,
+       "position": [
+        1.0,
+        -1.25
+       ],
+       "facing_deg": null,
+       "gesture": "none"
+      },
+      {
+       "at_s": 3.43,
+       "position": [
+        2.05,
+        1.4
+       ],
+       "facing_deg": 120.0,
+       "gesture": "hand_out"
+      },
+      {
+       "at_s": 4.61,
+       "position": [
+        1.3,
+        -0.85
+       ],
+       "facing_deg": null,
+       "gesture": "hand_out"
+      },
+      {
+       "at_s": 4.91,
+       "position": [
+        1.0,
+        -0.3
+       ],
+       "facing_deg": 288.0,
+       "gesture": "hand_out"
+      },
+      {
+       "at_s": 6.0,
+       "position": [
+        1.0,
+        -0.3
+       ],
+       "facing_deg": 288.0,
+       "gesture": "hand_out"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

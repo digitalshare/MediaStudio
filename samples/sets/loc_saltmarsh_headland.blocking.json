@@ -1,0 +1,469 @@
+{
+ "location_id": "loc_saltmarsh_headland",
+ "shots": [
+  {
+   "shot_id": "sh_001_020",
+   "notes": "Tobin holds against the gale at his mark, takes one short step to his reading position by the gate, then lowers his gaze to the folded notice and remains still.",
+   "actors": [
+    {
+     "character_id": "char_tobin",
+     "beats": [
+      {
+       "at_s": 0.0,
+       "position": [
+        0.25,
+        -13.2
+       ],
+       "facing_deg": 0.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 0.8,
+       "position": [
+        0.25,
+        -13.2
+       ],
+       "facing_deg": 0.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 0.97,
+       "position": [
+        0.45,
+        -13.15
+       ],
+       "facing_deg": 0.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 1.7,
+       "position": [
+        0.45,
+        -13.15
+       ],
+       "facing_deg": 0.0,
+       "gesture": "look_down"
+      },
+      {
+       "at_s": 8.0,
+       "position": [
+        0.45,
+        -13.15
+       ],
+       "facing_deg": 0.0,
+       "gesture": "look_down"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_001_030",
+   "notes": "Mara holds still at the south gallery rail, facing Tobin below with the burning brass oil lamp extended in one hand as the camera tilts up to reveal her.",
+   "actors": [
+    {
+     "character_id": "char_mara",
+     "beats": [
+      {
+       "at_s": 0.0,
+       "position": [
+        0.0,
+        -2.85
+       ],
+       "facing_deg": 180.0,
+       "gesture": "hand_out"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_001_040",
+   "notes": "Static OTS from the gallery: Mara holds in the foreground, looking down toward the gate. Tobin remains at his mark below, facing and looking up toward her as he shouts his Harbor Authority line.",
+   "actors": [
+    {
+     "character_id": "char_mara",
+     "beats": [
+      {
+       "at_s": 0.0,
+       "position": [
+        0.0,
+        -2.85
+       ],
+       "facing_deg": 180.0,
+       "gesture": "look_down"
+      }
+     ]
+    },
+    {
+     "character_id": "char_tobin",
+     "beats": [
+      {
+       "at_s": 0.0,
+       "position": [
+        0.25,
+        -13.2
+       ],
+       "facing_deg": 0.0,
+       "gesture": "look_up"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_001_050",
+   "notes": "Mara holds in silence, turns toward the camera without answering, then turns to the lantern-room door and steps inside. She stops just within the glazing and remains still as the lamp glow recedes behind the glass.",
+   "actors": [
+    {
+     "character_id": "char_mara",
+     "beats": [
+      {
+       "at_s": 0.0,
+       "position": [
+        0.0,
+        -2.55
+       ],
+       "facing_deg": 0.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 0.8,
+       "position": [
+        0.0,
+        -2.55
+       ],
+       "facing_deg": 90.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 1.6,
+       "position": [
+        0.0,
+        -2.55
+       ],
+       "facing_deg": 0.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 2.5,
+       "position": [
+        0.0,
+        -1.45
+       ],
+       "facing_deg": 0.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 5.0,
+       "position": [
+        0.0,
+        -1.45
+       ],
+       "facing_deg": 0.0,
+       "gesture": "none"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_001_060",
+   "notes": "Tobin brings both hands up and steps into the shove, driving the rusted gate open; he holds briefly as it shrieks away, then lets his hands drop.",
+   "actors": [
+    {
+     "character_id": "char_tobin",
+     "beats": [
+      {
+       "at_s": 0.0,
+       "position": [
+        0.1,
+        -13.1
+       ],
+       "facing_deg": 0.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 0.3,
+       "position": [
+        0.1,
+        -13.1
+       ],
+       "facing_deg": 0.0,
+       "gesture": "both_hands_forward"
+      },
+      {
+       "at_s": 1.0,
+       "position": [
+        0.1,
+        -12.7
+       ],
+       "facing_deg": 0.0,
+       "gesture": "both_hands_forward"
+      },
+      {
+       "at_s": 1.7,
+       "position": [
+        0.1,
+        -12.7
+       ],
+       "facing_deg": 0.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 3.0,
+       "position": [
+        0.1,
+        -12.7
+       ],
+       "facing_deg": 0.0,
+       "gesture": "none"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_003_030",
+   "notes": "Tobin walks out through the open gate toward the retreating camera, coat on one shoulder, and stops just outside. He fishes the folded notice from his pocket, looks down at the red seal, then folds it once more, small, and holds it.",
+   "actors": [
+    {
+     "character_id": "char_tobin",
+     "beats": [
+      {
+       "at_s": 0.0,
+       "position": [
+        0.0,
+        -11.5
+       ],
+       "facing_deg": null,
+       "gesture": "none"
+      },
+      {
+       "at_s": 1.1,
+       "position": [
+        0.45,
+        -12.85
+       ],
+       "facing_deg": 180.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 1.8,
+       "position": [
+        0.45,
+        -12.85
+       ],
+       "facing_deg": 180.0,
+       "gesture": "look_down"
+      },
+      {
+       "at_s": 2.8,
+       "position": [
+        0.45,
+        -12.85
+       ],
+       "facing_deg": 180.0,
+       "gesture": "both_hands_forward"
+      },
+      {
+       "at_s": 4.0,
+       "position": [
+        0.45,
+        -12.85
+       ],
+       "facing_deg": 180.0,
+       "gesture": "both_hands_forward"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_003_040",
+   "notes": "Tobin remains still at his mark for the insert. He reaches into his pocket and brings out the notice, lowers his gaze to the red seal, then brings both hands together to fold it once more, small.",
+   "actors": [
+    {
+     "character_id": "char_tobin",
+     "beats": [
+      {
+       "at_s": 0.0,
+       "position": [
+        0.4,
+        -13.3
+       ],
+       "facing_deg": 180.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 0.7,
+       "position": [
+        0.4,
+        -13.3
+       ],
+       "facing_deg": 180.0,
+       "gesture": "hand_out"
+      },
+      {
+       "at_s": 1.5,
+       "position": [
+        0.4,
+        -13.3
+       ],
+       "facing_deg": 180.0,
+       "gesture": "look_down"
+      },
+      {
+       "at_s": 2.4,
+       "position": [
+        0.4,
+        -13.3
+       ],
+       "facing_deg": 180.0,
+       "gesture": "both_hands_forward"
+      },
+      {
+       "at_s": 4.0,
+       "position": [
+        0.4,
+        -13.3
+       ],
+       "facing_deg": 180.0,
+       "gesture": "both_hands_forward"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_003_050",
+   "notes": "Tobin starts on his mark facing the camera, turns to the east gatepost, steps in and tucks the folded notice into the gap with an outstretched hand, then turns and walks away south down the chalk path. The camera pans to follow him as he strolls out of the gate area, still on his feet when the shot ends.",
+   "actors": [
+    {
+     "character_id": "char_tobin",
+     "beats": [
+      {
+       "at_s": 0.0,
+       "position": [
+        0.9,
+        -13.0
+       ],
+       "facing_deg": 180.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 0.7,
+       "position": [
+        0.9,
+        -13.0
+       ],
+       "facing_deg": 0.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 1.5,
+       "position": [
+        1.3,
+        -12.85
+       ],
+       "facing_deg": 0.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 2.2,
+       "position": [
+        1.3,
+        -12.85
+       ],
+       "facing_deg": 0.0,
+       "gesture": "hand_out"
+      },
+      {
+       "at_s": 3.0,
+       "position": [
+        1.3,
+        -12.85
+       ],
+       "facing_deg": 0.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 3.5,
+       "position": [
+        1.3,
+        -12.85
+       ],
+       "facing_deg": 180.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 7.0,
+       "position": [
+        0.8,
+        -17.2
+       ],
+       "facing_deg": null,
+       "gesture": "none"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot_id": "sh_003_060",
+   "notes": "Mara holds her gallery mark in close-up, looks down to the oil lamp and blows it out, then lifts her gaze to follow the thread of smoke as it thins and disappears; she stays still as the image fades.",
+   "actors": [
+    {
+     "character_id": "char_mara",
+     "beats": [
+      {
+       "at_s": 0.0,
+       "position": [
+        0.0,
+        -2.8
+       ],
+       "facing_deg": 180.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 1.0,
+       "position": [
+        0.0,
+        -2.8
+       ],
+       "facing_deg": 180.0,
+       "gesture": "look_down"
+      },
+      {
+       "at_s": 2.5,
+       "position": [
+        0.0,
+        -2.8
+       ],
+       "facing_deg": 180.0,
+       "gesture": "none"
+      },
+      {
+       "at_s": 4.0,
+       "position": [
+        0.0,
+        -2.8
+       ],
+       "facing_deg": 180.0,
+       "gesture": "look_up"
+      },
+      {
+       "at_s": 7.0,
+       "position": [
+        0.0,
+        -2.8
+       ],
+       "facing_deg": 180.0,
+       "gesture": "look_up"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

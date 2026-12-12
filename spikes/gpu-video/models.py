@@ -20,6 +20,8 @@ MODELS = Path("/opt/comfy/ComfyUI/models")
 CACHE = Path("/opt/comfy/hf")
 
 W22 = "Comfy-Org/Wan-2.2"
+W22R = "Comfy-Org/Wan_2.2_ComfyUI_Repackaged"
+H15 = "Comfy-Org/HunyuanVideo_1.5_repackaged"
 SETS: dict[str, list[tuple[str, str, str]]] = {
     # Wan 2.2 VACE-Fun A14B (Apache 2.0): control video (depth, pose...) + reference images +
     # first frame. Two experts (high noise, then low noise), fp8; 4-step distill LoRAs.
@@ -98,6 +100,53 @@ SETS: dict[str, list[tuple[str, str, str]]] = {
         ),
         ("Comfy-Org/SeedVR2", "vae/seedvr2_ema_vae_fp16.safetensors", "vae"),
     ],
+    # Wan 2.2 Fun Control A14B (Apache 2.0): a control video (pose, depth, canny) and an
+    # optional first frame; the other Wan control model, to compare with VACE.
+    "wan_fun_control": [
+        (
+            W22R,
+            f"split_files/diffusion_models/wan2.2_fun_control_{n}_noise_14B_fp8_scaled.safetensors",
+            "diffusion_models",
+        )
+        for n in ("high", "low")
+    ],
+    # Wan 2.2 Animate 14B (Apache 2.0): a character image driven by a pose video, put into a
+    # background video; made for acting.
+    "wan_animate": [
+        (
+            W22R,
+            "split_files/diffusion_models/wan2.2_animate_14B_int8_convrot.safetensors",
+            "diffusion_models",
+        ),
+        (W22R, "split_files/loras/wan2.2_animate_14B_relight_lora_bf16.safetensors", "loras"),
+        (
+            "Comfy-Org/Wan_2.1_ComfyUI_repackaged",
+            "split_files/clip_vision/clip_vision_h.safetensors",
+            "clip_vision",
+        ),
+    ],
+    # HunyuanVideo 1.5 (Tencent community licence): 720p image-to-video, then 1080p super-res.
+    "hunyuan15": [
+        (
+            H15,
+            "split_files/diffusion_models/hunyuanvideo1.5_720p_i2v_cfg_distilled_fp8_scaled.safetensors",
+            "diffusion_models",
+        ),
+        (
+            H15,
+            "split_files/diffusion_models/hunyuanvideo1.5_1080p_sr_distilled_fp8_scaled.safetensors",
+            "diffusion_models",
+        ),
+        (
+            H15,
+            "split_files/latent_upscale_models/hunyuanvideo15_latent_upsampler_1080p.safetensors",
+            "latent_upscale_models",
+        ),
+        (H15, "split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors", "text_encoders"),
+        (H15, "split_files/text_encoders/byt5_small_glyphxl_fp16.safetensors", "text_encoders"),
+        (H15, "split_files/vae/hunyuanvideo15_vae_fp16.safetensors", "vae"),
+        ("Comfy-Org/sigclip_vision_384", "sigclip_vision_patch14_384.safetensors", "clip_vision"),
+    ],
     # LTX-2.5 22B with the Layout-To-Render IC-LoRA (gated: needs HF_TOKEN).
     "ltx": [
         (
@@ -117,6 +166,9 @@ SETS: dict[str, list[tuple[str, str, str]]] = {
             "latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
             "latent_upscale_models",
         ),
+    ],
+    # The IC-LoRAs: each repo is gated on its own (accept each licence on Hugging Face).
+    "ltx_layout": [
         (
             "Lightricks/LTX-2.5-22b-IC-LoRA-Layout-To-Render",
             "ltx-2.5-22b-ic-lora-layout-to-render-1.0.safetensors",
@@ -127,14 +179,47 @@ SETS: dict[str, list[tuple[str, str, str]]] = {
             "LTX-2.5_ICLoRA_Layout_To_Render_Two_Stage_Distilled.json",
             "../workflows",
         ),
+        ("Lightricks/LTX-2.5-22b-IC-LoRA-Layout-To-Render", "examples/blocking.mp4", "../examples"),
     ],
 }
 
 
-def fetch(repo: str, path: str, kind: str) -> Path:
-    local = Path(
-        hf_hub_download(repo, path, local_dir=CACHE / repo, token=os.environ.get("HF_TOKEN"))
+def hf_token() -> str | None:
+    """The token for gated repos, resolved at run time on the machine from Secrets Manager
+    (mediastudio/gpu-lab/hf-token, readable by the machine's role only); never printed."""
+    if os.environ.get("HF_TOKEN"):
+        return os.environ["HF_TOKEN"]
+    import json
+    import subprocess
+
+    out = subprocess.run(
+        [
+            "aws",
+            "secretsmanager",
+            "get-secret-value",
+            "--region",
+            "us-east-1",
+            "--secret-id",
+            "mediastudio/gpu-lab/hf-token",
+            "--query",
+            "SecretString",
+            "--output",
+            "text",
+        ],
+        capture_output=True,
+        text=True,
     )
+    if out.returncode != 0:
+        print("no HF token: gated repos will fail", file=sys.stderr)
+        return None
+    return json.loads(out.stdout)["token"]
+
+
+TOKEN = hf_token()
+
+
+def fetch(repo: str, path: str, kind: str) -> Path:
+    local = Path(hf_hub_download(repo, path, local_dir=CACHE / repo, token=TOKEN))
     dest = MODELS / kind / Path(path).name
     dest.parent.mkdir(parents=True, exist_ok=True)
     if not dest.exists():
@@ -145,9 +230,15 @@ def fetch(repo: str, path: str, kind: str) -> Path:
 
 if __name__ == "__main__":
     if sys.argv[1] == "--list":
-        for s in HfApi().model_info(sys.argv[2], files_metadata=True).siblings:
+        for s in HfApi(token=TOKEN).model_info(sys.argv[2], files_metadata=True).siblings:
             print(f"{s.rfilename}  {(s.size or 0) / 1e9:.1f} GB")
         sys.exit(0)
+    failed = []
     for name in sys.argv[1:]:
         for repo, path, kind in SETS[name]:
-            fetch(repo, path, kind)
+            try:
+                fetch(repo, path, kind)
+            except Exception as exc:  # keep going: one gated repo must not stop the rest
+                print(f"FAILED {repo}/{path}: {type(exc).__name__}", flush=True)
+                failed.append(path)
+    sys.exit(1 if failed else 0)

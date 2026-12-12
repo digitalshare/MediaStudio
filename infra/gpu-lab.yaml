@@ -21,6 +21,40 @@ Parameters:
     Default: 8
     Description: Uptime after each boot before the machine stops itself.
 Resources:
+  # Hugging Face read token for gated model repos (LTX-2.5). The template creates the secret with
+  # a placeholder; the real value is written with put-secret-value from $HF_TOKEN, never shown.
+  # Not rotated automatically: AWS cannot rotate a Hugging Face token; replace it on HF instead.
+  SecretsKey:
+    Type: AWS::KMS::Key
+    Properties:
+      Description: MediaStudio GPU lab - encrypts the Hugging Face token secret
+      EnableKeyRotation: true
+      KeyPolicy:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AccountAdmin
+            Effect: Allow
+            Principal: { AWS: !Sub "arn:aws:iam::${AWS::AccountId}:root" }
+            Action: kms:*
+            Resource: "*"
+          - Sid: UseThroughSecretsManagerOnly
+            Effect: Allow
+            Principal: { AWS: !Sub "arn:aws:iam::${AWS::AccountId}:root" }
+            Action: [kms:GenerateDataKey, kms:Decrypt, kms:DescribeKey]
+            Resource: "*"
+            Condition:
+              StringEquals: { "kms:ViaService": !Sub "secretsmanager.${AWS::Region}.amazonaws.com" }
+      Tags:
+        - { Key: Project, Value: mediastudio }
+  HfToken:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: mediastudio/gpu-lab/hf-token
+      Description: Hugging Face read token for gated model downloads on the GPU lab machine
+      KmsKeyId: !Ref SecretsKey
+      SecretString: '{"token": "placeholder"}'
+      Tags:
+        - { Key: Project, Value: mediastudio }
   Role:
     Type: AWS::IAM::Role
     Properties:
@@ -45,6 +79,18 @@ Resources:
                 Resource: !Sub arn:aws:s3:::${ArtifactsBucket}
                 Condition:
                   StringLike: { "s3:prefix": ["gpu-lab/*", "film/*"] }
+        - PolicyName: gpu-lab-hf-token-read
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [secretsmanager:GetSecretValue, secretsmanager:DescribeSecret]
+                Resource: !Ref HfToken
+                Condition: { Bool: { "aws:SecureTransport": "true" } }
+              - Effect: Allow
+                Action: [kms:Decrypt, kms:DescribeKey]
+                Resource: !GetAtt SecretsKey.Arn
+                Condition: { Bool: { "aws:SecureTransport": "true" } }
       Tags:
         - { Key: Project, Value: mediastudio }
   Profile:
@@ -92,3 +138,4 @@ Resources:
 Outputs:
   LaunchTemplateId: { Value: !Ref LaunchTemplate }
   RoleName: { Value: !Ref Role }
+  HfTokenSecret: { Value: !Ref HfToken }

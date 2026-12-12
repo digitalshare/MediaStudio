@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -22,9 +23,12 @@ sys.path.insert(0, str(Path(__file__).parent))
 import graphs  # noqa: E402
 
 FILM = Path("out/film3")
-CONTROL = Path("out/control")
-OUT = Path("out/bake")
+# Blocked controls, full shot length at 24 fps (mediastudio.film.control --fps 24). The first
+# round (out/control, 16 fps, frozen stand-ins) is kept in out/control_v1 and out/bake.
+CONTROL = Path(os.environ.get("BAKE_CONTROL", "out/control24"))
+OUT = Path(os.environ.get("BAKE_OUT", "out/bake2"))
 W, H = 832, 480
+LW, LH = 1216, 704  # LTX: multiples of 32, the same shape as 832x480
 
 
 def manifest() -> dict:
@@ -93,7 +97,8 @@ def still_prompt(
     ]
     for k, c in enumerate(people):
         lines.append(
-            f"The {'grey ' if layout == 'key' else ''}figure {where(c['x'])} is the person in image {first_ref + k}: "
+            f"The {'grey ' if layout == 'key' else ''}figure {where(c['x'])} is the person in "
+            f"image {first_ref + k}: "
             f"{c['face']} Wearing {outfit(c, scene_id, sid)}"
         )
     lines.append(f"Shot: {r['image_prompt']}")
@@ -204,6 +209,126 @@ def control_frame(sid: str, i: int, mode: str) -> Image.Image:
     return out.resize((W, H))
 
 
+def shot_prompt(sid: str, m: dict, people: list[dict], action: str = "") -> str:
+    """Who is in the shot and what they wear, the action (the motion prompt and the blocking),
+    then the place and the look."""
+    r = m["shots"][sid]
+    scene_id = next(s for s in m["scenes"] if sid.startswith(f"sh_{s[3:]}"))
+    sc = m["scenes"][scene_id]
+    who = " ".join(
+        f"{c['name']}, {where(c['x'])}: {c['face']} Wearing {outfit(c, scene_id, sid)}"
+        for c in people
+    )
+    prompt = (
+        f"{who} {r['motion_prompt']} {action} {sc['setting']} {sc['look']} "
+        "Photorealistic 35mm film."
+    )
+    for c in m["cast"]["characters"]:
+        prompt = prompt.replace(f"[{c['token']}]", c["name"])
+    return " ".join(prompt.split())
+
+
+def run_ltx(
+    sid: str, still: Path, seed: int, lora: str | None = None, control: str = "pose"
+) -> Path:
+    """LTX-2.5 from the re-lit still: image to video, or with an IC-LoRA (Layout-To-Render)
+    driven by the blocked previs (``control``: pose = depth with skeletons, clay = the grey
+    viewport render)."""
+    m = manifest()
+    people = people_left_to_right(sid, m["cast"])
+    info = json.loads((CONTROL / sid / "info.json").read_text())
+    total = min(info["frames"], 241)
+    frames = (total - 1) // 8 * 8 + 1
+    dest = OUT / sid
+    dest.mkdir(parents=True, exist_ok=True)
+    tag = f"ltx_{'i2v' if not lora else Path(lora).stem.split('lora-')[-1] + '_' + control}_{seed}"
+    first = dest / f"{tag}_first.png"
+    Image.open(still).convert("RGB").resize((LW, LH), Image.LANCZOS).save(first)
+    inputs = [first]
+    guide = None
+    if lora:
+        if control == "clay":
+            frames_img = [
+                Image.open(CONTROL / sid / f"clay_{i:04d}.png").convert("RGB").resize((LW, LH))
+                for i in range(frames)
+            ]
+        else:
+            frames_img = [control_frame(sid, i, "pose").resize((LW, LH)) for i in range(frames)]
+        guide = frames_to_video(frames_img, dest / f"{tag}_control.mp4", info["fps"])
+        inputs.append(guide)
+    prompt = shot_prompt(sid, m, people, info.get("blocking", ""))
+    graph = graphs.ltx(
+        first.name,
+        prompt,
+        seed,
+        LW,
+        LH,
+        frames,
+        int(info["fps"]),
+        control=guide.name if guide else None,
+        lora=lora,
+    )
+    res = graphs.run_job(f"{sid}_{tag}", graph, inputs, dest, timeout_s=5400)
+    out = dest / f"{sid}_{tag}__{res['files'][0]}"
+    (dest / f"{tag}.txt").write_text(f"{prompt}\n\n{res}")
+    print(f"{out} in {res['seconds']} s")
+    return out
+
+
+def sampled(sid: str, most: int = 81, step: int = 4) -> tuple[list[int], float, dict]:
+    """Up to ``most`` control frames (a multiple of ``step`` plus 1) taken evenly over the whole
+    shot, and the frame rate that keeps them in real time."""
+    info = json.loads((CONTROL / sid / "info.json").read_text())
+    total = info["frames"]
+    n = (min(total, most) - 1) // step * step + 1
+    idx = [int(i) for i in np.round(np.linspace(0, total - 1, n))]
+    return idx, (n - 1) / ((total - 1) / info["fps"]), info
+
+
+def run_fun(sid: str, still: Path, seed: int) -> Path:
+    """Wan 2.2 Fun Control: the blocked previs (depth with skeletons) plus the re-lit still."""
+    m = manifest()
+    people = people_left_to_right(sid, m["cast"])
+    idx, fps, info = sampled(sid)
+    dest = OUT / sid
+    dest.mkdir(parents=True, exist_ok=True)
+    tag = f"fun_{seed}"
+    first = dest / f"{tag}_first.png"
+    Image.open(still).convert("RGB").resize((W, H), Image.LANCZOS).save(first)
+    control = frames_to_video(
+        [control_frame(sid, i, "pose") for i in idx], dest / f"{tag}_control.mp4", fps
+    )
+    prompt = shot_prompt(sid, m, people, info.get("blocking", ""))
+    graph = graphs.wan_fun_control(
+        control.name, first.name, prompt, seed, W, H, len(idx), round(fps, 3)
+    )
+    return _finish_job(sid, tag, graph, [control, first], dest, prompt)
+
+
+def run_hunyuan(sid: str, still: Path, seed: int) -> Path:
+    """HunyuanVideo 1.5 720p image to video from the re-lit still (no control)."""
+    m = manifest()
+    people = people_left_to_right(sid, m["cast"])
+    info = json.loads((CONTROL / sid / "info.json").read_text())
+    frames = (min(info["frames"], 121) - 1) // 4 * 4 + 1
+    dest = OUT / sid
+    dest.mkdir(parents=True, exist_ok=True)
+    tag = f"hunyuan_{seed}"
+    first = dest / f"{tag}_first.png"
+    Image.open(still).convert("RGB").resize((1248, 720), Image.LANCZOS).save(first)
+    prompt = shot_prompt(sid, m, people, info.get("blocking", ""))
+    graph = graphs.hunyuan15_i2v(first.name, prompt, seed, 1248, 720, frames, int(info["fps"]))
+    return _finish_job(sid, tag, graph, [first], dest, prompt)
+
+
+def _finish_job(sid: str, tag: str, graph: dict, inputs: list[Path], dest: Path, prompt: str):
+    res = graphs.run_job(f"{sid}_{tag}", graph, inputs, dest, timeout_s=5400)
+    out = dest / f"{sid}_{tag}__{res['files'][0]}"
+    (dest / f"{tag}.txt").write_text(f"{prompt}\n\n{res}")
+    print(f"{out} in {res['seconds']} s")
+    return out
+
+
 def run_vace(
     sid: str,
     still: Path | None,
@@ -216,33 +341,30 @@ def run_vace(
     m = manifest()
     people = people_left_to_right(sid, m["cast"])
     info = json.loads((CONTROL / sid / "info.json").read_text())
-    n = min(info["frames"], 81)
+    # VACE makes at most 81 frames: take them evenly over the whole shot, and save the clip at
+    # the rate that keeps real time (the finish step retimes it to 24 fps).
+    total = info["frames"]
+    n = min(total, 81)
     n = (n - 1) // 4 * 4 + 1
+    idx = np.round(np.linspace(0, total - 1, n)).astype(int)
+    fps = (n - 1) / ((total - 1) / info["fps"])
     dest = OUT / sid
     dest.mkdir(parents=True, exist_ok=True)
-    depth = [control_frame(sid, i, mode) for i in range(n)]
+    depth = [control_frame(sid, int(i), mode) for i in idx]
     first = Image.open(still).convert("RGB").resize((W, H), Image.LANCZOS) if keep_first else None
-    tag = f"vace_{mode}_{'ref' if use_reference else 'noref'}_{'first' if keep_first else 'free'}_{seed}"
+    ref = "ref" if use_reference else "noref"
+    tag = f"vace_{mode}_{ref}_{'first' if keep_first else 'free'}_{seed}"
     if strength != 1.0:
         tag += f"_s{int(strength * 100)}"
     control = frames_to_video(
-        ([first] + depth[1:]) if keep_first else depth, dest / f"{tag}_control.mp4", 16
+        ([first] + depth[1:]) if keep_first else depth, dest / f"{tag}_control.mp4", fps
     )
     black, white = Image.new("RGB", (W, H), "black"), Image.new("RGB", (W, H), "white")
     masks = frames_to_video(
-        ([black] if keep_first else [white]) + [white] * (n - 1), dest / f"{tag}_masks.mp4", 16
+        ([black] if keep_first else [white]) + [white] * (n - 1), dest / f"{tag}_masks.mp4", fps
     )
     ref = reference_sheet(people, dest / f"{tag}_ref.png") if use_reference else None
-    r = m["shots"][sid]
-    scene_id = next(s for s in m["scenes"] if sid.startswith(f"sh_{s[3:]}"))
-    sc = m["scenes"][scene_id]
-    who = " ".join(
-        f"{c['name']}, {where(c['x'])}: {c['face']} Wearing {outfit(c, scene_id, sid)}"
-        for c in people
-    )
-    prompt = f"{who} {r['motion_prompt']} {sc['setting']} {sc['look']} Photorealistic 35mm film."
-    for c in m["cast"]["characters"]:
-        prompt = prompt.replace(f"[{c['token']}]", c["name"])
+    prompt = shot_prompt(sid, m, people, info.get("blocking", ""))
     graph = graphs.wan_vace(
         control.name,
         masks.name,
@@ -252,6 +374,7 @@ def run_vace(
         W,
         H,
         n,
+        fps=round(fps, 3),
         strength=strength,
     )
     inputs = [control, masks] + ([ref] if ref else [])
@@ -262,7 +385,7 @@ def run_vace(
     return out
 
 
-def run_i2v(sid: str, seed: int) -> Path:
+def run_i2v(sid: str, seed: int, still: Path | None = None) -> Path:
     """Baseline: Wan 2.2 I2V from the same keyframes and motion prompt Luma got (first frame,
     and the end key if the shot has one)."""
     m = manifest()
@@ -270,7 +393,11 @@ def run_i2v(sid: str, seed: int) -> Path:
     dest = OUT / sid
     dest.mkdir(parents=True, exist_ok=True)
     keys = []
-    for k in (0, 1):
+    if still is not None:  # the same re-lit first frame the other models get
+        fit = dest / "i2v_still.png"
+        Image.open(still).convert("RGB").resize((W, H), Image.LANCZOS).save(fit)
+        keys.append(fit)
+    for k in (0, 1) if still is None else ():
         src = FILM / "looks" / f"{sid}_{k}.jpg"
         if src.exists():
             fit = dest / f"i2v_key{k}.png"
@@ -280,7 +407,10 @@ def run_i2v(sid: str, seed: int) -> Path:
     for c in m["cast"]["characters"]:
         prompt = prompt.replace(f"[{c['token']}]", c["name"])
     prompt += " Photorealistic 35mm film."
-    tag = f"i2v_{'flf' if len(keys) > 1 else 'first'}_{seed}"
+    if still is not None:
+        info = json.loads((CONTROL / sid / "info.json").read_text())
+        prompt = shot_prompt(sid, m, people_left_to_right(sid, m["cast"]), info.get("blocking", ""))
+    tag = f"i2v_{'still' if still else 'flf' if len(keys) > 1 else 'first'}_{seed}"
     graph = graphs.wan_flf2v(keys[0].name, keys[1].name if len(keys) > 1 else None, prompt, seed)
     res = graphs.run_job(f"{sid}_{tag}", graph, keys, dest, timeout_s=5400)
     out = dest / f"{sid}_{tag}__{res['files'][0]}"
@@ -294,11 +424,30 @@ def run_finish(clip: Path, resolution: int, multiplier: int) -> Path:
     import subprocess
 
     tag = f"{clip.stem}_x{resolution}"
-    graph = graphs.finish(clip.name, resolution=resolution, multiplier=multiplier)
+    rate = subprocess.run(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-select_streams",
+            "v:0",
+            "-show_entries",
+            "stream=r_frame_rate",
+            "-of",
+            "csv=p=0",
+            str(clip),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    num, den = (rate.split("/") + ["1"])[:2]
+    fps_in = float(num) / float(den)
+    graph = graphs.finish(clip.name, resolution=resolution, multiplier=multiplier, fps_in=fps_in)
     res = graphs.run_job(tag, graph, [clip], clip.parent, timeout_s=5400)
     raw = clip.parent / f"{tag}__{res['files'][0]}"
     out = clip.parent / f"{tag}_24fps.mp4"
-    keep = ["-vf", "fps=24"] if multiplier == 3 else []
+    keep = ["-vf", "fps=24"]  # whatever the interpolated rate, deliver 24 fps
     subprocess.run(
         [
             "ffmpeg",
@@ -326,7 +475,7 @@ def run_finish(clip: Path, resolution: int, multiplier: int) -> Path:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["still", "vace", "i2v", "finish"])
+    ap.add_argument("what", choices=["still", "vace", "i2v", "ltx", "fun", "hunyuan", "finish"])
     ap.add_argument("shot", help="shot id, or the clip for finish")
     ap.add_argument("--resolution", type=int, default=1080)
     ap.add_argument("--multiplier", type=int, default=3)
@@ -338,11 +487,19 @@ if __name__ == "__main__":
     ap.add_argument("--source", type=Path, help="clip whose first frame --layout frame re-lights")
     ap.add_argument("--no-reference", action="store_true")
     ap.add_argument("--free-first", action="store_true", help="do not pin the first frame")
+    ap.add_argument("--lora", help="LTX IC-LoRA file (e.g. the Layout-To-Render one)")
+    ap.add_argument("--ltx-control", choices=["pose", "clay"], default="pose")
     ap.add_argument("--strength", type=float, default=1.0, help="VACE control strength")
     ap.add_argument("--control", choices=["depth", "pose", "grey", "lead"], default="depth")
     a = ap.parse_args()
-    if a.what == "i2v":
-        run_i2v(a.shot, a.seed)
+    if a.what == "fun":
+        run_fun(a.shot, a.still, a.seed)
+    elif a.what == "hunyuan":
+        run_hunyuan(a.shot, a.still, a.seed)
+    elif a.what == "ltx":
+        run_ltx(a.shot, a.still, a.seed, a.lora, a.ltx_control)
+    elif a.what == "i2v":
+        run_i2v(a.shot, a.seed, a.still)
     elif a.what == "finish":
         run_finish(Path(a.shot), a.resolution, a.multiplier)
     elif a.what == "still":
