@@ -54,7 +54,8 @@ def turnaround(cid: str, scene: str, shot: str, seed: int) -> Path:
     prompt = (
         "Make a character reference sheet on a plain pure black background, no text, no labels. "
         f"The character is the person in image 2: {c['face']}. Keep exactly that face, age, "
-        "hair and skin. On the left, a large face close-up looking at the camera. To the right, "
+        "sex, hair and skin in every view: it is the same single person five times, never "
+        "anyone else. On the left, a large face close-up looking at the camera. To the right, "
         "the whole body standing, four times side by side: front view, three-quarter view, "
         f"side profile, back view. Same person and same clothes in every view: {wear}. "
         "Even, soft studio light, sharp photographic detail, realistic, not a drawing."
@@ -66,8 +67,11 @@ def turnaround(cid: str, scene: str, shot: str, seed: int) -> Path:
 def clean(shot: str, still: Path, seed: int) -> Path:
     """The location panel: the shot's still with nobody in it."""
     prompt = (
-        "Remove every person from image 1 and fill in the set behind them. Keep the exact place, "
-        "camera angle, framing, light and colour. Nobody in the picture."
+        "Erase all the people from image 1: delete every man and woman completely, including "
+        "their heads, bodies, hands and shadows, and paint in the empty room or landscape that "
+        "was behind them (walls, windows, floor, ground, sky). Keep the exact place, camera "
+        "angle, framing, light and colour. The result is an empty set with no person, no "
+        "figure and no face anywhere."
     )
     return _edit(f"{shot}_place_{seed}", [still], prompt, seed)
 
