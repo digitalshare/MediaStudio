@@ -229,6 +229,10 @@ def shot_prompt(sid: str, m: dict, people: list[dict], action: str = "") -> str:
     return " ".join(prompt.split())
 
 
+LAYOUT_LORA = "ltx-2.5-22b-ic-lora-layout-to-render-1.0.safetensors"
+INGREDIENTS_LORA = "ltx-2.5-22b-ic-lora-ingredients-0.9.safetensors"
+
+
 def unnamed(prompt: str, people: list[dict]) -> str:
     """The prompt with each character's name replaced by who they are and where they stand
     (\"the man in the centre\"): LTX writes capitalised names on screen as captions."""
@@ -251,43 +255,54 @@ def run_ltx(
     """LTX-2.5 from the re-lit still: image to video, or with an IC-LoRA driven by ``control``:
     pose = depth with skeletons, clay = the grey viewport render (Layout-To-Render), sheet = the
     shot's reference sheet from sheet.py, pinned before frame 0 as a reference (Ingredients,
-    trained at 768x448 and 121 frames, so the clip is that size and 5 s)."""
+    trained at 768x448 and 121 frames, so the clip is that size and 5 s). stack = both LoRAs at
+    once (``lora`` is ignored): the clay as the guide video and the sheet as the reference, at
+    the Ingredients size and length."""
     m = manifest()
     people = people_left_to_right(sid, m["cast"])
     info = json.loads((CONTROL / sid / "info.json").read_text())
     total = min(info["frames"], 241)
     frames = (total - 1) // 8 * 8 + 1
-    w, h = (768, 448) if control == "sheet" else (LW, LH)
+    sheet_used = control in ("sheet", "stack")
+    w, h = (768, 448) if sheet_used else (LW, LH)
     if control == "sheet":
         frames = 121
+    elif control == "stack":
+        frames = min(frames, 121)
+        lora = [LAYOUT_LORA, INGREDIENTS_LORA]
     dest = OUT / sid
     dest.mkdir(parents=True, exist_ok=True)
-    tag = f"ltx_{'i2v' if not lora else Path(lora).stem.split('lora-')[-1] + '_' + control}_{seed}"
-    if control == "sheet":
-        tag = tag.replace("_sheet_", "_ref_")
+    if control == "stack":
+        tag = f"ltx_stack_{seed}"
+    else:
+        name = Path(lora).stem.split("lora-")[-1] if lora else None
+        tag = f"ltx_{'i2v' if not lora else name + '_' + control}_{seed}"
+        if control == "sheet":
+            tag = tag.replace("_sheet_", "_ref_")
     first = dest / f"{tag}_first.png"
     Image.open(still).convert("RGB").resize((w, h), Image.LANCZOS).save(first)
     inputs = [first]
-    guide = None
+    guide = reference = None
     if lora:
-        if control == "sheet":
-            guide = dest / f"{tag}_sheet.png"
+        if sheet_used:
+            reference = dest / f"{tag}_sheet.png"
             Image.open(Path("out/sheets") / f"{sid}.png").convert("RGB").resize(
                 (w, h), Image.LANCZOS
-            ).save(guide)
-            frames_img = []
-        elif control == "clay":
+            ).save(reference)
+            inputs.append(reference)
+        frames_img = []
+        if control in ("clay", "stack"):
             frames_img = [
                 Image.open(CONTROL / sid / f"clay_{i:04d}.png").convert("RGB").resize((w, h))
                 for i in range(frames)
             ]
-        else:
+        elif control == "pose":
             frames_img = [control_frame(sid, i, "pose").resize((w, h)) for i in range(frames)]
         if frames_img:
             guide = frames_to_video(frames_img, dest / f"{tag}_control.mp4", info["fps"])
-        inputs.append(guide)
+            inputs.append(guide)
     prompt = shot_prompt(sid, m, people, info.get("blocking", ""))
-    if control == "sheet":
+    if sheet_used:
         ref = json.loads((Path("out/sheets") / f"{sid}.json").read_text())["reference_sheet"]
         target = unnamed(prompt, people)
         prompt = f"### Reference Sheet Description {ref} ### Target Description {target}"
@@ -299,9 +314,9 @@ def run_ltx(
         h,
         frames,
         int(info["fps"]),
-        control=guide.name if guide and control != "sheet" else None,
+        control=guide.name if guide else None,
         lora=lora,
-        reference=guide.name if control == "sheet" else None,
+        reference=reference.name if reference else None,
     )
     res = graphs.run_job(f"{sid}_{tag}", graph, inputs, dest, timeout_s=5400)
     out = dest / f"{sid}_{tag}__{res['files'][0]}"
@@ -523,7 +538,7 @@ if __name__ == "__main__":
     ap.add_argument("--no-reference", action="store_true")
     ap.add_argument("--free-first", action="store_true", help="do not pin the first frame")
     ap.add_argument("--lora", help="LTX IC-LoRA file (e.g. the Layout-To-Render one)")
-    ap.add_argument("--ltx-control", choices=["pose", "clay", "sheet"], default="pose")
+    ap.add_argument("--ltx-control", choices=["pose", "clay", "sheet", "stack"], default="pose")
     ap.add_argument("--strength", type=float, default=1.0, help="VACE control strength")
     ap.add_argument("--control", choices=["depth", "pose", "grey", "lead"], default="depth")
     a = ap.parse_args()

@@ -396,7 +396,7 @@ def ltx(
     frames: int = 121,
     fps: int = 24,
     control: str | None = None,
-    lora: str | None = None,
+    lora: str | list[str] | None = None,
     lora_strength: float = 1.0,
     control_strength: float = 1.0,
     first_strength: float | None = None,
@@ -410,9 +410,9 @@ def ltx(
     the guide frames go in with LTXVAddGuide and the IC-LoRA's parameters, one stage at full size
     (video_ltx2_3_ic_lora), then the guides are cropped off. ``frames`` must be 8n+1 and the size a
     multiple of 32; ``first`` must already be width x height. ``reference`` (an image, width x
-    height) is the Ingredients path instead of ``control``: the image is encoded and pinned one
-    latent frame before the clip (LTXVAddLatentGuide, latent_idx -1), so it is seen as a reference
-    and not played as the opening frames."""
+    height) is the Ingredients path, alone or with ``control`` (both LoRAs in ``lora``): the
+    image is encoded and pinned one latent frame before the clip (LTXVAddLatentGuide,
+    latent_idx -1), so it is seen as a reference and not played as the opening frames."""
     g, o = Graph(), Graph.out
     unet = g.add(
         "UNETLoader",
@@ -420,9 +420,9 @@ def ltx(
         weight_dtype="default",
     )
     model = unet
-    if lora:
+    for name in [lora] if isinstance(lora, str) else lora or []:
         model = g.add(
-            "LoraLoaderModelOnly", model=o(unet), lora_name=lora, strength_model=lora_strength
+            "LoraLoaderModelOnly", model=o(model), lora_name=name, strength_model=lora_strength
         )
     clip = g.add(
         "CLIPLoader",
@@ -475,30 +475,31 @@ def ltx(
             strength=first_strength if first_strength is not None else 1.0,
             bypass=False,
         )
+        pos_c, neg_c, lat_c = o(cond, 0), o(cond, 1), o(lat)
+        if control:
+            guide = g.add(
+                "LTXVAddGuide",
+                positive=pos_c,
+                negative=neg_c,
+                vae=o(vae),
+                latent=lat_c,
+                image=o(load_video(g, control), 0),
+                frame_idx=0,
+                strength=control_strength,
+                iclora_parameters=o(g.add("GetICLoRAParameters", iclora_model=o(model))),
+            )
+            pos_c, neg_c, lat_c = o(guide, 0), o(guide, 1), o(guide, 2)
         if reference:
             ref = g.add("VAEEncode", pixels=o(g.add("LoadImage", image=reference)), vae=o(vae))
             guide = g.add(
                 "LTXVAddLatentGuide",
-                positive=o(cond, 0),
-                negative=o(cond, 1),
+                positive=pos_c,
+                negative=neg_c,
                 vae=o(vae),
-                latent=o(lat),
+                latent=lat_c,
                 guiding_latent=o(ref),
                 latent_idx=-1,
                 strength=min(control_strength, 1.0),
-            )
-        else:
-            guide_frames = load_video(g, control)
-            guide = g.add(
-                "LTXVAddGuide",
-                positive=o(cond, 0),
-                negative=o(cond, 1),
-                vae=o(vae),
-                latent=o(lat),
-                image=o(guide_frames, 0),
-                frame_idx=0,
-                strength=control_strength,
-                iclora_parameters=o(g.add("GetICLoRAParameters", iclora_model=o(model))),
             )
         av = g.add("LTXVConcatAVLatent", video_latent=o(guide, 2), audio_latent=o(audio))
         out = g.add(
