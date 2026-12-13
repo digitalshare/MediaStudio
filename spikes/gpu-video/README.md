@@ -310,3 +310,40 @@ Next for identity:
    with the last frame as the next first frame.
 3. Face restore per actor on the finished clip (masked by the previs people masks) where the
    figure is large enough.
+
+### The stack with Ingredients at lower weight
+
+`--ingredients W` sets the Ingredients LoRA weight in the stack; Layout-To-Render stays at 1.0.
+A sweep on sh_002_140 and sh_002_060 gave these action scores (Ingredients weight 1.0 / 0.75 /
+0.5): 6 / 7 / 2 on sh_002_140 and 5 / 7 / 6 on sh_002_060. At 0.5 the reference no longer
+holds Mara, and the clay no longer drives Tobin. 0.75 was then run on all seven shots,
+on a g6e.2xlarge (45 to 75 s a shot):
+
+| shot | Layout-To-Render | Ingredients | Stack 1.0 | Stack 0.75 |
+|---|---|---|---|---|
+| sh_001_020 | 9 / 0 | 2 / 8 | 8 / 8 | **9 / 8** |
+| sh_002_020 | **8 / 7.5** | 6 / 8 | 5 / 8.5 | 6 / 8 |
+| sh_002_040 | 9* / 8.5 | 6 / 8.5 | **9 / 8** | 9 / 8 |
+| sh_002_060 | **8 / 9** | 8 / 9 | 5 / 9 | 6 / 9 |
+| sh_002_110 | 2 / 8.5 | **8 / 9** | 4 / 8 | 2 / 8.5 |
+| sh_002_140 | 3 / 4 | **6 / 9** | 6 / 2.5 | 8 / 2 |
+| sh_003_050 | 9 / 3.5 | 6 / 3.5 | 10 / 0 | 9 / 0 |
+| **mean action / face** | 6.86 / 5.86 | 6.00 / **7.86** | 6.71 / 6.29 | **7.00** / 6.21 |
+
+Each cell is action / face. Means for the stack at 0.75: likeness 7.36, wardrobe 8.43,
+physics 8.71. The reel `out/race/stack_reel.mp4` has a 2x2 grid per shot showing the first
+5 s of each method.
+
+- **0.75 has the best action of the four, and its faces are the same as at 1.0.** It is the
+  stack setting to keep.
+- **sh_002_040:** both stacks show Tobin offering the notice. At 1.0 he reaches it out to
+  Mara; at 0.75 he raises it between them, so the hand-out reads more clearly at 1.0.
+- **sh_002_140 is an identity failure for both stacks.** The woman who brings the lamp round
+  the plinth is young and fair-haired, not 67-year-old Mara, and Tobin walks out of shot.
+  Ingredients alone keeps both faces here and is the take to use.
+- **sh_002_110's still shows Tobin twice**: seated in the foreground and standing at the
+  glass. Layout-To-Render and both stacks keep the duplicate. Ingredients loses it only by
+  cutting to a close-up. Fix the still, not the model.
+
+Best take per shot: stack 0.75 for sh_001_020 and sh_003_050; stack 1.0 for sh_002_040;
+Layout-To-Render for sh_002_020 and sh_002_060; Ingredients for sh_002_110 and sh_002_140.
