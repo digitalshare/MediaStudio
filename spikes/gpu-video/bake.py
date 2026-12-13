@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -228,13 +229,29 @@ def shot_prompt(sid: str, m: dict, people: list[dict], action: str = "") -> str:
     return " ".join(prompt.split())
 
 
+def unnamed(prompt: str, people: list[dict]) -> str:
+    """The prompt with each character's name replaced by who they are and where they stand
+    (\"the man in the centre\"): LTX writes capitalised names on screen as captions."""
+    for c in people:
+        kind = re.search(r"\b(man|woman|boy|girl)\b", c["face"])
+        who = f"the {kind.group(1) if kind else 'person'} {where(c['x'])}"
+        prompt = re.sub(
+            rf"\b{re.escape(c['name'])}\b, {re.escape(where(c['x']))}:",
+            who + ":",
+            prompt,
+            flags=re.I,
+        )
+        prompt = re.sub(rf"\b{re.escape(c['name'])}\b", who, prompt, flags=re.I)
+    return re.sub(r"(^|[.:] )the ", lambda mm: mm.group(1) + "The ", prompt)
+
+
 def run_ltx(
     sid: str, still: Path, seed: int, lora: str | None = None, control: str = "pose"
 ) -> Path:
     """LTX-2.5 from the re-lit still: image to video, or with an IC-LoRA driven by ``control``:
     pose = depth with skeletons, clay = the grey viewport render (Layout-To-Render), sheet = the
-    shot's reference sheet from sheet.py as a static video (Ingredients, trained at 768x448 and
-    121 frames, so the clip is that size and 5 s)."""
+    shot's reference sheet from sheet.py, pinned before frame 0 as a reference (Ingredients,
+    trained at 768x448 and 121 frames, so the clip is that size and 5 s)."""
     m = manifest()
     people = people_left_to_right(sid, m["cast"])
     info = json.loads((CONTROL / sid / "info.json").read_text())
@@ -246,14 +263,19 @@ def run_ltx(
     dest = OUT / sid
     dest.mkdir(parents=True, exist_ok=True)
     tag = f"ltx_{'i2v' if not lora else Path(lora).stem.split('lora-')[-1] + '_' + control}_{seed}"
+    if control == "sheet":
+        tag = tag.replace("_sheet_", "_ref_")
     first = dest / f"{tag}_first.png"
     Image.open(still).convert("RGB").resize((w, h), Image.LANCZOS).save(first)
     inputs = [first]
     guide = None
     if lora:
         if control == "sheet":
-            sheet = Image.open(Path("out/sheets") / f"{sid}.png").convert("RGB").resize((w, h))
-            frames_img = [sheet] * frames
+            guide = dest / f"{tag}_sheet.png"
+            Image.open(Path("out/sheets") / f"{sid}.png").convert("RGB").resize(
+                (w, h), Image.LANCZOS
+            ).save(guide)
+            frames_img = []
         elif control == "clay":
             frames_img = [
                 Image.open(CONTROL / sid / f"clay_{i:04d}.png").convert("RGB").resize((w, h))
@@ -261,12 +283,14 @@ def run_ltx(
             ]
         else:
             frames_img = [control_frame(sid, i, "pose").resize((w, h)) for i in range(frames)]
-        guide = frames_to_video(frames_img, dest / f"{tag}_control.mp4", info["fps"])
+        if frames_img:
+            guide = frames_to_video(frames_img, dest / f"{tag}_control.mp4", info["fps"])
         inputs.append(guide)
     prompt = shot_prompt(sid, m, people, info.get("blocking", ""))
     if control == "sheet":
         ref = json.loads((Path("out/sheets") / f"{sid}.json").read_text())["reference_sheet"]
-        prompt = f"### Reference Sheet Description {ref} ### Target Description {prompt}"
+        target = unnamed(prompt, people)
+        prompt = f"### Reference Sheet Description {ref} ### Target Description {target}"
     graph = graphs.ltx(
         first.name,
         prompt,
@@ -275,8 +299,9 @@ def run_ltx(
         h,
         frames,
         int(info["fps"]),
-        control=guide.name if guide else None,
+        control=guide.name if guide and control != "sheet" else None,
         lora=lora,
+        reference=guide.name if control == "sheet" else None,
     )
     res = graphs.run_job(f"{sid}_{tag}", graph, inputs, dest, timeout_s=5400)
     out = dest / f"{sid}_{tag}__{res['files'][0]}"

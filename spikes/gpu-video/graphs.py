@@ -400,6 +400,7 @@ def ltx(
     lora_strength: float = 1.0,
     control_strength: float = 1.0,
     first_strength: float | None = None,
+    reference: str | None = None,
 ) -> dict:
     """LTX-2.5 22B distilled (int8) with its audio branch, as ComfyUI's own templates wire it.
 
@@ -408,7 +409,10 @@ def ltx(
     With ``control`` (a video of guide frames) and an IC-LoRA (``lora``, e.g. Layout-To-Render):
     the guide frames go in with LTXVAddGuide and the IC-LoRA's parameters, one stage at full size
     (video_ltx2_3_ic_lora), then the guides are cropped off. ``frames`` must be 8n+1 and the size a
-    multiple of 32; ``first`` must already be width x height."""
+    multiple of 32; ``first`` must already be width x height. ``reference`` (an image, width x
+    height) is the Ingredients path instead of ``control``: the image is encoded and pinned one
+    latent frame before the clip (LTXVAddLatentGuide, latent_idx -1), so it is seen as a reference
+    and not played as the opening frames."""
     g, o = Graph(), Graph.out
     unet = g.add(
         "UNETLoader",
@@ -459,7 +463,7 @@ def ltx(
             latent_image=latent_av,
         )
 
-    if control:
+    if control or reference:
         empty = g.add(
             "EmptyLTXVLatentVideo", width=width, height=height, length=frames, batch_size=1
         )
@@ -471,18 +475,31 @@ def ltx(
             strength=first_strength if first_strength is not None else 1.0,
             bypass=False,
         )
-        guide_frames = load_video(g, control)
-        guide = g.add(
-            "LTXVAddGuide",
-            positive=o(cond, 0),
-            negative=o(cond, 1),
-            vae=o(vae),
-            latent=o(lat),
-            image=o(guide_frames, 0),
-            frame_idx=0,
-            strength=control_strength,
-            iclora_parameters=o(g.add("GetICLoRAParameters", iclora_model=o(model))),
-        )
+        if reference:
+            ref = g.add("VAEEncode", pixels=o(g.add("LoadImage", image=reference)), vae=o(vae))
+            guide = g.add(
+                "LTXVAddLatentGuide",
+                positive=o(cond, 0),
+                negative=o(cond, 1),
+                vae=o(vae),
+                latent=o(lat),
+                guiding_latent=o(ref),
+                latent_idx=-1,
+                strength=min(control_strength, 1.0),
+            )
+        else:
+            guide_frames = load_video(g, control)
+            guide = g.add(
+                "LTXVAddGuide",
+                positive=o(cond, 0),
+                negative=o(cond, 1),
+                vae=o(vae),
+                latent=o(lat),
+                image=o(guide_frames, 0),
+                frame_idx=0,
+                strength=control_strength,
+                iclora_parameters=o(g.add("GetICLoRAParameters", iclora_model=o(model))),
+            )
         av = g.add("LTXVConcatAVLatent", video_latent=o(guide, 2), audio_latent=o(audio))
         out = g.add(
             "KSampler",
