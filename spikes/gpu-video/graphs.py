@@ -396,7 +396,7 @@ def ltx(
     frames: int = 121,
     fps: int = 24,
     control: str | None = None,
-    lora: str | list[str] | None = None,
+    lora: str | list[str | tuple[str, float]] | None = None,
     lora_strength: float = 1.0,
     control_strength: float = 1.0,
     first_strength: float | None = None,
@@ -420,10 +420,9 @@ def ltx(
         weight_dtype="default",
     )
     model = unet
-    for name in [lora] if isinstance(lora, str) else lora or []:
-        model = g.add(
-            "LoraLoaderModelOnly", model=o(model), lora_name=name, strength_model=lora_strength
-        )
+    for item in [lora] if isinstance(lora, str) else lora or []:
+        name, weight = item if isinstance(item, tuple) else (item, lora_strength)
+        model = g.add("LoraLoaderModelOnly", model=o(model), lora_name=name, strength_model=weight)
     clip = g.add(
         "CLIPLoader",
         clip_name="gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",

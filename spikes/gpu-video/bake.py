@@ -250,14 +250,19 @@ def unnamed(prompt: str, people: list[dict]) -> str:
 
 
 def run_ltx(
-    sid: str, still: Path, seed: int, lora: str | None = None, control: str = "pose"
+    sid: str,
+    still: Path,
+    seed: int,
+    lora: str | None = None,
+    control: str = "pose",
+    ingredients: float = 1.0,
 ) -> Path:
     """LTX-2.5 from the re-lit still: image to video, or with an IC-LoRA driven by ``control``:
     pose = depth with skeletons, clay = the grey viewport render (Layout-To-Render), sheet = the
     shot's reference sheet from sheet.py, pinned before frame 0 as a reference (Ingredients,
     trained at 768x448 and 121 frames, so the clip is that size and 5 s). stack = both LoRAs at
     once (``lora`` is ignored): the clay as the guide video and the sheet as the reference, at
-    the Ingredients size and length."""
+    the Ingredients size and length; ``ingredients`` is the Ingredients LoRA's weight there."""
     m = manifest()
     people = people_left_to_right(sid, m["cast"])
     info = json.loads((CONTROL / sid / "info.json").read_text())
@@ -269,11 +274,11 @@ def run_ltx(
         frames = 121
     elif control == "stack":
         frames = min(frames, 121)
-        lora = [LAYOUT_LORA, INGREDIENTS_LORA]
+        lora = [(LAYOUT_LORA, 1.0), (INGREDIENTS_LORA, ingredients)]
     dest = OUT / sid
     dest.mkdir(parents=True, exist_ok=True)
     if control == "stack":
-        tag = f"ltx_stack_{seed}"
+        tag = f"ltx_stack_{seed}" if ingredients == 1.0 else f"ltx_stack_i{ingredients:g}_{seed}"
     else:
         name = Path(lora).stem.split("lora-")[-1] if lora else None
         tag = f"ltx_{'i2v' if not lora else name + '_' + control}_{seed}"
@@ -539,6 +544,9 @@ if __name__ == "__main__":
     ap.add_argument("--free-first", action="store_true", help="do not pin the first frame")
     ap.add_argument("--lora", help="LTX IC-LoRA file (e.g. the Layout-To-Render one)")
     ap.add_argument("--ltx-control", choices=["pose", "clay", "sheet", "stack"], default="pose")
+    ap.add_argument(
+        "--ingredients", type=float, default=1.0, help="Ingredients LoRA weight in the stack"
+    )
     ap.add_argument("--strength", type=float, default=1.0, help="VACE control strength")
     ap.add_argument("--control", choices=["depth", "pose", "grey", "lead"], default="depth")
     a = ap.parse_args()
@@ -547,7 +555,7 @@ if __name__ == "__main__":
     elif a.what == "hunyuan":
         run_hunyuan(a.shot, a.still, a.seed)
     elif a.what == "ltx":
-        run_ltx(a.shot, a.still, a.seed, a.lora, a.ltx_control)
+        run_ltx(a.shot, a.still, a.seed, a.lora, a.ltx_control, a.ingredients)
     elif a.what == "i2v":
         run_i2v(a.shot, a.seed, a.still)
     elif a.what == "finish":
