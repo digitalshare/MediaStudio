@@ -232,3 +232,81 @@ Next:
    wandering when they run without a control.
 4. Gate stills automatically: count people and compare the layout with the previs people mask
    before spending GPU time (sh_002_040's duplicate Mara is in every model's clip).
+
+## Identity: LTX Ingredients, and Ingredients stacked with Layout-To-Render
+
+Ingredients (`ltx-2.5-22b-ic-lora-ingredients-0.9`) takes a reference sheet per shot. Each
+sheet is built with `sheet.py` and Qwen-Image-Edit 2511. It shows, for each character, a face
+close-up and a turnaround (front, three-quarter, side and back) in the shot's wardrobe, plus the
+empty place, all on black with no text. Clips are 768x448 and 121 frames (5 s), the size and
+length the LoRA was trained at.
+
+```
+uv run python spikes/gpu-video/sheet.py turnaround <cid> <scene> <shot> --seed 8   # per character
+uv run python spikes/gpu-video/sheet.py clean <shot> --still out/bake2/stills/<shot>.png --seed 8
+uv run python spikes/gpu-video/sheet.py compose <shot> --seed 8
+uv run python spikes/gpu-video/bake.py ltx <shot> --still out/bake2/stills/<shot>.png \
+    --lora ltx-2.5-22b-ic-lora-ingredients-0.9.safetensors --ltx-control sheet
+uv run python spikes/gpu-video/bake.py ltx <shot> --still out/bake2/stills/<shot>.png --ltx-control stack
+```
+
+Two things had to change before it worked in core ComfyUI:
+
+- **The sheet must sit outside the clip.** As a static guide video at frame 0 (`LTXVAddGuide`)
+  the sheet was played as the first 2 s of the clip, then cut to the scene. It now goes in through
+  `LTXVAddLatentGuide` at `latent_idx` -1, one latent frame before the clip, the core equivalent
+  of the RoPE -1 reference in Lightricks' workflow.
+- **No character names in the prompt.** LTX wrote "TOBIN" on screen as a caption. The target
+  description now says "the man in the centre" instead (`unnamed()` in `bake.py`).
+
+`--ltx-control stack` loads both LoRAs. It uses the clay as the guide video at frame 0 and the
+sheet as the reference before frame 0, at the Ingredients size and length. A shot takes about
+265 s on a g6.2xlarge (L4 24 GB), against 150 s for Ingredients alone.
+
+The critic's scores for the seven shots, out of 10, are below.
+
+| shot | Layout-To-Render action / face | Ingredients action / face | Stack action / face |
+|---|---|---|---|
+| sh_001_020 | 9 / 0 | 2 / 8 | **8 / 8** |
+| sh_002_020 | 8 / 7.5 | 6 / 8 | 5 / 8.5 |
+| sh_002_040 | 9* / 8.5 | 6 / 8.5 | **9 / 8** |
+| sh_002_060 | 8 / 9 | 8 / 9 | 5 / 9 |
+| sh_002_110 | 2 / 8.5 | 8 / 9 | 4 / 8 |
+| sh_002_140 | 3 / 4 | **6 / 9** | 6 / 2.5 |
+| sh_003_050 | 9 / 3.5 | 6 / 3.5 | **10** / 0 |
+
+| mean | action | likeness | face | wardrobe | physics |
+|---|---|---|---|---|---|
+| Layout-To-Render | 6.86 | 7.14 | 5.86 | 8.43 | 8.57 |
+| Ingredients | 6.00 | **8.25** | **7.86** | **8.64** | **9.14** |
+| Stack | 6.71 | 7.43 | 6.29 | 8.50 | 8.71 |
+
+Layout-To-Render was scored on its full clips, up to 10 s; the other two are 5 s. The reel cuts
+all three to their first 5 s: `out/race/identity_reel.mp4`, with one row of three panels per shot.
+
+What the frames show (checked by eye, not only from the critic's scores):
+
+- **Ingredients keeps faces and clothes best but ignores the blocking when it can.** In
+  sh_001_020 Tobin walks into a close-up instead of stepping once and reading. It is the best
+  of the three in sh_002_140, where both faces hold and Mara stays in the shot.
+- **The stack is the only method that shows the hand-out in sh_002_040**: Tobin holds the notice
+  out to Mara. Layout-To-Render's 9 there was a critic error. In sh_001_020 the stack keeps both
+  the blocking and the face, and in sh_003_050 it plays the full gatepost beat. Its face scores
+  of 0 to 3.5 on that shot come from a small figure seen mostly from behind; the face is not
+  visibly wrong.
+- **The stack breaks in sh_002_140**: Mara smears into a ghost going round the plinth, and by
+  the end Tobin has become a different, fair-haired man. When the clay hides an actor, the
+  reference cannot hold them.
+- Neither LoRA solves identity on its own. The stack trades about one point of action for about
+  half a point of face against Layout-To-Render, and the trade varies from shot to shot. Pick the
+  method per shot: stack for sh_001_020, sh_002_040 and sh_003_050, Ingredients for sh_002_140
+  and sh_002_110, Layout-To-Render for sh_002_020 and sh_002_060.
+
+Next for identity:
+
+1. Lower the Ingredients strength in the stack (it is 1.0 for both LoRAs now) and try the
+   sheet guide at 0.5 to 0.8, so the clay keeps the action.
+2. Longer clips: Ingredients was trained at 121 frames. Try 241 frames, or chain two 5 s clips
+   with the last frame as the next first frame.
+3. Face restore per actor on the finished clip (masked by the previs people masks) where the
+   figure is large enough.
