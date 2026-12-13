@@ -179,16 +179,56 @@ What we saw:
 Best clip per shot (LTX for 001_020, 002_020, 002_060, 003_050; Hunyuan for 002_040, 002_110;
 Wan I2V for 002_140) finished with SeedVR2 at 1080p: `out/bake2/<shot>/*_x1080_24fps.mp4`.
 
+## LTX-2.5 Layout-To-Render from the clay previs
+
+The Layout-To-Render IC-LoRA turns a grey "clay" viewport animation plus a look still into a
+shot. Each IC-LoRA repo on Hugging Face is gated on its own (accepting LTX-2.5 did not open it).
+
+- **Control**: `film.control --clay 8 --no-depth --res 608x352` renders the lit grey previs at
+  24 fps (`out/clay24g`, about 4.5 s a frame on the container's 4 CPUs). The mannequins are now
+  jointed (`blender.pose_mannequin`): arms, legs and head follow the same blocking skeleton as
+  the pose control, so walks and gestures are in the clay, and a hand held out or a point is
+  aimed at the nearest other actor (`blocking.aim`).
+- **Graph**: core ComfyUI only. Lightricks' own workflow needs their ComfyUI-LTXVideo node pack
+  (`LTXAddVideoICLoRAGuide`, which puts the look still at RoPE position -1 as a reference);
+  installing that third-party code on the machine was not allowed, so `graphs.ltx` uses the core
+  IC-LoRA path instead: `LoraLoaderModelOnly` + `GetICLoRAParameters` + `LTXVAddGuide` (clay at
+  frame 0) with the still pinned in place as frame 0, 8 steps at 1216x704, 170 to 300 s a shot.
+  `bake.py ltx <shot> --still X --lora ltx-2.5-22b-ic-lora-layout-to-render-1.0.safetensors
+  --ltx-control clay`.
+
+| shot | action | likeness | physics | vs the best race clip (action / likeness) |
+|---|---|---|---|---|
+| sh_001_020 (track, reads the notice) | 9 | 4.8 | 9 | LTX i2v 9 / 8.3 |
+| sh_002_020 (walks in) | **8** | 8.3 | 9 | Luma 6 / 8.8 |
+| sh_002_060 (offers the logbook, looks up) | 8 | 7.8 | 9 | LTX i2v 8 / 8.0 |
+| sh_003_050 (posts the notice, walks away, pan) | **9** | 5.5 | 9 | LTX i2v 8 / 7.8 |
+| sh_002_040 (hand-out) | 9* | 7.5 | 10 | Hunyuan 9 / 8.0 |
+| sh_002_110 (lowers a notice) | 2 | 9.5 | 9 | Hunyuan 5 / 9.0 |
+| sh_002_140 (fetches the lamp) | 3 | 6.8 | 5 | Wan I2V 6 / 7.3 |
+
+- **It follows the blocking best of all the models**: in sh_003_050 Tobin turns to the
+  gatepost, tucks the notice in and walks away while the camera pans with him, beat for beat;
+  sh_002_020 and sh_002_060 play as blocked. It keeps the previs framing like VACE and acts like
+  the i2v models.
+- **Faces drift when the actor moves** (likeness 4.8 and 5.5 on the two headland shots): Tobin
+  looks younger by mid-shot. Identity is the next problem to solve (LTX Ingredients LoRA, or a
+  reference at RoPE -1 as Lightricks' workflow does).
+- **Clay cannot carry props**: in sh_002_140 Mara goes round the plinth for the lamp and never
+  comes back with it.
+- *sh_002_040: the critic scored 9, but the clip does not show the hand-out (motion 0.56, and no
+  reach in any frame we checked). In this over-the-shoulder framing Mara's head covers the
+  reach even with the aimed arm. Treat that score as a critic error.
+
+Finished at 1080p with SeedVR2 (action and physics both 8 or more, sh_002_040 left out):
+sh_001_020, sh_002_020, sh_002_060, sh_003_050, cut into `out/race/layout_1080.mp4`.
+
 Next:
 
-1. **LTX-2.5 Layout-To-Render IC-LoRA**: LTX's quality with the previs as the control, which is
-   what the race says we need (i2v acting plus control framing). Each LTX IC-LoRA repo on Hugging
-   Face is gated separately; accepting the LTX-2.5 base licence did not open them. Accept
-   `Lightricks/LTX-2.5-22b-IC-LoRA-Layout-To-Render` (and Ingredients, Refine-Details,
-   Pixel-Spatial-Upscaler), then `models.py ltx_layout` and
-   `bake.py ltx <shot> --still X --lora ltx-2.5-22b-ic-lora-layout-to-render-1.0.safetensors`.
-2. Lock the camera in the i2v prompt ("static camera", "the camera pans right with him") from the
-   shot's camera move, to stop LTX and Hunyuan wandering.
-3. Gate stills automatically: count people and compare the layout with the previs people mask
-   before the race.
-4. Identity: face-cropped reference sheet or per-actor LoRA (the LTX Ingredients LoRA may do this).
+1. **Identity under motion**: the LTX Ingredients IC-LoRA or a face reference outside the clip,
+   so Layout-To-Render keeps the cast's faces.
+2. Props in the previs (the lamp, the notice) as objects the mannequin's hand carries.
+3. Lock the camera in the i2v prompt from the shot's camera move, to stop LTX and Hunyuan
+   wandering when they run without a control.
+4. Gate stills automatically: count people and compare the layout with the previs people mask
+   before spending GPU time (sh_002_040's duplicate Mara is in every model's clip).
