@@ -3,7 +3,8 @@
 # 1920x720 in all), 24 fps, as long as the longest clip of the shot (shorter clips hold their
 # last frame). Needs out/race/<model>/<shot>.mp4 (race_dirs.sh).
 #   bash spikes/gpu-video/race_reel.sh out/race/reel.mp4 sh_001_020 sh_002_040 ...
-# Other line-ups: MODELS="layout ingredients stack" NAMES="A|B|C" (three panels in one row);
+# Other line-ups: MODELS="layout ingredients stack" NAMES="A|B|C" (three panels in one row,
+# four make a 2x2 grid);
 # MAXDUR=5.04 cuts every shot to its first 5.04 s.
 set -euo pipefail
 out=$1; shift
@@ -32,6 +33,8 @@ for s in "$@"; do
   done
   if [ "${#models[@]}" = 3 ]; then
     f+="[p0][p1][p2]hstack=3[v]"
+  elif [ "${#models[@]}" = 4 ]; then
+    f+="[p0][p1]hstack=2[top];[p2][p3]hstack=2[bot];[top][bot]vstack=2[v]"
   else
     f+="[p0][p1][p2]hstack=3[top];[p3][p4][p5]hstack=3[bot];[top][bot]vstack=2[v]"
   fi
