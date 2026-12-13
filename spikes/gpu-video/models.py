@@ -181,6 +181,20 @@ SETS: dict[str, list[tuple[str, str, str]]] = {
         ),
         ("Lightricks/LTX-2.5-22b-IC-LoRA-Layout-To-Render", "examples/blocking.mp4", "../examples"),
     ],
+    # Ingredients: reference images (a face, an outfit) that the clip keeps
+    "ltx_ingredients": [
+        (
+            "Lightricks/LTX-2.5-22b-IC-LoRA-Ingredients",
+            "ltx-2.5-22b-ic-lora-ingredients-0.9.safetensors",
+            "loras",
+        ),
+        ("Lightricks/LTX-2.5-22b-IC-LoRA-Ingredients", "README.md", "../docs/ingredients"),
+        (
+            "Lightricks/LTX-2.5-22b-IC-LoRA-Ingredients",
+            "examples/ingredients_lora_1.mp4",
+            "../docs/ingredients",
+        ),
+    ],
 }
 
 

@@ -231,38 +231,48 @@ def shot_prompt(sid: str, m: dict, people: list[dict], action: str = "") -> str:
 def run_ltx(
     sid: str, still: Path, seed: int, lora: str | None = None, control: str = "pose"
 ) -> Path:
-    """LTX-2.5 from the re-lit still: image to video, or with an IC-LoRA (Layout-To-Render)
-    driven by the blocked previs (``control``: pose = depth with skeletons, clay = the grey
-    viewport render)."""
+    """LTX-2.5 from the re-lit still: image to video, or with an IC-LoRA driven by ``control``:
+    pose = depth with skeletons, clay = the grey viewport render (Layout-To-Render), sheet = the
+    shot's reference sheet from sheet.py as a static video (Ingredients, trained at 768x448 and
+    121 frames, so the clip is that size and 5 s)."""
     m = manifest()
     people = people_left_to_right(sid, m["cast"])
     info = json.loads((CONTROL / sid / "info.json").read_text())
     total = min(info["frames"], 241)
     frames = (total - 1) // 8 * 8 + 1
+    w, h = (768, 448) if control == "sheet" else (LW, LH)
+    if control == "sheet":
+        frames = 121
     dest = OUT / sid
     dest.mkdir(parents=True, exist_ok=True)
     tag = f"ltx_{'i2v' if not lora else Path(lora).stem.split('lora-')[-1] + '_' + control}_{seed}"
     first = dest / f"{tag}_first.png"
-    Image.open(still).convert("RGB").resize((LW, LH), Image.LANCZOS).save(first)
+    Image.open(still).convert("RGB").resize((w, h), Image.LANCZOS).save(first)
     inputs = [first]
     guide = None
     if lora:
-        if control == "clay":
+        if control == "sheet":
+            sheet = Image.open(Path("out/sheets") / f"{sid}.png").convert("RGB").resize((w, h))
+            frames_img = [sheet] * frames
+        elif control == "clay":
             frames_img = [
-                Image.open(CONTROL / sid / f"clay_{i:04d}.png").convert("RGB").resize((LW, LH))
+                Image.open(CONTROL / sid / f"clay_{i:04d}.png").convert("RGB").resize((w, h))
                 for i in range(frames)
             ]
         else:
-            frames_img = [control_frame(sid, i, "pose").resize((LW, LH)) for i in range(frames)]
+            frames_img = [control_frame(sid, i, "pose").resize((w, h)) for i in range(frames)]
         guide = frames_to_video(frames_img, dest / f"{tag}_control.mp4", info["fps"])
         inputs.append(guide)
     prompt = shot_prompt(sid, m, people, info.get("blocking", ""))
+    if control == "sheet":
+        ref = json.loads((Path("out/sheets") / f"{sid}.json").read_text())["reference_sheet"]
+        prompt = f"### Reference Sheet Description {ref} ### Target Description {prompt}"
     graph = graphs.ltx(
         first.name,
         prompt,
         seed,
-        LW,
-        LH,
+        w,
+        h,
         frames,
         int(info["fps"]),
         control=guide.name if guide else None,
@@ -488,7 +498,7 @@ if __name__ == "__main__":
     ap.add_argument("--no-reference", action="store_true")
     ap.add_argument("--free-first", action="store_true", help="do not pin the first frame")
     ap.add_argument("--lora", help="LTX IC-LoRA file (e.g. the Layout-To-Render one)")
-    ap.add_argument("--ltx-control", choices=["pose", "clay"], default="pose")
+    ap.add_argument("--ltx-control", choices=["pose", "clay", "sheet"], default="pose")
     ap.add_argument("--strength", type=float, default=1.0, help="VACE control strength")
     ap.add_argument("--control", choices=["depth", "pose", "grey", "lead"], default="depth")
     a = ap.parse_args()
