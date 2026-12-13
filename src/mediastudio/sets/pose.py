@@ -81,6 +81,16 @@ def _head(p: Point, pitch: float, yaw: float) -> Point:
     return (NECK[0] + x, NECK[1] + y, NECK[2] + z)
 
 
+def _yaw(p: Point, pivot: Point, a: float) -> Point:
+    """Turn about a vertical axis through pivot: positive a turns forward (+Y) to the left (-X)."""
+    x, y = p[0] - pivot[0], p[1] - pivot[1]
+    c, s = math.cos(a), math.sin(a)
+    return (pivot[0] + x * c - y * s, pivot[1] + x * s + y * c, p[2])
+
+
+AIMED = {"hand_out", "point"}  # gestures that reach towards someone (State.aim_deg)
+
+
 def _mix(a: Point, b: Point, w: float) -> Point:
     return (a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w, a[2] + (b[2] - a[2]) * w)
 
@@ -112,6 +122,8 @@ def skeleton(state: State | None) -> dict[int, Point]:
         if w <= 0:
             continue
         for k, p in ARMS.get(name, {}).items():
+            if name in AIMED and state.aim_deg:
+                p = _yaw(p, REST[2], math.radians(state.aim_deg))
             pts[k] = _mix(pts[k], p, w)
         if name in HEADS:
             pitch, yaw = HEADS[name]

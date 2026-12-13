@@ -27,7 +27,7 @@ from PIL import Image
 
 from ..breakdown.schema import Breakdown
 from ..sets import blender as B
-from ..sets.blocking import Blocking, state_at, still
+from ..sets.blocking import Blocking, aim, state_at, still
 from ..sets.pose import FACE, head_yaw_deg, skeleton
 from ..sets.schema import SetSpec
 from .moves import end_pose, parse
@@ -312,8 +312,13 @@ def main(argv: list[str] | None = None) -> int:
                 h = marks[cid].height if cid in marks else 0.0
                 root.location = (st.x, st.y, ground.at(st.x, st.y) + h)
                 root.rotation_euler = (0, 0, -np.radians(st.facing_deg))
-                B.pose_mannequin(root, skeleton(st))  # walk cycle and gestures in the clay too
                 states[root.name] = st
+            for root in root_of.values():  # hands reach to the nearest other actor
+                st = states.get(root.name)
+                if st is None:
+                    continue
+                st.aim_deg = aim(st, [(o.x, o.y) for n, o in states.items() if n != root.name])
+                B.pose_mannequin(root, skeleton(st))  # walk cycle and gestures in the clay too
             bpy.context.view_layer.update()
             return states
 

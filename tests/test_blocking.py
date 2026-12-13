@@ -115,3 +115,17 @@ def test_sample_blockings_are_usable():
         for shot in blocking.shots:
             last = max(b.at_s for a in shot.actors for b in a.beats)
             assert problems(shot, setups[shot.shot_id], last) == "", (path.name, shot.shot_id)
+
+
+def test_hand_out_reaches_to_the_other_actor():
+    from mediastudio.sets.blocking import aim
+
+    a = _walker()
+    s = state_at(a, 7.0)  # at (0, 4), facing north (0 deg), hand held out
+    left = aim(s, [(-3, 4)])  # someone due west: to his left
+    assert math.isclose(left, 75)  # clamped
+    assert math.isclose(aim(s, [(-1, 5)]), 45)
+    assert aim(s, []) == 0
+    s.aim_deg = 45
+    reach = skeleton(s)[4]
+    assert reach[0] < 0  # the right wrist swings across to his left

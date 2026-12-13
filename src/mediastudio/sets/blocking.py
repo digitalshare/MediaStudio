@@ -227,6 +227,7 @@ class State:
     speed: float  # m/s at this moment
     walked: float  # metres walked since the shot began (drives the gait phase)
     gestures: dict[str, float]  # gesture -> weight 0..1
+    aim_deg: float = 0.0  # where hand_out / point reach, from straight ahead (left +); see aim
 
 
 def _bearing(dx: float, dy: float) -> float:
@@ -291,6 +292,16 @@ def state_at(actor: ActorBlocking, t: float, start_facing: float = 0.0) -> State
         w = _smooth((t - b.at_s) / BLEND_S + 0.5) * (1 - _smooth((t - end) / BLEND_S + 0.5))
         weights[b.gesture] = max(weights[b.gesture], w)
     return State(x, y, face, speed, walked, weights)
+
+
+def aim(state: State, others: list[tuple[float, float]], limit: float = 75.0) -> float:
+    """The angle from straight ahead (left positive) to the nearest of ``others`` (x, y), so a
+    hand held out or a point goes to the person it is for. 0 when nobody else is there."""
+    if not others:
+        return 0.0
+    ox, oy = min(others, key=lambda p: math.dist(p, (state.x, state.y)))
+    rel = (_bearing(ox - state.x, oy - state.y) - state.facing_deg + 180) % 360 - 180
+    return max(-limit, min(limit, -rel))
 
 
 # CLI ----------------------------------------------------------------------------------------
