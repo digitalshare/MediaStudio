@@ -200,10 +200,27 @@ def add_camera(name, eye, target, lens_mm):
     return ob
 
 
+# Limb segments of a mannequin: (from keypoint, to keypoint, radius), COCO-18 numbering as in
+# ``pose.REST``. Each is a unit cylinder stretched between the two points every frame.
+SEGMENTS = (
+    (2, 3, 0.05),  # right upper arm
+    (3, 4, 0.045),  # right forearm
+    (5, 6, 0.05),
+    (6, 7, 0.045),
+    (8, 9, 0.075),  # right thigh
+    (9, 10, 0.07),  # right shin
+    (11, 12, 0.075),
+    (12, 13, 0.07),
+)
+
+
 def add_mannequin(name, pos, facing_deg, color):
     """A plain human figure, 1.7 m tall: legs, a torso flatter front to back, shoulders, arms,
     a head and a nose so its facing reads. Image models take a figure from its silhouette, so
-    it needs a human outline, not a post."""
+    it needs a human outline, not a post. Arms and legs are jointed at the elbow and knee, and
+    ``pose_mannequin`` bends them (and turns the head) to a skeleton from ``pose.skeleton``."""
+    from .pose import REST
+
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*color, 1)
@@ -219,26 +236,64 @@ def add_mannequin(name, pos, facing_deg, color):
         ob = bpy.context.object
         ob.scale = scale
         parts.append(ob)
+        return ob
 
-    for x in (-0.1, 0.1):  # legs
-        cyl(0.075, 0.82, (x, 0, 0.41))
-    cyl(0.16, 0.62, (0, 0, 1.1), scale=(1, 0.62, 1), top=0.2)  # torso, wider at the chest
-    cyl(0.06, 0.08, (0, 0, 1.44))  # neck
-    for x in (-0.25, 0.25):  # arms
-        cyl(0.05, 0.62, (x, 0, 1.08))
+    for a, b, r in SEGMENTS:
+        ob = cyl(r, 1.0, (0, 0, 0))
+        ob.rotation_mode = "QUATERNION"
+        ob["seg"] = (a, b)
+    for x in (-0.25, 0.25):  # elbows and knees: a ball fills the joint when it bends
+        for z, r in ((1.08, 0.05), (0.43, 0.075)):
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=(x if z > 1 else x * 0.4, 0, z))
+            ob = bpy.context.object
+            ob["joint"] = (3 if x > 0 else 6) if z > 1 else (9 if x > 0 else 12)
+            parts.append(ob)
+    torso = cyl(0.16, 0.62, (0, 0, 1.1), scale=(1, 0.62, 1), top=0.2)  # wider at the chest
+    neck = cyl(0.06, 0.08, (0, 0, 1.44))
+    for ob in (torso, neck):
+        ob["body"] = tuple(ob.location)
     bpy.ops.mesh.primitive_uv_sphere_add(radius=0.115, location=(0, 0, 1.57))
     bpy.context.object.scale = (0.9, 1, 1.15)
+    bpy.context.object["head"] = True
     parts.append(bpy.context.object)
     bpy.ops.mesh.primitive_cube_add(size=0.06, location=(0, 0.12, 1.56))
+    bpy.context.object["nose"] = True
     parts.append(bpy.context.object)
     root = bpy.data.objects.new(name, None)
     bpy.context.scene.collection.objects.link(root)
     for p in parts:
         p.data.materials.append(mat)
         p.parent = root
+    pose_mannequin(root, REST)
     root.location = pos
     root.rotation_euler = (0, 0, -np.radians(facing_deg))  # bearing: 0 = north (+Y), 90 = east
     return [root, *parts]
+
+
+def pose_mannequin(root, pts: dict) -> None:
+    """Bend a mannequin from ``add_mannequin`` to the keypoints ``pts`` (its own frame, as
+    ``pose.skeleton`` gives them): limbs stretch between their joints, the body bobs with the
+    neck, and the head and nose follow the ears and nose points."""
+    from mathutils import Vector
+
+    bob = pts[1][2] - 1.42
+    for ob in root.children:
+        if "seg" in ob:
+            a, b = (Vector(pts[k]) for k in ob["seg"])
+            d = b - a
+            ob.location = (a + b) / 2
+            ob.rotation_quaternion = d.to_track_quat("Z", "Y")
+            ob.scale = (1, 1, max(d.length, 1e-3))
+        elif "joint" in ob:
+            ob.location = pts[ob["joint"]]
+        elif "body" in ob:
+            x, y, z = ob["body"]
+            ob.location = (x, y, z + bob)
+        elif "head" in ob:
+            ears = (Vector(pts[16]) + Vector(pts[17])) / 2
+            ob.location = ears + Vector((0, -0.02, -0.01))
+        elif "nose" in ob:
+            ob.location = Vector(pts[0]) + Vector((0, 0.01, 0))
 
 
 CHARACTER_COLORS = [

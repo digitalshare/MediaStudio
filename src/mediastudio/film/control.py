@@ -312,6 +312,7 @@ def main(argv: list[str] | None = None) -> int:
                 h = marks[cid].height if cid in marks else 0.0
                 root.location = (st.x, st.y, ground.at(st.x, st.y) + h)
                 root.rotation_euler = (0, 0, -np.radians(st.facing_deg))
+                B.pose_mannequin(root, skeleton(st))  # walk cycle and gestures in the clay too
                 states[root.name] = st
             bpy.context.view_layer.update()
             return states
