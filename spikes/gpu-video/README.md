@@ -347,3 +347,72 @@ physics 8.71. The reel `out/race/stack_reel.mp4` has a 2x2 grid per shot showing
 
 Best take per shot: stack 0.75 for sh_001_020 and sh_003_050; stack 1.0 for sh_002_040;
 Layout-To-Render for sh_002_020 and sh_002_060; Ingredients for sh_002_110 and sh_002_140.
+
+## Gating stills, and clips past 5 s
+
+### gate_still.py: check a still against the previs before spending GPU time
+
+```
+uv run python spikes/gpu-video/gate_still.py sh_002_110=out/bake2/stills/sh_002_110.png ...
+uv run python spikes/gpu-video/bake.py still <shot> --layout repair --source <still.png> --tries 4
+uv run python spikes/gpu-video/bake.py still <shot> --layout clay --tries 4
+```
+
+The critic lists every person in the still and names each from the cast portraits. The still
+passes when the people of the shot's previs mask are there, each once, and on the same side of
+the frame and at the same distance as the mannequins in the first clay frame. A stand-in under
+0.5 % of the first frame (a sliver at the edge) does not count as in the still. The check does
+not judge which way people face: the critic misreads small mannequins.
+
+On the seven stills it failed three, all real:
+
+| shot | problem | fix |
+|---|---|---|
+| sh_002_110 | Tobin twice: seated in the foreground and standing at the glass | `--layout repair` |
+| sh_002_040 | Mara twice: foreground back and far right background | `--layout repair` |
+| sh_002_060 | two-shot, but the previs has Mara alone in the centre | `--layout clay`, cropped |
+
+What worked and what did not:
+
+- **Repair works by box, not by words.** The critic compares the still with the clay frame and
+  boxes each extra person; the box is painted magenta and Qwen-Image-Edit fills the set back
+  in (15 s). A text-only "remove the standing man" either changed nothing (4 seeds) or removed
+  the wrong Tobin, which is why the gate also checks the layout.
+- **Regenerating from the layout loses the framing.** From the grey key frame, the depth frame
+  or the clay frame, the editor reframes over-the-shoulder shots as wide two-shots. From the
+  depth frame it painted Mara's mannequin as a lamp (5 seeds with no usable still).
+- **sh_002_060** took 18 seeds. It passed only with Tobin's sliver treated as out of frame
+  (Mara alone, the staging line in the prompt). Even then Mara came out full-length, so seed
+  92 was cropped to waist-up. The old stills are in `out/bake2/stills_dup`.
+
+Reruns from the fixed stills (action / face; `out/race/repaired_reel.mp4`,
+`scores_repaired.json`, `scores_repaired_060.json`):
+
+| shot | Layout-To-Render | Ingredients | Stack 1.0 | Stack 0.75 |
+|---|---|---|---|---|
+| sh_002_110 | 4 / 0 | **7 / 7.5** | 2 / 4.5 | 2 / 4.5 |
+| sh_002_040 | 5 / 6.5 | 8 / 8.5 | **10 / 4.5** | 9 / 6 |
+| sh_002_060 | 4 / 9 | **7 / 8.5** | 2 / 8.5 | 2 / 8 |
+
+- The duplicates are gone from every clip of sh_002_110 and sh_002_040.
+- sh_002_110: only Layout-To-Render keeps Tobin seen from behind as blocked (hence face 0).
+  Ingredients and the stacks turn him to face the camera.
+- sh_002_060: the clips now follow the previs camera, and that camera never shows Tobin, so
+  the two-person logbook beat cannot score. Only Ingredients brings him in, from the sheet.
+  The fix is in the previs (the camera for this shot), not in the still.
+
+### Past 5 s: one full-length run, not chained parts
+
+`--full` runs a sheet or stack clip for the whole shot (up to 241 frames); `--chain` makes 5 s
+parts, each from the last frame of the one before, and joins them.
+
+- **Full-length runs hold up**: sh_003_050 (7 s) and sh_001_020 (8 s) with the stack at 0.75
+  play cleanly to the end, action 10 and 8, in about the time of a 5 s clip (95 to 220 s on a
+  busy g6e). Going past the 121 frames Ingredients was trained at did not hurt.
+- **Chained parts show the join**: a corrupted or colour-flashed frame just after it, in both
+  shots. Not worth fixing while `--full` works.
+- sh_002_040 full (stack 1.0, 7 s) scored action 6: Tobin lowers the notice instead of holding
+  it out, where the 5 s clip scored 10. sh_002_140 full (Ingredients, 6 s) scored 6 / 7: both
+  faces hold and Mara works the lamp at the mechanism.
+
+Scores are in `out/race/scores_full.json`; clips in `out/race/full/`.
