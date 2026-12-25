@@ -89,7 +89,7 @@ def still_prompt(
         (
             "Turn image 1, a grey 3D layout, into a photorealistic 35mm film still. Keep the exact "
             "camera angle, lens, framing and the position and size of every shape in image 1."
-            if layout == "key"
+            if layout in ("key", "clay")
             else "Generate a photorealistic 35mm film still that follows the depth map in image 1 "
             "exactly: same camera angle, framing, and every shape and figure at the same place, "
             "size and distance (white is near, black is far or sky)."
@@ -98,7 +98,7 @@ def still_prompt(
     ]
     for k, c in enumerate(people):
         lines.append(
-            f"The {'grey ' if layout == 'key' else ''}figure {where(c['x'])} is the person in "
+            f"The {'grey ' if layout in ('key', 'clay') else ''}figure {where(c['x'])} is the person in "
             f"image {first_ref + k}: "
             f"{c['face']} Wearing {outfit(c, scene_id, sid)}"
         )
@@ -147,6 +147,10 @@ def run_still(
         )
     elif layout == "key":
         key = FILM / "keys" / f"{sid}_0.png"
+    elif layout == "clay":  # the first clay previs frame: grey mannequins, clearly people
+        key = OUT / sid / f"{sid}_clay0.png"
+        key.parent.mkdir(parents=True, exist_ok=True)
+        Image.open(CONTROL / sid / "clay_0000.png").convert("RGB").resize((1280, 720)).save(key)
     else:  # the first depth frame, at the key's size, under a name of its own
         key = OUT / sid / f"{sid}_depth0.png"
         key.parent.mkdir(parents=True, exist_ok=True)
@@ -612,7 +616,7 @@ if __name__ == "__main__":
     ap.add_argument("--still", type=Path, help="first frame for vace")
     ap.add_argument(
         "--layout",
-        choices=["key", "depth", "frame", "repair"],
+        choices=["key", "clay", "depth", "frame", "repair"],
         default="key",
         help="image 1 for the still; repair removes the extra people from the still in --source",
     )
