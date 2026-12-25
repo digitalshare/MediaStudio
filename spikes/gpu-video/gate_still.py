@@ -88,7 +88,7 @@ Answer with JSON only: {{"extra": [{{"who": "...", "box": [0.1, 0.2, 0.3, 0.9]}}
 
 def extras(critic: Critic, sid: str, still: Path) -> list[dict]:
     """Who in the still has no mannequin in the previs: [{"who": text, "box": [l, t, r, b]}]."""
-    n = len(bake.people_left_to_right(sid, bake.manifest()["cast"]))
+    n = len(bake.people_left_to_right(sid, bake.manifest()["cast"], bake.IN_STILL))
     content = [
         {"image": {"format": "jpeg", "source": {"bytes": jpeg(p, (1280, 720))}}}
         for p in (still, bake.CONTROL / sid / "clay_0000.png")
@@ -143,7 +143,7 @@ def layout_ok(critic: Critic, sid: str, still: Path, n: int) -> tuple[bool, str]
 def gate(critic: Critic, sid: str, still: Path, votes: int = 2) -> dict:
     """{"ok": bool, "expected": [...], "seen": [[...], ...], "problems": [...]}"""
     m = bake.manifest()
-    expected = [c["name"] for c in bake.people_left_to_right(sid, m["cast"])]
+    expected = [c["name"] for c in bake.people_left_to_right(sid, m["cast"], bake.IN_STILL)]
     cast = [c for c in m["cast"]["characters"] if c.get("portrait")]
     problems, seen = [], []
     for _ in range(votes):

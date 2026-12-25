@@ -36,17 +36,22 @@ def manifest() -> dict:
     return json.loads((FILM / "manifest.json").read_text())
 
 
-def people_left_to_right(sid: str, cast: dict) -> list[dict]:
-    """Characters in the shot, ordered by where their stand-in is in the first frame."""
+def people_left_to_right(sid: str, cast: dict, min_area: float = 0.0) -> list[dict]:
+    """Characters in the shot, ordered by where their stand-in is in the first frame.
+    ``min_area`` leaves out anyone whose stand-in covers less than that share of the frame (a
+    sliver at the edge is not a person a still can show)."""
     info = json.loads((CONTROL / sid / "info.json").read_text())
     mask = np.asarray(Image.open(CONTROL / sid / "people_0000.png").convert("RGB")).astype(int)
     order = []
     for cid, rgb in info["masks"].items():
         hit = (np.abs(mask - np.array(rgb)).sum(-1) < 60).nonzero()
-        if len(hit[1]):
+        if len(hit[1]) and len(hit[1]) >= min_area * mask.shape[0] * mask.shape[1]:
             order.append((hit[1].mean() / mask.shape[1], cid))
     by_id = {c["character_id"]: c for c in cast["characters"]}
     return [{**by_id[cid], "x": x} for x, cid in sorted(order)]
+
+
+IN_STILL = 0.005  # a stand-in under 0.5 % of the first frame is out of the still
 
 
 def outfit(c: dict, scene: str, shot: str) -> str:
@@ -110,9 +115,16 @@ def still_prompt(
         "face hidden. Nobody appears twice, and nobody else is in the picture, not even small in "
         "the background."
     )
+    names = {c["name"].lower() for c in people}
+    away = [c for c in m["cast"]["characters"] if f"[{c['token']}]" in r["image_prompt"]]
+    away = [c["name"] for c in away if c["name"].lower() not in names]
     for line in r.get("staging", []):
-        lines.append(f"Staging: {line}")
-    lines.append(f"Shot: {r['image_prompt']}")
+        if line.split(":")[0].strip().lower() in names:
+            lines.append(f"Staging: {line}")
+    if away:  # in the shot but out of the first frame: the shot line would bring them in
+        lines.append(f"{' and '.join(away)} is out of frame and must not appear.")
+    else:
+        lines.append(f"Shot: {r['image_prompt']}")
     lines.append("Real skin, natural film grain, motivated practical light, no text.")
     return "\n".join(lines)
 
@@ -124,7 +136,7 @@ def run_still(
     frame of a clip to re-light, or (repair) the still in ``source`` with the people in
     ``remove`` (gate_still.extras: a box each) painted over and filled in with the set."""
     m = manifest()
-    people = people_left_to_right(sid, m["cast"])
+    people = people_left_to_right(sid, m["cast"], IN_STILL)
     if layout == "repair":
         from PIL import ImageDraw
 
