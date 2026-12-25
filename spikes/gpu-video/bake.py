@@ -98,8 +98,8 @@ def still_prompt(
     ]
     for k, c in enumerate(people):
         lines.append(
-            f"The {'grey ' if layout in ('key', 'clay') else ''}figure {where(c['x'])} is the person in "
-            f"image {first_ref + k}: "
+            f"The {'grey ' if layout in ('key', 'clay') else ''}figure {where(c['x'])} is the "
+            f"person in image {first_ref + k}: "
             f"{c['face']} Wearing {outfit(c, scene_id, sid)}"
         )
     n = len(people)
@@ -110,6 +110,8 @@ def still_prompt(
         "face hidden. Nobody appears twice, and nobody else is in the picture, not even small in "
         "the background."
     )
+    for line in r.get("staging", []):
+        lines.append(f"Staging: {line}")
     lines.append(f"Shot: {r['image_prompt']}")
     lines.append("Real skin, natural film grain, motivated practical light, no text.")
     return "\n".join(lines)
