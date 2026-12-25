@@ -102,15 +102,43 @@ def still_prompt(
             f"image {first_ref + k}: "
             f"{c['face']} Wearing {outfit(c, scene_id, sid)}"
         )
+    n = len(people)
+    lines.append(
+        f"There {'is exactly one person' if n == 1 else f'are exactly {n} people'} in the "
+        "picture, one for each figure in image 1, at the figure's place and size and facing the "
+        "way the figure faces: a figure with its back to the camera stays seen from behind, its "
+        "face hidden. Nobody appears twice, and nobody else is in the picture, not even small in "
+        "the background."
+    )
     lines.append(f"Shot: {r['image_prompt']}")
     lines.append("Real skin, natural film grain, motivated practical light, no text.")
     return "\n".join(lines)
 
 
-def run_still(sid: str, seed: int, layout: str = "key", source: Path | None = None) -> Path:
+def run_still(
+    sid: str, seed: int, layout: str = "key", source: Path | None = None, remove: list[dict] = ()
+) -> Path:
+    """A still for the shot. ``layout`` is image 1: the grey key frame, the first depth frame, a
+    frame of a clip to re-light, or (repair) the still in ``source`` with the people in
+    ``remove`` (gate_still.extras: a box each) painted over and filled in with the set."""
     m = manifest()
     people = people_left_to_right(sid, m["cast"])
-    if layout == "frame":  # frame 0 of a layout-true clip, to re-light
+    if layout == "repair":
+        from PIL import ImageDraw
+
+        key = OUT / sid / f"{sid}_repair_src.png"
+        key.parent.mkdir(parents=True, exist_ok=True)
+        im = Image.open(source).convert("RGB")
+        draw = ImageDraw.Draw(im)
+        for r in remove:  # a little wider than the box, so no outline of the person is left
+            x0, y0, x1, y1 = r["box"]
+            px, py = 0.015 * im.width, 0.02 * im.height
+            draw.rectangle(
+                [x0 * im.width - px, y0 * im.height - py, x1 * im.width + px, y1 * im.height + py],
+                fill=(255, 0, 255),
+            )
+        im.save(key)
+    elif layout == "frame":  # frame 0 of a layout-true clip, to re-light
         import subprocess
 
         key = OUT / sid / f"{sid}_{source.stem}_f0.png"
@@ -125,6 +153,17 @@ def run_still(sid: str, seed: int, layout: str = "key", source: Path | None = No
         Image.open(CONTROL / sid / "depth_0000.png").convert("RGB").resize((1280, 720)).save(key)
     portraits = [Path(c["portrait"]) for c in people][:2]
     prompt = still_prompt(sid, m, people, layout=layout)
+    if layout == "repair":
+        portraits = []
+        sc = m["scenes"][next(s for s in m["scenes"] if sid.startswith(f"sh_{s[3:]}"))]
+        prompt = (
+            "Part of this film still is covered by a flat magenta rectangle. Replace every "
+            "magenta rectangle with what is behind it: continue the set, the windows, the floor "
+            "and the light from the rest of the picture so that no edge shows. There is no person "
+            f"in that area. The place is: {sc['setting']}\n"
+            "Change nothing outside the rectangle: keep every person, the framing, the set, the "
+            "light and the colour exactly as they are. Do not add anyone. No magenta, no text."
+        )
     graph = graphs.qwen_edit_still(
         [key.name] + [p.name for p in portraits],
         prompt,
@@ -537,9 +576,15 @@ if __name__ == "__main__":
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--still", type=Path, help="first frame for vace")
     ap.add_argument(
-        "--layout", choices=["key", "depth", "frame"], default="key", help="image 1 for the still"
+        "--layout",
+        choices=["key", "depth", "frame", "repair"],
+        default="key",
+        help="image 1 for the still; repair removes the extra people from the still in --source",
     )
     ap.add_argument("--source", type=Path, help="clip whose first frame --layout frame re-lights")
+    ap.add_argument(
+        "--tries", type=int, default=1, help="still: seeds to try until gate_still.py passes it"
+    )
     ap.add_argument("--no-reference", action="store_true")
     ap.add_argument("--free-first", action="store_true", help="do not pin the first frame")
     ap.add_argument("--lora", help="LTX IC-LoRA file (e.g. the Layout-To-Render one)")
@@ -561,7 +606,25 @@ if __name__ == "__main__":
     elif a.what == "finish":
         run_finish(Path(a.shot), a.resolution, a.multiplier)
     elif a.what == "still":
-        run_still(a.shot, a.seed, a.layout, a.source)
+        if a.tries > 1 or a.layout == "repair":  # new seeds until the people match the previs
+            import gate_still
+
+            from mediastudio.film.critic import Critic
+
+            critic = Critic()
+            remove = gate_still.extras(critic, a.shot, a.source) if a.layout == "repair" else []
+            for r in remove:
+                print(f"removing: {r['who']} {r['box']}")
+            for seed in range(a.seed, a.seed + a.tries):
+                out = run_still(a.shot, seed, a.layout, a.source, remove)
+                g = gate_still.gate(critic, a.shot, out)
+                print(f"seed {seed}: {'ok' if g['ok'] else 'FAIL ' + '; '.join(g['problems'])}")
+                if g["ok"]:
+                    break
+            else:
+                sys.exit(1)
+        else:
+            run_still(a.shot, a.seed, a.layout, a.source)
     else:
         run_vace(
             a.shot, a.still, a.seed, not a.no_reference, not a.free_first, a.control, a.strength
