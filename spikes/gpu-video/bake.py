@@ -295,24 +295,29 @@ def run_ltx(
     lora: str | None = None,
     control: str = "pose",
     ingredients: float = 1.0,
+    full: bool = False,
+    start: int = 0,
 ) -> Path:
     """LTX-2.5 from the re-lit still: image to video, or with an IC-LoRA driven by ``control``:
     pose = depth with skeletons, clay = the grey viewport render (Layout-To-Render), sheet = the
     shot's reference sheet from sheet.py, pinned before frame 0 as a reference (Ingredients,
     trained at 768x448 and 121 frames, so the clip is that size and 5 s). stack = both LoRAs at
     once (``lora`` is ignored): the clay as the guide video and the sheet as the reference, at
-    the Ingredients size and length; ``ingredients`` is the Ingredients LoRA's weight there."""
+    the Ingredients size and length; ``ingredients`` is the Ingredients LoRA's weight there.
+
+    Past 5 s with the sheet: ``full`` runs the whole shot in one go (up to 241 frames);
+    ``start`` continues a clip instead: ``still`` is the last frame of the part before, and the
+    guide frames are taken from previs frame ``start`` on (join the parts with join_clips)."""
     m = manifest()
     people = people_left_to_right(sid, m["cast"])
     info = json.loads((CONTROL / sid / "info.json").read_text())
     total = min(info["frames"], 241)
-    frames = (total - 1) // 8 * 8 + 1
+    frames = (total - start - 1) // 8 * 8 + 1
     sheet_used = control in ("sheet", "stack")
     w, h = (768, 448) if sheet_used else (LW, LH)
-    if control == "sheet":
-        frames = 121
-    elif control == "stack":
+    if sheet_used and not full:
         frames = min(frames, 121)
+    if control == "stack":
         lora = [(LAYOUT_LORA, 1.0), (INGREDIENTS_LORA, ingredients)]
     dest = OUT / sid
     dest.mkdir(parents=True, exist_ok=True)
@@ -323,6 +328,7 @@ def run_ltx(
         tag = f"ltx_{'i2v' if not lora else name + '_' + control}_{seed}"
         if control == "sheet":
             tag = tag.replace("_sheet_", "_ref_")
+    tag += ("_full" if full and sheet_used else "") + (f"_from{start}" if start else "")
     first = dest / f"{tag}_first.png"
     Image.open(still).convert("RGB").resize((w, h), Image.LANCZOS).save(first)
     inputs = [first]
@@ -338,10 +344,12 @@ def run_ltx(
         if control in ("clay", "stack"):
             frames_img = [
                 Image.open(CONTROL / sid / f"clay_{i:04d}.png").convert("RGB").resize((w, h))
-                for i in range(frames)
+                for i in range(start, start + frames)
             ]
         elif control == "pose":
-            frames_img = [control_frame(sid, i, "pose").resize((w, h)) for i in range(frames)]
+            frames_img = [
+                control_frame(sid, i, "pose").resize((w, h)) for i in range(start, start + frames)
+            ]
         if frames_img:
             guide = frames_to_video(frames_img, dest / f"{tag}_control.mp4", info["fps"])
             inputs.append(guide)
@@ -367,6 +375,33 @@ def run_ltx(
     (dest / f"{tag}.txt").write_text(f"{prompt}\n\n{res}")
     print(f"{out} in {res['seconds']} s")
     return out
+
+
+def last_frame(clip: Path) -> Path:
+    """The clip's last frame as a PNG beside it, to start the next part from."""
+    out = clip.with_name(clip.stem + "_last.png")
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-sseof", "-0.2", "-i", clip, "-update", "1", out],
+        check=True,
+    )
+    return out
+
+
+def join_clips(parts: list[Path], dest: Path) -> Path:
+    """The parts end to end; each later part loses its first frame, which repeats the last
+    frame of the part before."""
+    args, f = [], ""
+    for k, p in enumerate(parts):
+        args += ["-i", str(p)]
+        f += f"[{k}:v]" + ("trim=start_frame=1,setpts=PTS-STARTPTS" if k else "null") + f"[v{k}];"
+    f += "".join(f"[v{k}]" for k in range(len(parts))) + f"concat=n={len(parts)}:v=1[v]"
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", *args, "-filter_complex", f, "-map", "[v]", "-an"]
+        + ["-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", str(dest)],
+        check=True,
+    )
+    print(dest)
+    return dest
 
 
 def sampled(sid: str, most: int = 81, step: int = 4) -> tuple[list[int], float, dict]:
@@ -592,6 +627,12 @@ if __name__ == "__main__":
     ap.add_argument(
         "--ingredients", type=float, default=1.0, help="Ingredients LoRA weight in the stack"
     )
+    ap.add_argument("--full", action="store_true", help="ltx sheet/stack: the whole shot at once")
+    ap.add_argument(
+        "--chain",
+        action="store_true",
+        help="ltx: 5 s parts, each from the last frame of the one before, joined at the end",
+    )
     ap.add_argument("--strength", type=float, default=1.0, help="VACE control strength")
     ap.add_argument("--control", choices=["depth", "pose", "grey", "lead"], default="depth")
     a = ap.parse_args()
@@ -600,7 +641,19 @@ if __name__ == "__main__":
     elif a.what == "hunyuan":
         run_hunyuan(a.shot, a.still, a.seed)
     elif a.what == "ltx":
-        run_ltx(a.shot, a.still, a.seed, a.lora, a.ltx_control, a.ingredients)
+        if a.chain:
+            total = min(json.loads((CONTROL / a.shot / "info.json").read_text())["frames"], 241)
+            parts, still, start = [], a.still, 0
+            while total - start >= 9:
+                part = run_ltx(
+                    a.shot, still, a.seed, a.lora, a.ltx_control, a.ingredients, start=start
+                )
+                parts.append(part)
+                still, start = last_frame(part), start + 120
+            name = parts[0].name.split("__clip")[0] + "_chain.mp4"
+            join_clips(parts, parts[0].with_name(name))
+        else:
+            run_ltx(a.shot, a.still, a.seed, a.lora, a.ltx_control, a.ingredients, a.full)
     elif a.what == "i2v":
         run_i2v(a.shot, a.seed, a.still)
     elif a.what == "finish":
